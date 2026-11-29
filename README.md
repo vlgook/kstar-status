@@ -35,6 +35,23 @@ The password and token never leave the browser; requests go only to sync.ksdatac
 
 Extras: **live mode** (portal Quick Update, data every ~10 s, switches itself off after 10 min) and **browser alerts with sound** on grid loss/return, SoC 30/15/95% and datalogger offline while the tab is open.
 
+## Chrome extension and desktop shortcut (optional)
+
+The `extension/` folder is a tiny Chrome/Edge extension (no permissions, ~70 lines) that does two things on KSTAR Sync pages:
+
+- adds a **⚡ Status** button in the bottom-right corner of every portal page;
+- if the portal is opened as `https://sync.ksdatacloud.com/#kstar-status`, waits for login and opens the status page automatically.
+
+Install: download the repository (Code → Download ZIP), unzip, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
+
+One-click desktop shortcut on Windows (opens the portal as a separate app window and goes straight to the status page):
+
+```
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --app="https://sync.ksdatacloud.com/#kstar-status"
+```
+
+Use `extension/kstar.ico` as the shortcut icon.
+
 ## Ideas for KSTAR Sync
 
 Things that turned out to be useful in daily life and could live in the official apps:
