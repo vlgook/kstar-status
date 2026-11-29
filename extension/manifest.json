@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "KSTAR status",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "KSTAR status page next to the KSTAR Sync portal: a separate status window from a desktop shortcut and a ⚡ button on every portal page.",
   "homepage_url": "https://github.com/vlgook/kstar-status",
   "icons": {

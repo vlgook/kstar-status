@@ -48,7 +48,7 @@ Install: download the repository (Code → Download ZIP), unzip, open `chrome://
 
 On Windows there is a ready package, [`KSTAR-status-windows.zip`](KSTAR-status-windows.zip): unzip it to a permanent place, run `Встановити ярлик.cmd` (creates the desktop shortcut and opens `chrome://extensions`), then load the `extension` folder as above.
 
-One-click desktop shortcut on Windows: the package below creates a shortcut that opens two app windows, the portal and the status page. A single window that goes straight to the status page:
+One-click desktop shortcut on Windows: the package below creates a shortcut that opens the portal as an app window; after login the portal opens the status window next to it (allow pop-ups for `[*.]ksdatacloud.com` in Chrome settings), and the ⚡ button switches to that window. A single window that goes straight to the status page:
 
 ```
 "C:\Program Files\Google\Chrome\Application\chrome.exe" --app="https://sync.ksdatacloud.com/#kstar-status"

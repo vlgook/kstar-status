@@ -72,9 +72,42 @@
   }
 
   // окреме вікно статусів (кнопка на порталі)
-  function openStatusWindow() {
+  // чи вже є відкрита сторінка статусів (у будь-якому вікні цього браузера)
+  function statusAlive(ms) {
+    return new Promise(function (res) {
+      try {
+        var bc = new BroadcastChannel('kstar-status');
+        var to = setTimeout(function () { bc.close(); res(false); }, ms || 500);
+        bc.onmessage = function (e) { if (e.data === 'pong') { clearTimeout(to); bc.close(); res(true); } };
+        bc.postMessage('ping');
+      } catch (e) { res(false); }
+    });
+  }
+
+  function blockedBanner() {
+    if (document.getElementById('kstar-status-note')) return;
+    var d = document.createElement('div');
+    d.id = 'kstar-status-note';
+    d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;max-width:620px;padding:12px 40px 12px 16px;' +
+      'border-radius:12px;background:#fbf0db;color:#7a4b00;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)';
+    d.innerHTML = T('Chrome не дав відкрити вікно статусів автоматично. Дозвольте спливаючі вікна для <b>sync.ksdatacloud.com</b> ' +
+      '(Налаштування Chrome → Конфіденційність і безпека → Налаштування сайтів → Спливаючі вікна та переспрямування → Дозволено) ' +
+      'або натисніть <b>⚡ Статус</b> унизу праворуч.',
+      'Chrome blocked the status window from opening automatically. Allow pop-ups for <b>sync.ksdatacloud.com</b> ' +
+      '(Chrome Settings → Privacy and security → Site settings → Pop-ups and redirects → Allowed) or press <b>⚡ Status</b> in the bottom-right corner.') +
+      '<button style="position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit">×</button>';
+    d.querySelector('button').onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  }
+
+  function openStatusWindow(auto) {
     var w = origOpen.call(window, '', WIN, 'popup,width=1180,height=900');
-    if (!w) { alert(T('Браузер заблокував нове вікно. Дозвольте спливаючі вікна для sync.ksdatacloud.com.', 'The browser blocked the new window. Allow pop-ups for sync.ksdatacloud.com.')); return; }
+    if (!w) {
+      if (auto) blockedBanner();
+      else alert(T('Браузер заблокував нове вікно. Дозвольте спливаючі вікна для sync.ksdatacloud.com.', 'The browser blocked the new window. Allow pop-ups for sync.ksdatacloud.com.'));
+      return;
+    }
+    var note = document.getElementById('kstar-status-note'); if (note) note.remove();
     if (isDash(w.document)) { w.focus(); return; }
     try { w.document.title = 'KSTAR…'; w.document.body.innerHTML = '<p style="font:15px system-ui;padding:24px;color:#888">KSTAR…</p>'; } catch (e) {}
     load().then(function (h) { w.document.open(); w.document.write(h); w.document.close(); w.focus(); })
@@ -91,7 +124,7 @@
     b.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:2147483647;padding:10px 16px;border:0;border-radius:999px;' +
       'background:#2459d6;color:#fff;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;' +
       'box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer';
-    b.addEventListener('click', openStatusWindow);
+    b.addEventListener('click', function () { openStatusWindow(false); });
     document.body.appendChild(b);
   }
 
@@ -104,7 +137,15 @@
     var tok = token(), onLogin = /\/login/i.test(location.pathname);
     // вікно з ярлика: досить, що токен з'явився (вхід могли виконати в сусідньому вікні порталу)
     if (auto) { if (tok) { clearInterval(timer); setTimeout(becomeStatus, 600); } return; }
-    if (tok && !onLogin) addButton();
+    if (tok && !onLogin) {
+      addButton();
+      // вікно-застосунок з ярлика: один раз за сеанс вікна саме відкриваємо вікно статусів поруч
+      var done = false; try { done = sessionStorage.getItem('kstarPopupDone') === '1'; } catch (e) {}
+      if (appMode && !done) {
+        try { sessionStorage.setItem('kstarPopupDone', '1'); } catch (e) {}
+        statusAlive(500).then(function (alive) { if (!alive) openStatusWindow(true); });
+      }
+    }
     else { var old = document.getElementById('kstar-status-btn'); if (old) old.remove(); }
   }, 700);
 })();

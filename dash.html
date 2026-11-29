@@ -1179,6 +1179,8 @@ footer a{color:inherit}
     return {island: island, tData: tData, alarmStart: gridF.length ? gridF[0] : null};
   }
 
+  // відповідаємо розширенню KSTAR status, що сторінка статусів уже відкрита
+  try { const bc = new BroadcastChannel('kstar-status'); bc.onmessage = e => { if (e.data === 'ping') bc.postMessage('pong'); }; } catch (e) {}
   $('rf').addEventListener('click', refresh);
   $('lang').addEventListener('click', () => {
     LANG = LANG === 'uk' ? 'en' : 'uk';
