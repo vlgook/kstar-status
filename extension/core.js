@@ -12,7 +12,15 @@
 
   // ---- вікно-застосунок (ярлик Chrome --app): сторінки порталу відкриваються в цьому ж вікні ----
   // Портал відкриває станцію в новій вкладці, а з вікна-застосунку Chrome переносить її у звичайне вікно браузера.
-  var appMode = window.__kstarForceApp || (window.locationbar && window.locationbar.visible === false);
+  // ознаки вікна-застосунку: позначка з ярлика, відсутній адресний рядок або display-mode, відмінний від browser
+  var appMode = false;
+  try {
+    appMode = !!window.__kstarForceApp || sessionStorage.getItem('kstarApp') === '1' ||
+      (window.locationbar && window.locationbar.visible === false) ||
+      (window.toolbar && window.toolbar.visible === false) ||
+      (window.matchMedia && !window.matchMedia('(display-mode: browser)').matches);
+  } catch (e) {}
+  if (appMode) { try { sessionStorage.setItem('kstarApp', '1'); } catch (e) {} }
   function samePortal(u) {
     try { var x = new URL(u, location.href); return x.origin === location.origin ? x.href : null; } catch (e) { return null; }
   }
