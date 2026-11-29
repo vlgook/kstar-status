@@ -39,14 +39,16 @@ Extras: **live mode** (portal Quick Update, data every ~10 s, switches itself of
 
 The `extension/` folder is a tiny Chrome/Edge extension (no permissions, ~70 lines) that does two things on KSTAR Sync pages:
 
-- adds a **⚡ Status** button in the bottom-right corner of every portal page;
-- if the portal is opened as `https://sync.ksdatacloud.com/#kstar-status`, waits for login and opens the status page automatically.
+- adds a **⚡ Status** button in the bottom-right corner of every portal page that opens the status page in a separate window (or switches to it);
+- if the portal is opened as `https://sync.ksdatacloud.com/#kstar-status`, waits for login and turns that window into the status page.
+
+The extension itself is a small loader; its logic (`extension/core.js`) is served from GitHub Pages, so updates arrive without reinstalling.
 
 Install: download the repository (Code → Download ZIP), unzip, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
 
 On Windows there is a ready package, [`KSTAR-status-windows.zip`](KSTAR-status-windows.zip): unzip it to a permanent place, run `Встановити ярлик.cmd` (creates the desktop shortcut and opens `chrome://extensions`), then load the `extension` folder as above.
 
-One-click desktop shortcut on Windows (opens the portal as a separate app window and goes straight to the status page):
+One-click desktop shortcut on Windows: the package below creates a shortcut that opens two app windows, the portal and the status page. A single window that goes straight to the status page:
 
 ```
 "C:\Program Files\Google\Chrome\Application\chrome.exe" --app="https://sync.ksdatacloud.com/#kstar-status"
