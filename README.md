@@ -44,6 +44,8 @@ The `extension/` folder is a tiny Chrome/Edge extension (no permissions, ~70 lin
 
 Install: download the repository (Code → Download ZIP), unzip, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
 
+On Windows there is a ready package, [`KSTAR-status-windows.zip`](KSTAR-status-windows.zip): unzip it to a permanent place, run `Встановити ярлик.cmd` (creates the desktop shortcut and opens `chrome://extensions`), then load the `extension` folder as above.
+
 One-click desktop shortcut on Windows (opens the portal as a separate app window and goes straight to the status page):
 
 ```
