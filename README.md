@@ -29,7 +29,7 @@ The password and token never leave the browser; requests go only to sync.ksdatac
 | Alarms | Active alarms with codes |
 | Battery modules | Per-module SoC, voltage, current; BMS: SOH, cycle count, capacity, cell voltage spread, cell and MOS temperatures, balancing |
 | Energy | Today / month / year / total: import, house load, battery charge and discharge, export, self-consumption balance |
-| Battery wear | BMS cycle counter vs. a nominal cycle life, lifetime charged and discharged energy |
+| Battery wear | Capacity from BMS, battery heat losses (I²·R per module with internal resistance estimated from voltage steps, ~1% of throughput on the test system), BMS cycle counter vs. a nominal cycle life, lifetime charged and discharged energy |
 | Outage statistics | 7/14/28 days: count, total and longest outage, short drops, a 24-hour timeline per day, share of days without grid for each hour |
 | Daily chart | SoC, load and grid import with exact outage intervals and short drops marked; grid and inverter voltage with ±10% limits; day navigation |
 

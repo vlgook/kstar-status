@@ -303,6 +303,9 @@ footer a{color:inherit}
       charged: 'Заряджено за весь час', discharged: 'Розряджено за весь час', soh: 'Стан (SOH)', sohSrc: 'за BMS модулів',
       cap: 'Ємність батареї', capBms: (n, ah) => n + ' × ' + ah + ' А·год за BMS, 51,2 В', capPacks: n => n + ' модул. × 5,12 кВт·год (оцінка)',
       capCfg: 'значення за замовчуванням, змініть BATT_KWH у dash.html', station: 'Станція',
+      battHeat: 'Втрати в батареї (тепло)',
+      heatSub: (wh, pct, r) => 'сьогодні ' + wh + ' Вт·год' + (pct ? ' (~' + pct + '% обороту)' : '') + ' · опір ~' + r + ' мОм/модуль',
+      rFrom: (r, d) => '; ' + d + ' було ' + r + ' мОм', heatNoR: 'опір порахую, коли струм різко зміниться (≥5 А)',
       notResi: 'Ця станція не житлова (Residential). Сторінка підтримує лише житлові гібридні системи KSTAR.',
       noCollector: 'На станції немає даталогера.'
     },
@@ -359,6 +362,9 @@ footer a{color:inherit}
       charged: 'Charged, lifetime', discharged: 'Discharged, lifetime', soh: 'State of health (SOH)', sohSrc: 'from module BMS',
       cap: 'Battery capacity', capBms: (n, ah) => n + ' × ' + ah + ' Ah from BMS, 51.2 V', capPacks: n => n + ' module(s) × 5.12 kWh (estimate)',
       capCfg: 'default value, set BATT_KWH in dash.html', station: 'Station',
+      battHeat: 'Battery losses (heat)',
+      heatSub: (wh, pct, r) => 'today ' + wh + ' Wh' + (pct ? ' (~' + pct + '% of throughput)' : '') + ' · resistance ~' + r + ' mΩ/module',
+      rFrom: (r, d) => '; ' + r + ' mΩ on ' + d, heatNoR: 'resistance will be estimated after a sharp current change (≥5 A)',
       notResi: 'This station is not residential. The page supports KSTAR residential hybrid systems only.',
       noCollector: 'The station has no datalogger.'
     }
@@ -1118,6 +1124,38 @@ footer a{color:inherit}
 
     // ресурс батареї
     const tChg = num(B['Battery Total Charge Energy']), tDis = num(B['Battery Total Discharge Energy']);
+    // ---- тепло в батареї: P = I²·R по кожному модулю; R – медіана ΔV/ΔI при різких змінах струму ----
+    const heat = (() => {
+      const ik = bi('Battery Pack'), iv = bi('Battery Pack Voltage'), ii = bi('Battery Pack Current'), isoc = bi('Battery State of Charge');
+      if (ik < 0 || iv < 0 || ii < 0 || !BD.length) return null;
+      const packs = {};
+      BD.forEach(r => { (packs[r[ik]] = packs[r[ik]] || []).push(r); });
+      const rs = [];
+      Object.values(packs).forEach(a => {
+        a.sort((x, y) => ts(x[0]) - ts(y[0]));
+        for (let j = 1; j < a.length; j++) {
+          const dI = Number(a[j][ii]) - Number(a[j - 1][ii]), dV = Number(a[j][iv]) - Number(a[j - 1][iv]);
+          const dt = (ts(a[j][0]) - ts(a[j - 1][0])) / 60000;
+          if (Math.abs(dI) >= 5 && dt <= 6 && Math.abs(Number(a[j][isoc]) - Number(a[j - 1][isoc])) <= 1) { const r = dV / dI; if (r > 0.003 && r < 0.2) rs.push(r); }
+        }
+      });
+      const key = 'kstarR_' + ST.id, hist = lsJson(key) || {};
+      let R = null;
+      if (rs.length >= 5) { rs.sort((x, y) => x - y); R = rs[Math.floor(rs.length / 2)]; hist[kyivDate()] = Math.round(R * 10000) / 10000; LS.set(key, JSON.stringify(hist)); }
+      else { const ds = Object.keys(hist).sort(); if (ds.length) R = hist[ds[ds.length - 1]]; }
+      if (R == null) return {R: null};
+      let wh = 0, thr = 0, now = 0;
+      Object.values(packs).forEach(a => {
+        for (let j = 0; j < a.length; j++) {
+          const I = Number(a[j][ii]) || 0, V = Number(a[j][iv]) || 0;
+          const dt = j ? Math.min((ts(a[j][0]) - ts(a[j - 1][0])) / 3600e3, 0.2) : 5 / 60;
+          wh += I * I * R * dt; thr += Math.abs(I * V) * dt;
+        }
+        const I = Number(a[a.length - 1][ii]) || 0; now += I * I * R;
+      });
+      const ds = Object.keys(hist).sort(), first = ds[0];
+      return {R: R, wh: wh, pct: thr > 200 ? wh / thr * 100 : null, now: now, first: first && first !== kyivDate() && Math.abs(hist[first] - R) >= 0.001 ? {d: first, r: hist[first]} : null};
+    })();
     const eqc = tDis == null ? null : tDis / BATT_KWH;
     const bmsC = BMS.filter(Boolean).map(r => bv(r, 'Battery Pack Cycle Count')).filter(x => x != null);
     const cyc = bmsC.length ? Math.max(...bmsC) : eqc;
@@ -1128,6 +1166,9 @@ footer a{color:inherit}
       (eqc != null ? t('cycEnergy', nf(eqc, 1), nf(tDis, 0), nf(BATT_KWH, 1)) : '');
     const resRows = [
       [t('cap'), nf(CAP.kwh, 1) + ' ' + t('kWh') + '<small>' + (CAP.src === 'bms' ? (CAP.same ? t('capBms', CAP.n, nf(CAP.ah)) : t('capBms', CAP.n, '…')) : CAP.src === 'packs' ? t('capPacks', CAP.n) : t('capCfg')) + '</small>'],
+      ...(heat ? [[t('battHeat'), heat.R == null ? '–' : '~' + nf(heat.now, heat.now < 10 ? 1 : 0) + ' ' + t('W'),
+        heat.R == null ? t('heatNoR') : t('heatSub', nf(heat.wh), heat.pct == null ? null : nf(heat.pct, 1), nf(heat.R * 1000, 0)) +
+          (heat.first ? t('rFrom', nf(heat.first.r * 1000, 0), heat.first.d.slice(8, 10) + '.' + heat.first.d.slice(5, 7)) : '')]] : []),
       [t('charged'), tChg == null ? '–' : nf(tChg, 0) + ' ' + t('kWh')],
       [t('discharged'), tDis == null ? '–' : nf(tDis, 0) + ' ' + t('kWh')],
     ].concat(BMS.filter(Boolean).length ? [[t('soh'), BMS.filter(Boolean).map(r => nf(bv(r, 'Battery State of Health')) + '%').join(' / ') + '<small>' + t('sohSrc') + '</small>']] : []);
