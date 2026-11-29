@@ -1172,7 +1172,7 @@ footer a{color:inherit}
       [t('charged'), tChg == null ? '–' : nf(tChg, 0) + ' ' + t('kWh')],
       [t('discharged'), tDis == null ? '–' : nf(tDis, 0) + ' ' + t('kWh')],
     ].concat(BMS.filter(Boolean).length ? [[t('soh'), BMS.filter(Boolean).map(r => nf(bv(r, 'Battery State of Health')) + '%').join(' / ') + '<small>' + t('sohSrc') + '</small>']] : []);
-    $('resDl').innerHTML = resRows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
+    $('resDl').innerHTML = resRows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</dd>').join('');
 
     $('dev').textContent = [ver['Inverter Model'], ver['Battery Name']].filter(Boolean).join(' · ');
     checkEvents({grid: island ? 0 : 1, soc: Math.round(soc), load: Math.round(load), online: online});
