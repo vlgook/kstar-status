@@ -8,6 +8,30 @@
   var SRC = 'https://vlgook.github.io/kstar-status/dash.html';
   var WIN = 'kstar-status';
   var opened = false;
+  var origOpen = window.open;
+
+  // ---- вікно-застосунок (ярлик Chrome --app): сторінки порталу відкриваються в цьому ж вікні ----
+  // Портал відкриває станцію в новій вкладці, а з вікна-застосунку Chrome переносить її у звичайне вікно браузера.
+  var appMode = window.__kstarForceApp || (window.locationbar && window.locationbar.visible === false);
+  function samePortal(u) {
+    try { var x = new URL(u, location.href); return x.origin === location.origin ? x.href : null; } catch (e) { return null; }
+  }
+  if (appMode) {
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button > 1) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || (a.target !== '_blank' && e.button !== 1 && !e.ctrlKey && !e.metaKey && !e.shiftKey)) return;
+      var href = samePortal(a.getAttribute('href'));
+      if (!href) return;
+      e.preventDefault(); e.stopPropagation();
+      location.assign(href);
+    }, true);
+    window.open = function (u, name, features) {
+      var href = u ? samePortal(u) : null;
+      if (href && name !== WIN && !features) { location.assign(href); return window; }
+      return origOpen.apply(window, arguments);
+    };
+  }
 
   function token() {
     try { return JSON.parse(localStorage.getItem('kstar-account-storage')).state.accessToken || null; } catch (e) { return null; }
@@ -41,7 +65,7 @@
 
   // окреме вікно статусів (кнопка на порталі)
   function openStatusWindow() {
-    var w = window.open('', WIN, 'popup,width=1180,height=900');
+    var w = origOpen.call(window, '', WIN, 'popup,width=1180,height=900');
     if (!w) { alert(T('Браузер заблокував нове вікно. Дозвольте спливаючі вікна для sync.ksdatacloud.com.', 'The browser blocked the new window. Allow pop-ups for sync.ksdatacloud.com.')); return; }
     if (isDash(w.document)) { w.focus(); return; }
     try { w.document.title = 'KSTAR…'; w.document.body.innerHTML = '<p style="font:15px system-ui;padding:24px;color:#888">KSTAR…</p>'; } catch (e) {}
