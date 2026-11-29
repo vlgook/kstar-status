@@ -1192,9 +1192,14 @@ footer a{color:inherit}
   // повернення до вікна порталу: фокус на вікні, що відкрило статуси; якщо його вже немає – відкрити портал
   function goPortal(e) {
     if (e) e.preventDefault();
-    try { if (window.opener && !window.opener.closed) { window.opener.focus(); return; } } catch (x) {}
-    const w = window.open(ORIGIN + '/', 'kstar-portal');
-    if (w) w.focus();
+    // звернення до вікна за іменем браузер дозволяє і переводить на нього фокус (focus() на opener Chrome ігнорує)
+    let w = null;
+    try { w = window.open('', 'kstar-portal'); } catch (x) {}
+    if (!w) { window.open(ORIGIN + '/', '_blank'); return; }
+    let blank = false;
+    try { blank = !w.location.href || w.location.href === 'about:blank'; } catch (x) {}
+    if (blank) w.location.href = ORIGIN + '/';
+    try { w.focus(); } catch (x) {}
   }
   $('toPortal').addEventListener('click', goPortal);
   $('portalLink').addEventListener('click', goPortal);

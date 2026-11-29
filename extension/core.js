@@ -21,6 +21,8 @@
       (window.matchMedia && !window.matchMedia('(display-mode: browser)').matches);
   } catch (e) {}
   if (appMode) { try { sessionStorage.setItem('kstarApp', '1'); } catch (e) {} }
+  // ім'я вікна порталу: за ним сторінка статусів кнопкою «↩ Портал» перемикається назад
+  try { if (window.name !== WIN) window.name = 'kstar-portal'; } catch (e) {}
   function samePortal(u) {
     try { var x = new URL(u, location.href); return x.origin === location.origin ? x.href : null; } catch (e) { return null; }
   }
@@ -101,7 +103,8 @@
   }
 
   function openStatusWindow(auto) {
-    var w = origOpen.call(window, '', WIN, 'popup,width=1180,height=900');
+    // у вікні-застосунку – окреме вікно; у звичайному браузері – нова вкладка (повторне натискання перемикає на неї)
+    var w = appMode ? origOpen.call(window, '', WIN, 'popup,width=1180,height=900') : origOpen.call(window, '', WIN);
     if (!w) {
       if (auto) blockedBanner();
       else alert(T('Браузер заблокував нове вікно. Дозвольте спливаючі вікна для sync.ksdatacloud.com.', 'The browser blocked the new window. Allow pop-ups for sync.ksdatacloud.com.'));
