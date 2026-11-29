@@ -98,7 +98,10 @@ table.en td small{color:var(--mute);font-weight:500;font-size:11px;margin-left:2
 #nt{all:unset;cursor:pointer;height:40px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--mute)}
 @media (max-width:559px){#nt .lbl{display:none}#nt{padding:0;width:40px;justify-content:center}}
 #nt.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
-.hbtn{display:flex;gap:8px}
+.hbtn{display:flex;gap:8px;flex:none}
+header > div:first-child{min-width:0}
+#stSel{max-width:100%}
+@media (max-width:420px){.hbtn{gap:5px}.hbtn button{width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;justify-content:center}}
 .chhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .chhead h2{margin:0}
 .dnav{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
@@ -114,6 +117,9 @@ table.en td small{color:var(--mute);font-weight:500;font-size:11px;margin-left:2
 .dsum b{color:var(--ink);font-weight:700}
 .dsum small{font-size:11px;opacity:.8}
 #lv{all:unset;cursor:pointer;height:40px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--mute)}
+#toPortal{all:unset;cursor:pointer;height:40px;padding:0 12px;box-sizing:border-box;border-radius:12px;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--mute)}
+#toPortal .ico{font-size:16px}
+@media (max-width:559px){#toPortal .lbl{display:none}#toPortal{padding:0;width:40px;justify-content:center}}
 #lang{all:unset;cursor:pointer;height:40px;min-width:40px;padding:0 10px;box-sizing:border-box;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.04em}
 #lv.on{color:var(--batt);border-color:color-mix(in srgb,var(--batt) 45%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--batt) 12%,transparent)}
 @media (max-width:559px){#lv .lbl{display:none}#lv{padding:0;width:40px;justify-content:center}}
@@ -154,7 +160,7 @@ footer a{color:inherit}
 <div class="wrap">
   <header>
     <div><h1 id="name">KSTAR</h1><select id="stSel" hidden></select><div class="upd" id="upd" data-i="loading">Завантаження…</div></div>
-    <div class="hbtn"><button id="lang" title="Українська / English">EN</button><button id="lv" data-it="liveTip">⚡<span class="lbl" data-i="liveLbl"> Живий режим</span></button><button id="nt" data-it="notifTip">🔕 Сповіщення</button><button id="rf" data-it="refreshTip">↻</button></div>
+    <div class="hbtn"><button id="toPortal" data-it="toPortalTip"><span class="ico">↩</span><span class="lbl" data-i="toPortal"> Портал</span></button><button id="lang" title="Українська / English">EN</button><button id="lv" data-it="liveTip">⚡<span class="lbl" data-i="liveLbl"> Живий режим</span></button><button id="nt" data-it="notifTip">🔕 Сповіщення</button><button id="rf" data-it="refreshTip">↻</button></div>
   </header>
   <div class="note" id="note"></div>
 
@@ -251,6 +257,7 @@ footer a{color:inherit}
   // ---- мова інтерфейсу: UA / EN ----
   const I18N = {
     uk: {
+      toPortal: ' Портал', toPortalTip: 'Перейти до вікна порталу KSTAR Sync',
       loading: 'Завантаження…', liveLbl: ' Живий режим', liveTip: 'Швидке оновлення: даталогер шле дані кожні ~10 с (вимкнеться саме через 10 хв)',
       notif: 'Сповіщення', notifTip: 'Сповіщення при зміні стану мережі та заряду', refreshTip: 'Оновити',
       fLoad: 'Навантаження', fBatt: 'Батарея', fGrid: 'Мережа', fPv: 'Сонце',
@@ -310,6 +317,7 @@ footer a{color:inherit}
       noCollector: 'На станції немає даталогера.'
     },
     en: {
+      toPortal: ' Portal', toPortalTip: 'Switch to the KSTAR Sync portal window',
       loading: 'Loading…', liveLbl: ' Live mode', liveTip: 'Quick update: the datalogger reports every ~10 s (turns off by itself after 10 min)',
       notif: 'Alerts', notifTip: 'Alerts on grid and battery changes', refreshTip: 'Refresh',
       fLoad: 'Load', fBatt: 'Battery', fGrid: 'Grid', fPv: 'Solar',
@@ -1181,6 +1189,15 @@ footer a{color:inherit}
 
   // відповідаємо розширенню KSTAR status, що сторінка статусів уже відкрита
   try { const bc = new BroadcastChannel('kstar-status'); bc.onmessage = e => { if (e.data === 'ping') bc.postMessage('pong'); }; } catch (e) {}
+  // повернення до вікна порталу: фокус на вікні, що відкрило статуси; якщо його вже немає – відкрити портал
+  function goPortal(e) {
+    if (e) e.preventDefault();
+    try { if (window.opener && !window.opener.closed) { window.opener.focus(); return; } } catch (x) {}
+    const w = window.open(ORIGIN + '/', 'kstar-portal');
+    if (w) w.focus();
+  }
+  $('toPortal').addEventListener('click', goPortal);
+  $('portalLink').addEventListener('click', goPortal);
   $('rf').addEventListener('click', refresh);
   $('lang').addEventListener('click', () => {
     LANG = LANG === 'uk' ? 'en' : 'uk';
