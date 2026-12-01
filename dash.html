@@ -632,6 +632,8 @@ footer a{color:inherit}
     } else sum.push(t('noDay'));
     $('dsum').innerHTML = sum.map(x => '<span>' + x + '</span>').join('');
 
+    // однакова ширина осей в обох графіках, щоб час по горизонталі збігався
+    const AXW = sc => { sc.width = 44; };
     const bandsPlugin = {id: 'offBands', beforeDatasetsDraw(c) {
       const {ctx, chartArea: a, scales: {x}} = c; ctx.save(); ctx.fillStyle = alpha(cOff, .14);
       bands.forEach(([s0, e0]) => { const p1 = Math.max(a.left, x.getPixelForValue(s0)), p2_ = Math.min(a.right, x.getPixelForValue(e0)); if (p2_ > p1) ctx.fillRect(p1, a.top, p2_ - p1, a.bottom - a.top); });
@@ -653,8 +655,8 @@ footer a{color:inherit}
           x: {type: 'linear', min: x0, max: x1, grid: {color: line}, border: {display: false},
               afterBuildTicks: ax => { ax.ticks = Array.from({length: 9}, (_, i) => ({value: x0 + i * 3 * 3600e3})); },
               ticks: {color: ink, maxRotation: 0, callback: v => v >= x1 ? '24:00' : hm(v)}},
-          y: {position: 'left', beginAtZero: true, grid: {color: line}, border: {display: false}, ticks: {color: ink, maxTicksLimit: 6, callback: v => v >= 1000 ? nf(v / 1000, 1) + t('k') : v}},
-          y1: {position: 'right', min: 0, max: 100, grid: {display: false}, border: {display: false}, ticks: {color: ink, stepSize: 25, callback: v => v + '%'}}
+          y: {position: 'left', beginAtZero: true, afterFit: AXW, grid: {color: line}, border: {display: false}, ticks: {color: ink, maxTicksLimit: 6, callback: v => v >= 1000 ? nf(v / 1000, 1) + t('k') : v}},
+          y1: {position: 'right', min: 0, max: 100, afterFit: AXW, grid: {display: false}, border: {display: false}, ticks: {color: ink, stepSize: 25, callback: v => v + '%'}}
         },
         plugins: {legend: {display: false}, tooltip: {callbacks: {
           title: it => hm(it[0].parsed.x),
@@ -716,8 +718,8 @@ footer a{color:inherit}
           x: {type: 'linear', min: x0, max: x1, grid: {color: line}, border: {display: false},
               afterBuildTicks: ax => { ax.ticks = Array.from({length: 9}, (_, i) => ({value: x0 + i * 3 * 3600e3})); },
               ticks: {color: ink, maxRotation: 0, callback: v => v >= x1 ? '24:00' : hm(v)}},
-          y: {suggestedMin: 200, suggestedMax: 255, grid: {color: line}, border: {display: false}, ticks: {color: ink, maxTicksLimit: 5}},
-          y1: {position: 'right', display: true, grid: {display: false}, border: {display: false}, ticks: {display: false}}
+          y: {suggestedMin: 200, suggestedMax: 255, afterFit: AXW, grid: {color: line}, border: {display: false}, ticks: {color: ink, maxTicksLimit: 5}},
+          y1: {position: 'right', display: true, afterFit: AXW, grid: {display: false}, border: {display: false}, ticks: {display: false}}
         },
         plugins: {legend: {display: false}, tooltip: {callbacks: {
           title: it => hm(it[0].parsed.x),
