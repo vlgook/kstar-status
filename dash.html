@@ -633,7 +633,7 @@ footer a{color:inherit}
     $('dsum').innerHTML = sum.map(x => '<span>' + x + '</span>').join('');
 
     // однакова ширина осей в обох графіках, щоб час по горизонталі збігався
-    const AXW = sc => { sc.width = 44; };
+    const AXW = sc => { sc.width = 48; };
     const bandsPlugin = {id: 'offBands', beforeDatasetsDraw(c) {
       const {ctx, chartArea: a, scales: {x}} = c; ctx.save(); ctx.fillStyle = alpha(cOff, .14);
       bands.forEach(([s0, e0]) => { const p1 = Math.max(a.left, x.getPixelForValue(s0)), p2_ = Math.min(a.right, x.getPixelForValue(e0)); if (p2_ > p1) ctx.fillRect(p1, a.top, p2_ - p1, a.bottom - a.top); });
