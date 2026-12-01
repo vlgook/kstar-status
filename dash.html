@@ -293,7 +293,7 @@ footer a{color:inherit}
       authNote: 'Сесія порталу закінчилась. <a href="/" target="_blank" style="color:inherit">Увійдіть на портал</a>, потім натисніть ↻.',
       cycles: 'циклів', cells: 'комірки', balancing: 'балансування', fwUpd: 'є оновлення', fwOk: 'актуальна',
       updLine: (t, a, s) => 'Дані інвертора ' + t + ' · ' + a + ' · авто кожні ' + s + ' с',
-      chgTxt: (w, p, k) => 'до 100% о ' + w + ' при заряді ' + p + ' Вт (ще ' + k + ' кВт·год)',
+      chgTxt: (g, w, p, k) => 'до ' + g + '% о ' + w + ' при заряді ' + p + ' Вт (ще ' + k + ' кВт·год)',
       gridOff: 'Мережі немає', gridOn: 'Мережа є', reserve: 'запас',
       autoTxt: (m, inv, l, k) => 'запас до ' + m + '%' + (inv ? ' (межа з інвертора)' : '') + ' при ' + l + ' Вт (' + k + ' кВт·год)',
       dis: 'розряд', chg: 'заряд', island: 'острівний режим', importing: 'імпорт', connected: 'підключено', pvToday: k => 'сьогодні ' + k + ' кВт·год',
@@ -355,7 +355,7 @@ footer a{color:inherit}
       authNote: 'The portal session has expired. <a href="/" target="_blank" style="color:inherit">Log in to the portal</a>, then press ↻.',
       cycles: 'cycles', cells: 'cells', balancing: 'balancing', fwUpd: 'update available', fwOk: 'up to date',
       updLine: (t, a, s) => 'Inverter data ' + t + ' · ' + a + ' · auto every ' + s + ' s',
-      chgTxt: (w, p, k) => 'to 100% at ' + w + ', charging at ' + p + ' W (' + k + ' kWh to go)',
+      chgTxt: (g, w, p, k) => 'to ' + g + '% at ' + w + ', charging at ' + p + ' W (' + k + ' kWh to go)',
       gridOff: 'Grid down', gridOn: 'Grid on', reserve: 'runtime',
       autoTxt: (m, inv, l, k) => 'runtime down to ' + m + '%' + (inv ? ' (inverter setting)' : '') + ' at ' + l + ' W (' + k + ' kWh)',
       dis: 'discharging', chg: 'charging', island: 'island mode', importing: 'importing', connected: 'connected', pvToday: k => 'today ' + k + ' kWh',
@@ -748,14 +748,28 @@ footer a{color:inherit}
     }
     return null;
   }
+  // межі батареї з налаштувань інвертора. Спершу останні прочитані значення з порталу (той самий запит,
+  // що й сторінка Remote Settings, без команди на інвертор), інакше пряме читання регістрів раз на добу.
   async function loadDod() {
     const c = lsJson('kstarDod_' + ST.id);
+    if (c && c.v === 2 && Date.now() - c.at < 3600e3) { DOD = c; return; }
+    try {
+      const tree = await api('/residential/kse/remote/v2/running/data?deviceId=' + ST.cid), m = {};
+      (function walk(a) { (a || []).forEach(x => { if (x.setItem) m[x.setItem] = x.value; walk(x.children); }); })(tree);
+      const num = k => m[k] == null || m[k] === '' || isNaN(Number(m[k])) ? null : Number(m[k]);
+      if (num('offgriddod') != null || num('cfgms') != null) {
+        DOD = {v: 2, at: Date.now(), dod: num('offgriddod'), ongrid: num('ongriddod'), dde: num('dde'), cmax: num('cfgms'), full: num('onecfc')};
+        LS.set('kstarDod_' + ST.id, JSON.stringify(DOD)); return;
+      }
+    } catch (e) {}
     if (c && Date.now() - c.at < 24 * 3600e3) { DOD = c; return; }
     try {
       const dod = await readParam('offgriddod', 3061), dde = await readParam('dde', 3059);
       if (dod != null) { DOD = {at: Date.now(), dod: Number(dod), dde: dde == null ? null : Number(dde)}; LS.set('kstarDod_' + ST.id, JSON.stringify(DOD)); }
     } catch (e) {}
   }
+  // до якого SoC заряджає інвертор: «One-click Full Charge» = 100%, від мережі – Max Grid Charge SOC
+  const chgTarget = island => (DOD && DOD.full === 1) ? 100 : (!island && DOD && DOD.cmax >= 20 && DOD.cmax <= 100) ? DOD.cmax : 100;
   const minSocEff = () => (DOD && DOD.dde !== 0 && DOD.dod > 0) ? 100 - DOD.dod : MIN_SOC;
 
   // ---- живий режим (Quick Update порталу) ----
@@ -935,7 +949,7 @@ footer a{color:inherit}
       if (LIVE) { try { v[0] = await api('/residential/device/detail/logic?collectId=' + id + '&refreshFlag=true'); } catch (e) {} }
       LAST = v;
       if (!UPG) await loadUpgrade();
-      if (!DOD) loadDod().then(() => { if (LAST) render.apply(null, LAST); });
+      if (!DOD || Date.now() - DOD.at > 3600e3) loadDod().then(() => { if (LAST) render.apply(null, LAST); });
       const rs = render.apply(null, v);
       if (!refresh.statsAt || Date.now() - refresh.statsAt > 5 * 60000) { refresh.statsAt = Date.now(); loadOutStats(); }
       updateSince(rs.island, v[5], rs.tData, rs.alarmStart);
@@ -1037,10 +1051,11 @@ footer a{color:inherit}
 
     // прогноз завершення заряду: залишок до 100% / поточна потужність заряду
     const chgW = Math.abs(batt);
-    if (/charg/i.test(dcdc) && !/dis/i.test(dcdc) && chgW > 30 && soc < 100) {
-      const kwh = (100 - soc) / 100 * BATT_KWH, h = kwh * 1000 / chgW;
+    const TGT = chgTarget(island);
+    if (/charg/i.test(dcdc) && !/dis/i.test(dcdc) && chgW > 30 && soc < TGT) {
+      const kwh = (TGT - soc) / 100 * BATT_KWH, h = kwh * 1000 / chgW;
       $('chgH').textContent = '≈ ' + (h >= 48 ? Math.round(h / 24) + ' ' + t('dD') : h >= 10 ? Math.round(h) + ' ' + t('dH') : dur(h * 60));
-      $('chgTxt').textContent = t('chgTxt', (f => (dmy(f) !== dmy(Date.now()) ? dmy(f) + ' ' : '') + hm(f))(Date.now() + h * 3600e3), nf(chgW), nf(kwh, 1));
+      $('chgTxt').textContent = t('chgTxt', TGT, (f => (dmy(f) !== dmy(Date.now()) ? dmy(f) + ' ' : '') + hm(f))(Date.now() + h * 3600e3), nf(chgW), nf(kwh, 1));
       $('chgBox').hidden = false;
     } else $('chgBox').hidden = true;
 
