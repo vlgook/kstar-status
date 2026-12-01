@@ -224,6 +224,7 @@ footer a{color:inherit}
     <div class="dsum" id="dsum"></div>
     <div class="subh" data-ih="vq">Якість мережі: напруга, В <span style="font-weight:500">(пунктир – межі ±10% від 230 В)</span></div>
     <div class="chV"><canvas id="chartV"></canvas></div>
+    <div class="dsum" id="vsum"></div>
   </section>
   <footer><span id="dev"></span><a id="portalLink" href="https://sync.ksdatacloud.com/" target="_blank" rel="noopener" data-i="portal">Портал KSTAR →</a></footer>
 </div>
@@ -299,6 +300,7 @@ footer a{color:inherit}
       dSoc: 'Різниця SoC', dVolt: 'Різниця напруги', cellSpread: 'Розкид комірок до', bmsWarn: 'BMS: попередження', bmsOk: 'BMS: без попереджень', noPacks: 'Дані модулів недоступні',
       selfToday: n => 'сьогодні, ' + n + ' ' + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'записи' : n % 10 === 1 && n % 100 !== 11 ? 'запис' : 'записів') + ' без мережі',
       selfFrom: d => 'за відключенням ' + d, house: 'будинок', houseInv: w => 'будинок + ~' + w + ' Вт інвертор',
+      vMin: 'Найнижча', vMax: 'Найвища', vOut: 'Поза ±10%:', vOk: '0 хв', vLo: d => 'нижче 207 В – ' + d, vHi: d => 'вище 253 В – ' + d, vNoGrid: 'Мережі за добу не було',
       gridV: 'Напруга мережі', todayRange: (a, b) => 'сьогодні ' + a + '–' + b + ' В', noGridToday: 'сьогодні мережі не було',
       gridF: 'Частота мережі', gridP: 'Потужність з мережі', invOut: 'Вихід інвертора', backup: 'Резервна лінія (Backup)',
       limit: 'Межа виходу інвертора', nowA: (c, p) => 'зараз ' + c + ' А, ' + p + ' від межі', battBus: 'Батарея (шина)',
@@ -359,6 +361,7 @@ footer a{color:inherit}
       dSoc: 'SoC spread', dVolt: 'Voltage spread', cellSpread: 'Cell spread up to', bmsWarn: 'BMS: warnings', bmsOk: 'BMS: no warnings', noPacks: 'Module data unavailable',
       selfToday: n => 'today, ' + n + ' record' + (n === 1 ? '' : 's') + ' without grid',
       selfFrom: d => 'from the outage on ' + d, house: 'house', houseInv: w => 'house + ~' + w + ' W inverter',
+      vMin: 'Lowest', vMax: 'Highest', vOut: 'Outside ±10%:', vOk: '0 min', vLo: d => 'below 207 V: ' + d, vHi: d => 'above 253 V: ' + d, vNoGrid: 'No grid this day',
       gridV: 'Grid voltage', todayRange: (a, b) => 'today ' + a + '–' + b + ' V', noGridToday: 'no grid today',
       gridF: 'Grid frequency', gridP: 'Grid power', invOut: 'Inverter output', backup: 'Backup line',
       limit: 'Inverter output limit', nowA: (c, p) => 'now ' + c + ' A, ' + p + ' of the limit', battBus: 'Battery (DC bus)',
@@ -575,7 +578,7 @@ footer a{color:inherit}
       let alm = null;
       try { alm = await alarmIntervals(day); } catch (e) {}
       drawChart(h, day, alm);
-    } catch (e) { $('dsum').textContent = t('chartErr') + e.message; }
+    } catch (e) { $('dsum').textContent = t('chartErr') + e.message; $('vsum').textContent = ''; }
   }
   function drawChart(hist, day, alm) {
     const T = (hist && hist.title) || [], R = ((hist && hist.dataList) || []).slice().reverse();
@@ -671,6 +674,26 @@ footer a{color:inherit}
       iV.push({x: t, y: Number(r[iIV]) || null});
       pT = t;
     });
+    // підсумок напруги: мін/макс і час поза межами 207–253 В (крок 5 хв, тому оцінка)
+    {
+      const pts = gV.filter(p => p.y != null);
+      const vs = [];
+      if (pts.length) {
+        let mn = pts[0], mx = pts[0], lo = 0, hi = 0;
+        pts.forEach((p, i) => {
+          if (p.y < mn.y) mn = p;
+          if (p.y > mx.y) mx = p;
+          const nx = pts[i + 1], step = nx && nx.x - p.x <= 16 * 60000 ? nx.x - p.x : 5 * 60000;
+          if (p.y < 207) lo += step; else if (p.y > 253) hi += step;
+        });
+        vs.push(t('vMin') + ' <b>' + nf(mn.y, 1) + ' ' + t('V') + '</b> <small>' + hm(mn.x) + '</small>');
+        vs.push(t('vMax') + ' <b>' + nf(mx.y, 1) + ' ' + t('V') + '</b> <small>' + hm(mx.x) + '</small>');
+        const out = lo + hi;
+        vs.push(t('vOut') + ' <b>' + (out ? '≈' + dur(out / 60000) : t('vOk')) + '</b>' +
+          (out ? ' <small>(' + [lo ? t('vLo', dur(lo / 60000)) : '', hi ? t('vHi', dur(hi / 60000)) : ''].filter(Boolean).join(', ') + ')</small>' : ''));
+      } else if (R.length) vs.push(t('vNoGrid'));
+      $('vsum').innerHTML = vs.map(x => '<span>' + x + '</span>').join('');
+    }
     const limPlugin = {id: 'lim', beforeDatasetsDraw(c) {
       const {ctx, chartArea: a, scales: {y}} = c; ctx.save(); ctx.strokeStyle = alpha(cOff, .6); ctx.setLineDash([4, 4]);
       [207, 253].forEach(v => { const py = y.getPixelForValue(v); ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke(); });
