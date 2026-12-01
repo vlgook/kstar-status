@@ -45,6 +45,7 @@ header h1{font-size:18px;margin:0;font-weight:700}
 .soc span{font-size:28px;color:var(--mute);margin-left:2px}
 .auto b{display:block;font-size:24px;font-weight:800}
 .auto em{font-style:normal;color:var(--mute);font-size:13px}
+.chgbox b{color:var(--batt)}
 .bar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--batt) 15%,transparent);margin:8px 18px 0;position:relative;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--batt)}
 .bar .mk{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
@@ -169,6 +170,7 @@ footer a{color:inherit}
     <div class="socrow">
       <div class="soc" id="soc">–<span>%</span></div>
       <div class="auto"><b id="autoH">–</b><em id="autoTxt">запас</em></div>
+      <div class="auto chgbox" id="chgBox" hidden><b id="chgH">–</b><em id="chgTxt"></em></div>
     </div>
     <div class="bar"><i id="socBar" style="width:0"></i><span class="mk" style="left:15%"></span><span class="mk" style="left:30%"></span></div>
     <div class="flows">
@@ -291,6 +293,7 @@ footer a{color:inherit}
       authNote: 'Сесія порталу закінчилась. <a href="/" target="_blank" style="color:inherit">Увійдіть на портал</a>, потім натисніть ↻.',
       cycles: 'циклів', cells: 'комірки', balancing: 'балансування', fwUpd: 'є оновлення', fwOk: 'актуальна',
       updLine: (t, a, s) => 'Дані інвертора ' + t + ' · ' + a + ' · авто кожні ' + s + ' с',
+      chgTxt: (w, p, k) => 'до 100% о ' + w + ' при заряді ' + p + ' Вт (ще ' + k + ' кВт·год)',
       gridOff: 'Мережі немає', gridOn: 'Мережа є', reserve: 'запас',
       autoTxt: (m, inv, l, k) => 'запас до ' + m + '%' + (inv ? ' (межа з інвертора)' : '') + ' при ' + l + ' Вт (' + k + ' кВт·год)',
       dis: 'розряд', chg: 'заряд', island: 'острівний режим', importing: 'імпорт', connected: 'підключено', pvToday: k => 'сьогодні ' + k + ' кВт·год',
@@ -352,6 +355,7 @@ footer a{color:inherit}
       authNote: 'The portal session has expired. <a href="/" target="_blank" style="color:inherit">Log in to the portal</a>, then press ↻.',
       cycles: 'cycles', cells: 'cells', balancing: 'balancing', fwUpd: 'update available', fwOk: 'up to date',
       updLine: (t, a, s) => 'Inverter data ' + t + ' · ' + a + ' · auto every ' + s + ' s',
+      chgTxt: (w, p, k) => 'to 100% at ' + w + ', charging at ' + p + ' W (' + k + ' kWh to go)',
       gridOff: 'Grid down', gridOn: 'Grid on', reserve: 'runtime',
       autoTxt: (m, inv, l, k) => 'runtime down to ' + m + '%' + (inv ? ' (inverter setting)' : '') + ' at ' + l + ' W (' + k + ' kWh)',
       dis: 'discharging', chg: 'charging', island: 'island mode', importing: 'importing', connected: 'connected', pvToday: k => 'today ' + k + ' kWh',
@@ -1030,6 +1034,15 @@ footer a{color:inherit}
       $('autoH').textContent = '≈ ' + (h >= 48 ? Math.round(h / 24) + ' ' + t('dD') : h >= 10 ? Math.round(h) + ' ' + t('dH') : dur(h * 60));
       $('autoTxt').textContent = t('autoTxt', MINS, !!DOD, nf(load), nf(usable, 1));
     } else { $('autoH').textContent = '–'; $('autoTxt').textContent = t('reserve'); }
+
+    // прогноз завершення заряду: залишок до 100% / поточна потужність заряду
+    const chgW = Math.abs(batt);
+    if (/charg/i.test(dcdc) && !/dis/i.test(dcdc) && chgW > 30 && soc < 100) {
+      const kwh = (100 - soc) / 100 * BATT_KWH, h = kwh * 1000 / chgW;
+      $('chgH').textContent = '≈ ' + (h >= 48 ? Math.round(h / 24) + ' ' + t('dD') : h >= 10 ? Math.round(h) + ' ' + t('dH') : dur(h * 60));
+      $('chgTxt').textContent = t('chgTxt', (f => (dmy(f) !== dmy(Date.now()) ? dmy(f) + ' ' : '') + hm(f))(Date.now() + h * 3600e3), nf(chgW), nf(kwh, 1));
+      $('chgBox').hidden = false;
+    } else $('chgBox').hidden = true;
 
     // потоки
     $('fLoad').innerHTML = W(load);
