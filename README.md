@@ -23,7 +23,7 @@ The password and token never leave the browser; requests go only to sync.ksdatac
 | Block | Content |
 |---|---|
 | Header band | Grid on/off and the exact time of the last change (from the alarm log: `saveTime` of the active W00/W02/W03 alarm, `removeTime` of the last one) |
-| Battery | SoC, runtime estimate down to the off-grid discharge limit read from the inverter (`offgriddod`), current load |
+| Battery | SoC, runtime estimate down to the off-grid discharge limit from the inverter settings (`offgriddod`), current load; while charging, the estimated time to reach Max Grid Charge SOC (`cfgms`) |
 | Status | System / inverter / operating mode, connection (by data freshness), firmware with update check |
 | Grid and inverter output | Grid voltage and frequency (daily min–max), inverter output, backup line, output current limit, system self-consumption |
 | Alarms | Active alarms with codes |
@@ -31,7 +31,7 @@ The password and token never leave the browser; requests go only to sync.ksdatac
 | Energy | Today / month / year / total: import, house load, battery charge and discharge, export, self-consumption balance |
 | Battery wear | Capacity from BMS, battery heat losses (I²·R per module with internal resistance estimated from voltage steps, ~1% of throughput on the test system), BMS cycle counter vs. a nominal cycle life, lifetime charged and discharged energy |
 | Outage statistics | 7/14/28 days: count, total and longest outage, short drops, a 24-hour timeline per day, share of days without grid for each hour |
-| Daily chart | SoC, load and grid import with exact outage intervals and short drops marked; grid and inverter voltage with ±10% limits; day navigation |
+| Daily chart | SoC, load and grid import with exact outage intervals and short drops marked; grid and inverter voltage with ±10% limits, lowest and highest voltage and time out of range; battery pack, inverter internal and heatsink temperatures; day navigation |
 
 Extras: **live mode** (portal Quick Update, data every ~10 s, switches itself off after 10 min) and **browser alerts with sound** on grid loss/return, SoC 30/15/95% and datalogger offline while the tab is open.
 
@@ -55,6 +55,26 @@ One-click desktop shortcut on Windows: the package below creates a shortcut that
 ```
 
 Use `extension/kstar.ico` as the shortcut icon.
+
+## Android
+
+An Android app: the KSTAR Sync portal and the status page in one window, plus a home-screen widget.
+
+**Install**
+1. On the phone, open [KSTAR-Status.apk](https://github.com/vlgook/kstar-status/releases/latest/download/KSTAR-Status.apk) (all versions are under [Releases](https://github.com/vlgook/kstar-status/releases)).
+2. Android asks to allow the browser to install apps – allow it for that browser.
+3. Open **KSTAR Status** and sign in with your KSTAR Sync account. Sign-in happens on the portal's own page; the app never sees or stores your password.
+
+**How it works**
+- After sign-in the status page opens. The ↩ button switches to the portal, the **⚡ Status** button on the portal switches back. The phone's Back button works as in a browser.
+- With several stations, pick one in the list under the station name. The widget shows the station selected in the app.
+- The status page is loaded from GitHub Pages, so new features arrive without reinstalling the APK.
+
+**Widget**: long-press the home screen → Widgets → KSTAR Status. It shows whether the grid is on and since when, SoC, runtime at the current load and the time of the latest data. Android refreshes it in the background about every 15 minutes (less often on some phones because of battery saving). While the app is open, the widget updates together with the status page.
+
+The app has no notifications: KSTAR has promised push notifications in its official app.
+
+The APK is built by GitHub Actions (`.github/workflows/android.yml`); the code is in `android/`.
 
 ## Ideas for KSTAR Sync
 
@@ -89,6 +109,8 @@ Observations from working with the API that may help the portal team:
 | Active alarms | `POST /api/web/fault/list/real` `{current, size}` |
 | Alarm history with `removeTime` | `POST /api/web/residential/station/detail/history/fault` `{stationId, pageNumber, pageSize}` (up to 200 per page, date filters are ignored) |
 | Firmware updates | `GET /api/web/station/detail/need/upgarde/V2?stationId=…` |
+| Inverter settings (last read values, as on the Remote Settings page) | `GET /api/residential/kse/remote/v2/running/data?deviceId=…` |
+| Inverter and heatsink temperatures (5 min) | `POST /api/residential/analysis/chart/data` `{deviceId, colsList: ["battemp","intemp","iradtemp"], stime}` |
 | Read an inverter parameter | `POST /api/residential/kse/remote/readvalue` `{deviceId, setItem, command, coefficient, registerCount}` → `GET …/readvalue/result?commandId=…` |
 | Quick Update | `GET /api/residential/device/detail/start/refresh?collectId=…` / `stop/refresh`, then `logic?refreshFlag=true` |
 
