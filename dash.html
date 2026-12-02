@@ -39,6 +39,10 @@ header h1{font-size:18px;margin:0;font-weight:700}
 .state.off{background:var(--off-bg);color:var(--off)}
 .state.off .dot{animation:pl 1.6s ease-in-out infinite}
 @keyframes pl{50%{opacity:.3}}
+.fwbar{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:baseline;padding:10px 18px;background:var(--warn-bg);color:var(--warn);font-size:14px;font-weight:600;text-decoration:none;border-top:1px solid var(--line)}
+.fwbar[hidden]{display:none}
+.fwbar small{font-weight:500;opacity:.85}
+.fwbar em{font-style:normal;margin-left:auto;white-space:nowrap}
 .state small{margin-left:auto;font:inherit}
 .socrow{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;padding:16px 18px 6px}
 .soc{font-size:68px;font-weight:800;line-height:.9;letter-spacing:-.04em}
@@ -167,6 +171,7 @@ footer a{color:inherit}
 
   <section class="card hero">
     <div class="state on" id="state"><span class="dot"></span><span id="stTxt">…</span><small id="stSub"></small></div>
+    <a class="fwbar" id="fwBar" href="#" hidden></a>
     <div class="socrow">
       <div class="soc" id="soc">–<span>%</span></div>
       <div class="auto"><b id="autoH">–</b><em id="autoTxt">запас</em></div>
@@ -295,7 +300,7 @@ footer a{color:inherit}
       noPattern: (r, p) => 'Сталого графіка не видно. Найчастіше вимикають о <b>' + r + '</b> (' + p + '% днів)', noOut: 'Відключень за період не було',
       noStation: 'Станцію не знайдено', fetchErr: 'Не вдалося отримати дані: ',
       authNote: 'Сесія порталу закінчилась. <a href="/" target="_blank" style="color:inherit">Увійдіть на портал</a>, потім натисніть ↻.',
-      cycles: 'циклів', cells: 'комірки', balancing: 'балансування', fwUpd: 'є оновлення', fwOk: 'актуальна',
+      cycles: 'циклів', cells: 'комірки', balancing: 'балансування', fwUpd: 'є оновлення', fwBar: 'Доступна нова прошивка інвертора', fwGo: 'Оновити на порталі →', fwOk: 'актуальна',
       updLine: (t, a, s) => 'Дані інвертора ' + t + ' · ' + a + ' · авто кожні ' + s + ' с',
       chgTxt: (g, w, p, k) => 'до ' + g + '% о ' + w + ' при заряді ' + p + ' Вт (ще ' + k + ' кВт·год)',
       gridOff: 'Мережі немає', gridOn: 'Мережа є', reserve: 'запас',
@@ -358,7 +363,7 @@ footer a{color:inherit}
       noPattern: (r, p) => 'No stable schedule. Outages are most frequent at <b>' + r + '</b> (' + p + '% of days)', noOut: 'No outages in this period',
       noStation: 'No station found', fetchErr: 'Could not get data: ',
       authNote: 'The portal session has expired. <a href="/" target="_blank" style="color:inherit">Log in to the portal</a>, then press ↻.',
-      cycles: 'cycles', cells: 'cells', balancing: 'balancing', fwUpd: 'update available', fwOk: 'up to date',
+      cycles: 'cycles', cells: 'cells', balancing: 'balancing', fwUpd: 'update available', fwBar: 'New inverter firmware available', fwGo: 'Update on the portal →', fwOk: 'up to date',
       updLine: (t, a, s) => 'Inverter data ' + t + ' · ' + a + ' · auto every ' + s + ' s',
       chgTxt: (g, w, p, k) => 'to ' + g + '% at ' + w + ', charging at ' + p + ' W (' + k + ' kWh to go)',
       gridOff: 'Grid down', gridOn: 'Grid on', reserve: 'runtime',
@@ -1052,6 +1057,11 @@ footer a{color:inherit}
     return '<div class="meta2">' + parts.join(' · ') + '</div>';
   }
 
+  // які прошивки можна оновити (без тих, що вже стоять на інверторі)
+  function fwUpdates(ver) {
+    const cur = {arm: ver['ARM Version'], dsp: ver['DSP Version']};
+    return ((UPG && UPG.list) || []).filter(x => x.targetVersion && x.targetVersion !== x.deviceVersion && cur[String(x.deviceType).toLowerCase()] !== x.targetVersion);
+  }
   function fwCell(ver) {
     const L = (UPG && UPG.list) || [];
     const cur = {arm: ver['ARM Version'], dsp: ver['DSP Version']};
@@ -1059,7 +1069,7 @@ footer a{color:inherit}
     if (L.some(x => cur[String(x.deviceType).toLowerCase()] && cur[String(x.deviceType).toLowerCase()] !== x.deviceVersion)) {
       LS.set('kstarUpg_' + ST.id, ''); UPG = null; loadUpgrade().then(() => { if (LAST) render.apply(null, LAST); });
     }
-    const up = L.filter(x => x.targetVersion && x.targetVersion !== x.deviceVersion && cur[String(x.deviceType).toLowerCase()] !== x.targetVersion);
+    const up = fwUpdates(ver);
     if (up.length) return '<span class="pill warn">' + t('fwUpd') + '</span><small>' + up.map(x => String(x.deviceType).toUpperCase() + ' ' + x.deviceVersion + ' → ' + x.targetVersion).join(', ') + '</small>';
     if (UPG) return '<span class="pill ok">' + t('fwOk') + '</span><small>ARM ' + (ver['ARM Version'] || '–') + ', DSP ' + (ver['DSP Version'] || '–') + '</small>';
     return 'ARM ' + (ver['ARM Version'] || '–') + '<small>DSP ' + (ver['DSP Version'] || '–') + '</small>';
@@ -1105,6 +1115,11 @@ footer a{color:inherit}
       $('stSub').textContent = island && gridF.length ? t('since', hm(gridF[0]), dur((Date.now() - gridF[0]) / 60000)) : '';
       $('stSub').dataset.st = String(island);
     }
+
+    // нова прошивка: помітна смуга під станом мережі
+    const fu = fwUpdates(ver), fb = $('fwBar');
+    fb.hidden = !fu.length;
+    if (fu.length) fb.innerHTML = '⬆ ' + t('fwBar') + ' <small>' + fu.map(x => String(x.deviceType).toUpperCase() + ' ' + x.deviceVersion + ' → ' + x.targetVersion).join(', ') + '</small><em>' + t('fwGo') + '</em>';
 
     // SoC + запас
     const col = soc < 15 ? 'var(--off)' : soc < 30 ? 'var(--warn)' : 'var(--batt)';
@@ -1331,6 +1346,16 @@ footer a{color:inherit}
     if (blank) w.location.href = ORIGIN + '/';
     try { w.focus(); } catch (x) {}
   }
+  // сторінка версій станції на порталі (там кнопка оновлення прошивки)
+  function openPortal(url) {
+    if (window.KstarAndroid) { try { sessionStorage.setItem('kstarMode', 'portal'); } catch (x) {} location.href = url; return; }
+    let w = null;
+    try { w = window.open('', 'kstar-portal'); } catch (x) {}
+    if (!w) { window.open(url, '_blank'); return; }
+    try { w.location.href = url; } catch (x) { window.open(url, '_blank'); return; }
+    try { w.focus(); } catch (x) {}
+  }
+  $('fwBar').addEventListener('click', e => { e.preventDefault(); if (ST) openPortal(ORIGIN + '/station/' + ST.id + '/residential/version'); });
   $('toPortal').addEventListener('click', goPortal);
   $('portalLink').addEventListener('click', goPortal);
   $('rf').addEventListener('click', refresh);
