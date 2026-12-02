@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KSTAR Статус</string>
+    <string name="widget_name">KSTAR: мережа і батарея</string>
+</resources>

@@ -1,0 +1,137 @@
+package io.github.vlgook.kstarstatus
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import org.json.JSONObject
+
+/**
+ * Одне вікно з порталом KSTAR Sync. На кожну сторінку порталу підвантажується android.js з GitHub Pages:
+ * після входу він показує сторінку статусів, а кнопками «↩ Портал» / «⚡ Статус» перемикає між ними.
+ */
+class MainActivity : ComponentActivity() {
+    private lateinit var web: WebView
+    private var docStart = false
+
+    private val portal = "https://sync.ksdatacloud.com/"
+    private val loader = """
+        (function(){ if (window.__kstarAndroidLoader) return; window.__kstarAndroidLoader = true;
+          var s = document.createElement('script');
+          s.src = 'https://vlgook.github.io/kstar-status/android/web/android.js?v=' + Math.floor(Date.now() / 600000);
+          (document.head || document.documentElement).appendChild(s); })();
+    """.trimIndent()
+
+    private fun isPortal(u: Uri?) = u != null && u.scheme == "https" &&
+        (u.host == "ksdatacloud.com" || (u.host ?: "").endsWith(".ksdatacloud.com"))
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        web = WebView(this)
+        setContentView(web)
+        ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            loadWithOverviewMode = true
+            useWideViewPort = true
+            setSupportMultipleWindows(false)
+        }
+        CookieManager.getInstance().setAcceptCookie(true)
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+
+        val origins = setOf("https://sync.ksdatacloud.com", "https://*.ksdatacloud.com")
+        // зв'язок сторінки із застосунком: токен і зведення для віджета (лише зі сторінок порталу)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(web, "KstarAndroid", origins) { _, msg, origin, isMainFrame, _ ->
+                if (isMainFrame && isPortal(origin)) onPageMessage(msg.data ?: "")
+            }
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(web, loader, origins)
+            docStart = true
+        }
+
+        web.webChromeClient = WebChromeClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
+                if (isPortal(req.url)) return false
+                // інші сайти (GitHub, довідка) – у звичайному браузері
+                try { startActivity(Intent(Intent.ACTION_VIEW, req.url)) } catch (e: Exception) {}
+                return true
+            }
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                if (!docStart && isPortal(Uri.parse(url ?: ""))) view.evaluateJavascript(loader, null)
+            }
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (!docStart && isPortal(Uri.parse(url ?: ""))) view.evaluateJavascript(loader, null)
+            }
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (web.canGoBack()) web.goBack() else finish()
+            }
+        })
+
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(portal)
+        UpdateWorker.schedule(applicationContext)
+    }
+
+    private fun onPageMessage(raw: String) {
+        val m = try { JSONObject(raw) } catch (e: Exception) { return }
+        val st = Store(applicationContext)
+        when (m.optString("t")) {
+            "auth" -> {
+                val tok = m.optString("token")
+                val changed = tok != st.token
+                st.token = tok
+                st.lang = m.optString("lang")
+                if (tok.isNotEmpty()) st.authError = false
+                if (changed) StatusWidget.refreshAll(applicationContext)
+            }
+            "summary" -> {
+                val d = m.optJSONObject("d") ?: return
+                val s = st.state
+                // інша станція – починаємо з чистого стану
+                val fresh = if (s.optString("sid") != d.optString("sid")) JSONObject() else s
+                for (k in d.keys()) fresh.put(k, d.get(k))
+                if (!d.has("since") && fresh.optBoolean("island") != s.optBoolean("island")) fresh.remove("since")
+                fresh.put("at", System.currentTimeMillis())
+                st.state = fresh
+                st.authError = false
+                StatusWidget.refreshAll(applicationContext)
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        CookieManager.getInstance().flush()
+    }
+}

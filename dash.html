@@ -465,6 +465,13 @@ footer a{color:inherit}
     }
     return {t: oldest, exact: false};
   }
+  // застосунок для Android: передаємо коротке зведення для віджета на головному екрані
+  let SUMM = null, SINCE = null;
+  function pushSummary() {
+    if (!window.KstarAndroid || !SUMM) return;
+    const o = Object.assign({}, SUMM, SINCE && SINCE.island === SUMM.island ? {since: SINCE.t, sinceExact: SINCE.exact} : {});
+    try { window.KstarAndroid.postMessage(JSON.stringify({t: 'summary', d: o})); } catch (e) {}
+  }
   async function updateSince(off, hist, tData, alarmStart) {
     try {
       // мережі немає: точний момент з активної тривоги W00/W02/W03 (до секунди)
@@ -480,6 +487,7 @@ footer a{color:inherit}
       }
       if (!r) r = await gridSince(off, hist, tData);
       if (r.t == null) return;
+      SINCE = {t: r.t, exact: !!r.exact, island: !!off}; pushSummary();
       const today = dmy(r.t) === dmy(Date.now());
       const when = (today ? '' : dmy(r.t) + ', ') + hm(r.t);
       $('stSub').textContent = r.exact ? t('since', when, dur((Date.now() - r.t) / 60000)) : t('sinceOver', dur((Date.now() - r.t) / 60000), when);
@@ -497,6 +505,7 @@ footer a{color:inherit}
   // ---- сповіщення ----
   let notifyOn = LS.get('kstarNotify') === '1' && window.Notification && Notification.permission === 'granted';
   let prev = null, actx = null;
+  if (window.KstarAndroid) $('nt').style.display = 'none'; // у застосунку для Android сповіщення браузера недоступні
   function paintNt() { const b = $('nt'); b.classList.toggle('on', notifyOn); b.innerHTML = (notifyOn ? '🔔' : '🔕') + '<span class="lbl"> ' + t('notif') + '</span>'; }
   function beep(up) {
     try {
@@ -954,7 +963,7 @@ footer a{color:inherit}
   async function pickStation() {
     if (pathSid === undefined) {
       pathSid = null;
-      try { const m = ((window.opener && window.opener.location.pathname) || location.pathname).match(/station\/(\d+)/); if (m) pathSid = m[1]; } catch (e) {}
+      try { const m = (window.__kstarStationHint || (window.opener && window.opener.location.pathname) || location.pathname).match(/station\/(\d+)/); if (m) pathSid = m[1]; } catch (e) {}
     }
     if (!STLIST) {
       const sl = await api('/web/station/list/page/v2', {current: 1, size: 100});
@@ -1297,6 +1306,9 @@ footer a{color:inherit}
 
     $('dev').textContent = [ver['Inverter Model'], ver['Battery Name']].filter(Boolean).join(' · ');
     checkEvents({grid: island ? 0 : 1, soc: Math.round(soc), load: Math.round(load), online: online});
+    SUMM = {sid: ST.id, cid: ST.cid, name: ST.name || 'KSTAR', tz: stTz(), lang: LANG, island: island, online: online, tData: tData,
+      soc: soc, load: load, batt: batt, floor: MINS, cap: BATT_KWH, at: Date.now()};
+    pushSummary();
     return {island: island, tData: tData, alarmStart: gridF.length ? gridF[0] : null};
   }
 
@@ -1305,6 +1317,8 @@ footer a{color:inherit}
   // повернення до вікна порталу: фокус на вікні, що відкрило статуси; якщо його вже немає – відкрити портал
   function goPortal(e) {
     if (e) e.preventDefault();
+    // застосунок для Android: одне вікно, перемикаємо його на портал
+    if (window.KstarAndroid) { try { sessionStorage.setItem('kstarMode', 'portal'); } catch (x) {} location.href = ORIGIN + '/'; return; }
     // звернення до вікна за іменем браузер дозволяє і переводить на нього фокус (focus() на opener Chrome ігнорує)
     let w = null;
     try { w = window.open('', 'kstar-portal'); } catch (x) {}
