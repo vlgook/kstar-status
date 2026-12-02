@@ -123,3 +123,7 @@ At the top of the script in `dash.html`: fallback battery capacity (`BATT_KWH`, 
 ## Disclaimer
 
 This is an independent project, not affiliated with or endorsed by KSTAR. It uses the same API as the portal's own web interface and only reads data; the only commands it sends are Quick Update start/stop and parameter reads.
+
+## Author
+
+[Volodymyr Huk](https://www.linkedin.com/in/vladimirguk/), ELKO Ukraine. Ideas and bug reports are welcome in [Issues](https://github.com/vlgook/kstar-status/issues) or on LinkedIn.
