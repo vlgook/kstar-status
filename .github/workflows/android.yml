@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths: ['android/**', '.github/workflows/android.yml']
-    tags: ['android-v*']
   workflow_dispatch:
 
 permissions:
@@ -31,7 +30,7 @@ jobs:
         env:
           KSTAR_KEY_PASS: ${{ secrets.KSTAR_KEY_PASS }}
         run: |
-          if [ -n "$KSTAR_KEY_PASS" ] && [ ! -f android/release.p12 ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+          if [ -n "$KSTAR_KEY_PASS" ] && [ ! -f android/release.p12 ]; then
             keytool -genkeypair -keystore android/release.p12 -storetype PKCS12 -alias kstar -keyalg RSA -keysize 3072 \
               -validity 12000 -storepass "$KSTAR_KEY_PASS" -keypass "$KSTAR_KEY_PASS" -dname "CN=KSTAR Status, O=vlgook"
             git config user.name "github-actions[bot]"
@@ -47,25 +46,27 @@ jobs:
           KSTAR_VERSION_CODE: ${{ github.run_number }}
         run: |
           set -o pipefail
-          if [[ "$GITHUB_REF" == refs/tags/android-v* ]]; then export KSTAR_VERSION_NAME="${GITHUB_REF#refs/tags/android-v}"; else export KSTAR_VERSION_NAME="0.0.${GITHUB_RUN_NUMBER}-dev"; fi
+          export KSTAR_VERSION_NAME="$(tr -d ' \n' < android/VERSION)"
           gradle -p android assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp android/app/build/outputs/apk/release/app-release.apk KSTAR-Status.apk
-          keytool -printcert -jarfile KSTAR-Status.apk | tee -a build.log | head -5
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs KSTAR-Status.apk | tee -a build.log | head -4
 
       - uses: actions/upload-artifact@v4
         with:
           name: KSTAR-Status-apk
           path: KSTAR-Status.apk
 
+      # реліз публікується, коли в android/VERSION з'являється номер версії, для якої ще немає релізу
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/android-v')
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           KSTAR_KEY_PASS: ${{ secrets.KSTAR_KEY_PASS }}
         run: |
+          V="$(tr -d ' \n' < android/VERSION)"
+          if gh release view "android-v$V" >/dev/null 2>&1; then echo "Release android-v$V exists"; exit 0; fi
           if [ -z "$KSTAR_KEY_PASS" ] || [ ! -f android/release.p12 ]; then echo "No release signing key – not publishing"; exit 1; fi
-          V="${GITHUB_REF#refs/tags/android-v}"
-          gh release create "android-v$V" KSTAR-Status.apk --title "KSTAR Status для Android $V" --notes-file android/RELEASE_NOTES.md
+          gh release create "android-v$V" KSTAR-Status.apk --target "$GITHUB_SHA" --latest --title "KSTAR Status для Android $V" --notes-file android/RELEASE_NOTES.md
 
       # журнал збирання – в окрему гілку ci-log, щоб його можна було прочитати без входу в GitHub
       - name: Save build log
