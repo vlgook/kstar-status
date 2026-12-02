@@ -227,6 +227,10 @@ footer a{color:inherit}
     <div class="subh" data-ih="vq">Якість мережі: напруга, В <span style="font-weight:500">(пунктир – межі ±10% від 230 В)</span></div>
     <div class="chV"><canvas id="chartV"></canvas></div>
     <div class="dsum" id="vsum"></div>
+    <div class="subh" data-i="tq">Температура, °C</div>
+    <div class="legend" id="tLeg"></div>
+    <div class="chV"><canvas id="chartT"></canvas></div>
+    <div class="dsum" id="tsum"></div>
   </section>
   <footer><span id="dev"></span><a id="portalLink" href="https://sync.ksdatacloud.com/" target="_blank" rel="noopener" data-i="portal">Портал KSTAR →</a></footer>
 </div>
@@ -303,6 +307,7 @@ footer a{color:inherit}
       dSoc: 'Різниця SoC', dVolt: 'Різниця напруги', cellSpread: 'Розкид комірок до', bmsWarn: 'BMS: попередження', bmsOk: 'BMS: без попереджень', noPacks: 'Дані модулів недоступні',
       selfToday: n => 'сьогодні, ' + n + ' ' + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'записи' : n % 10 === 1 && n % 100 !== 11 ? 'запис' : 'записів') + ' без мережі',
       selfFrom: d => 'за відключенням ' + d, house: 'будинок', houseInv: w => 'будинок + ~' + w + ' Вт інвертор',
+      tq: 'Температура, °C', tBat: n => 'Батарея ' + n, tBatInv: 'Батарея', tCab: 'Інвертор (всередині)', tRad: 'Радіатор', tNo: 'Портал не дав температур за цей день', tMax: 'макс.',
       vMin: 'Найнижча', vMax: 'Найвища', vOut: 'Поза ±10%:', vOk: '0 хв', vLo: d => 'нижче 207 В – ' + d, vHi: d => 'вище 253 В – ' + d, vNoGrid: 'Мережі за добу не було',
       gridV: 'Напруга мережі', todayRange: (a, b) => 'сьогодні ' + a + '–' + b + ' В', noGridToday: 'сьогодні мережі не було',
       gridF: 'Частота мережі', gridP: 'Потужність з мережі', invOut: 'Вихід інвертора', backup: 'Резервна лінія (Backup)',
@@ -365,6 +370,7 @@ footer a{color:inherit}
       dSoc: 'SoC spread', dVolt: 'Voltage spread', cellSpread: 'Cell spread up to', bmsWarn: 'BMS: warnings', bmsOk: 'BMS: no warnings', noPacks: 'Module data unavailable',
       selfToday: n => 'today, ' + n + ' record' + (n === 1 ? '' : 's') + ' without grid',
       selfFrom: d => 'from the outage on ' + d, house: 'house', houseInv: w => 'house + ~' + w + ' W inverter',
+      tq: 'Temperature, °C', tBat: n => 'Battery ' + n, tBatInv: 'Battery', tCab: 'Inverter (internal)', tRad: 'Heatsink', tNo: 'No temperature data from the portal for this day', tMax: 'max',
       vMin: 'Lowest', vMax: 'Highest', vOut: 'Outside ±10%:', vOk: '0 min', vLo: d => 'below 207 V: ' + d, vHi: d => 'above 253 V: ' + d, vNoGrid: 'No grid this day',
       gridV: 'Grid voltage', todayRange: (a, b) => 'today ' + a + '–' + b + ' V', noGridToday: 'no grid today',
       gridF: 'Grid frequency', gridP: 'Grid power', invOut: 'Inverter output', backup: 'Backup line',
@@ -571,6 +577,58 @@ footer a{color:inherit}
     return m;
   }
 
+  // температури: інвертор і радіатор з «Curve Analysis», батареї з BMS по кожному модулю
+  let BANDS_PLUGIN = null, chartT = null;
+  async function loadTemps(day) {
+    if (chartT && loadTemps.day === day && Date.now() - loadTemps.at < 5 * 60000) return; // не частіше разу на 5 хв
+    loadTemps.day = day; loadTemps.at = Date.now();
+    const [cv, bms] = await Promise.all([
+      api('/residential/analysis/chart/data', {deviceId: ST.cid, colsList: ['battemp', 'intemp', 'iradtemp'], stime: day}).catch(() => null),
+      api('/residential/history/data/bms/list?deviceId=' + ST.cid + '&stime=' + day).catch(() => null)
+    ]);
+    if (chartDay ? chartDay !== day : kyivDate() !== day) return; // поки вантажили, день перемкнули
+    const ser = [];
+    const at = hhmm => ts(day + ' ' + hhmm + (hhmm.length === 5 ? ':00' : ''));
+    const gapped = pts => { const o = []; pts.sort((a, b) => a.x - b.x).forEach((p, i) => { if (i && p.x - pts[i - 1].x > 16 * 60000) o.push({x: p.x - 1, y: null}); o.push(p); }); return o; };
+    const num = v => v == null || v === '' || isNaN(Number(v)) ? null : Number(v);
+    // батареї
+    const BT = (bms && bms.title) || [], iP = BT.indexOf('Battery Pack'), iA = BT.indexOf('Battery Pack Cell Average Temperature');
+    const packs = {};
+    if (iP >= 0 && iA >= 0) ((bms && bms.dataList) || []).forEach(r => { const v = num(r[iA]); if (v == null || v < -40 || v > 90) return; (packs[r[iP]] = packs[r[iP]] || []).push({x: ts(r[0]), y: v}); });
+    const pk = Object.keys(packs).sort((a, b) => a - b);
+    const bCols = [cssv('--batt'), '#8a6fd6', '#2aa3b8', '#5b7fa8'];
+    pk.forEach((p, i) => ser.push({label: pk.length > 1 ? t('tBat', Number(p) + 1) : t('tBatInv'), data: gapped(packs[p]), color: bCols[i % bCols.length]}));
+    const CV = Array.isArray(cv) ? cv : [];
+    const col = (k, lab, c, dash) => { const d = CV.map(r => ({x: at(r.saveTime), y: num(r[k])})).filter(p => p.y != null && p.y !== 0 && p.y > -40 && p.y < 120); if (d.length) ser.push({label: lab, data: gapped(d), color: c, dash}); };
+    if (!pk.length) col('battemp', t('tBatInv'), cssv('--batt'));
+    col('intemp', t('tCab'), cssv('--ok'));
+    col('iradtemp', t('tRad'), cssv('--off'), [5, 3]);
+    if (chartT) { chartT.destroy(); chartT = null; }
+    if (!ser.length) { $('tLeg').innerHTML = ''; $('tsum').textContent = t('tNo'); return; }
+    $('tLeg').innerHTML = ser.map(x => '<span><i style="background:' + x.color + '"></i>' + x.label + '</span>').join('');
+    $('tsum').innerHTML = ser.map(x => { const v = x.data.filter(p => p.y != null), mx = v.reduce((a, p) => p.y > a.y ? p : a, v[0]);
+      return '<span>' + x.label + ' <b>' + nf(Math.min(...v.map(p => p.y)), 1) + '…' + nf(mx.y, 1) + ' °C</b> <small>' + t('tMax') + ' ' + hm(mx.x) + '</small></span>'; }).join('');
+    const ink = cssv('--mute'), line = cssv('--line'), x0 = dayStart(day), x1 = dayStart(dayShift(day, 1)), AXW = sc => { sc.width = 48; };
+    chartT = new Chart($('chartT'), {
+      type: 'line',
+      data: {datasets: ser.map(x => ({label: x.label, data: x.data, borderColor: x.color, borderWidth: 1.6, borderDash: x.dash || [], pointRadius: 0, tension: .2, spanGaps: false}))},
+      options: {
+        animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
+        scales: {
+          x: {type: 'linear', min: x0, max: x1, grid: {color: line}, border: {display: false},
+              afterBuildTicks: ax => { ax.ticks = Array.from({length: 9}, (_, i) => ({value: x0 + i * 3 * 3600e3})); },
+              ticks: {color: ink, maxRotation: 0, callback: v => v >= x1 ? '24:00' : hm(v)}},
+          y: {afterFit: AXW, grace: '10%', grid: {color: line}, border: {display: false}, ticks: {color: ink, maxTicksLimit: 5}},
+          y1: {position: 'right', display: true, afterFit: AXW, grid: {display: false}, border: {display: false}, ticks: {display: false}}
+        },
+        plugins: {legend: {display: false}, tooltip: {callbacks: {
+          title: it => hm(it[0].parsed.x),
+          label: it => ' ' + it.dataset.label + ' ' + nf(it.parsed.y, 1) + ' °C'
+        }}}
+      },
+      plugins: BANDS_PLUGIN ? [BANDS_PLUGIN] : []
+    });
+  }
   async function loadChart(histToday) {
     const day = chartDay || kyivDate();
     const d = new Date(day + 'T12:00:00Z');
@@ -582,6 +640,7 @@ footer a{color:inherit}
       let alm = null;
       try { alm = await alarmIntervals(day); } catch (e) {}
       drawChart(h, day, alm);
+      loadTemps(day).catch(() => { $('tsum').textContent = t('tNo'); });
     } catch (e) { $('dsum').textContent = t('chartErr') + e.message; $('vsum').textContent = ''; }
   }
   function drawChart(hist, day, alm) {
@@ -642,6 +701,7 @@ footer a{color:inherit}
       shortB.forEach(([s0]) => { const p = x.getPixelForValue(s0); if (p >= a.left && p <= a.right) { ctx.fillRect(p - 1, a.top, 2, a.bottom - a.top); ctx.beginPath(); ctx.arc(p, a.top + 4, 3.5, 0, 7); ctx.fill(); } });
       ctx.restore();
     }};
+    BANDS_PLUGIN = bandsPlugin;
     const cfg = {
       type: 'line',
       data: {datasets: [
