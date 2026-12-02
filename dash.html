@@ -1112,7 +1112,10 @@ footer a{color:inherit}
     $('soc').style.color = soc < 30 ? col : '';
     $('socBar').style.width = Math.max(0, Math.min(100, soc)) + '%';
     $('socBar').style.background = col;
-    const MINS = minSocEff();
+    let MINS = minSocEff();
+    // на старіших прошивках (напр. ARM V1.7.x) регістр глибини розряду може містити мінімальний SoC, а не глибину:
+    // якщо «межа» вища за поточний SoC, а батарея при цьому розряджається, беремо значення регістра як межу
+    if (MINS > soc && /dis/i.test(dcdc) && DOD && DOD.dod > 0 && DOD.dod < 50) MINS = DOD.dod;
     const usable = Math.max(0, (soc - MINS) / 100 * BATT_KWH);
     if (load > 20) {
       const h = usable * 1000 / load;
