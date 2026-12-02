@@ -16,6 +16,10 @@ The portal API does not allow cross-origin requests (no CORS headers), so the pa
 2. it opens a new tab that shares the portal's origin;
 3. the page reads the portal session token from `localStorage` and polls the API every 60 seconds.
 
+The bookmarklet also works on phones: Chrome on Android and Safari on iPhone and iPad. Step-by-step instructions for both are on the [install page](https://vlgook.github.io/kstar-status/). Android also has a dedicated app with a widget, see [Android](#android).
+
+**iPhone, iPad (Safari) in short:** copy the bookmarklet code on the install page → Share → Add Bookmark → in Bookmarks tap Edit, name it `KSTAR status` and replace the address with the code → sign in at sync.ksdatacloud.com → book icon → KSTAR status.
+
 The password and token never leave the browser; requests go only to sync.ksdatacloud.com. If the bookmarklet is clicked on a station page (`/station/<id>/…`), that station is shown; otherwise the first station in the account.
 
 ## What it shows

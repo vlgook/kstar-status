@@ -17,6 +17,7 @@ p{color:var(--mute);margin:0 0 18px}
 ol,ul{margin:0;padding-left:20px}
 li{margin:6px 0}
 a.bm{display:inline-block;margin:10px 0 4px;padding:12px 20px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;cursor:grab}
+.m{color:var(--mute);font-size:13px;margin:8px 0 0}
 textarea{width:100%;height:110px;box-sizing:border-box;font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
 button{margin-top:8px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 #lang{margin:0;min-width:48px;font-weight:700;letter-spacing:.04em}
@@ -67,6 +68,26 @@ html[lang="en"] [data-l="en"],html[lang="uk"] [data-l="uk"]{display:revert}
   </ol>
   <textarea id="t" readonly>javascript:(function(){if(!/(^|\.)ksdatacloud\.com$/.test(location.hostname)){location.href='https://sync.ksdatacloud.com/';return}try{window.name='kstar-portal'}catch(e){}var w=window.open('','_blank')||window;fetch('https://vlgook.github.io/kstar-status/dash.html?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(h){w.document.open();w.document.write(h);w.document.close()}).catch(function(e){w.document.body.innerHTML='&lt;p style=&quot;font:16px sans-serif;padding:20px&quot;>Could not load the page from GitHub / Не вдалося завантажити сторінку з GitHub ('+e+').&lt;/p>'})})()</textarea>
   <button id="copy"><span data-l="en">Copy code</span><span data-l="uk">Копіювати код</span></button>
+</div>
+
+<div class="c">
+  <h2>iPhone, iPad (Safari)</h2>
+  <ol data-l="en">
+    <li>Tap <b>Copy code</b> above.</li>
+    <li>Add this page to bookmarks: Share button (square with an arrow) → <b>Add Bookmark</b> → <b>Save</b>.</li>
+    <li>Open the bookmarks (book icon) → <b>Edit</b> → tap the new bookmark. Rename it to <code>KSTAR status</code>, clear the address field, paste the copied code and tap <b>Done</b>.</li>
+    <li>Open <a href="https://sync.ksdatacloud.com/">sync.ksdatacloud.com</a> in Safari and sign in.</li>
+    <li>Tap the book icon → <b>KSTAR status</b>. The status page opens in a new tab or in the same one.</li>
+  </ol>
+  <ol data-l="uk">
+    <li>Натисніть <b>Копіювати код</b> вище.</li>
+    <li>Додайте цю сторінку в закладки: кнопка «Поділитися» (квадрат зі стрілкою) → <b>Додати закладку</b> → <b>Зберегти</b>.</li>
+    <li>Відкрийте закладки (іконка книжки) → <b>Змінити</b> → торкніться нової закладки. Назвіть її <code>KSTAR статус</code>, очистіть поле адреси, вставте скопійований код і натисніть <b>Готово</b>.</li>
+    <li>Відкрийте в Safari <a href="https://sync.ksdatacloud.com/">sync.ksdatacloud.com</a> і увійдіть.</li>
+    <li>Іконка книжки → <b>KSTAR статус</b>. Сторінка статусів відкриється в новій вкладці або в тій самій.</li>
+  </ol>
+  <p data-l="en" class="m">Safari pauses background tabs, so after switching back to the status tab the data refreshes within a few seconds. On iPad the bookmark can be put on the Favorites bar for one-tap access.</p>
+  <p data-l="uk" class="m">Safari призупиняє фонові вкладки, тож після повернення на вкладку статусів дані оновляться за кілька секунд. На iPad закладку зручно тримати на панелі «Вибране», щоб відкривати одним дотиком.</p>
 </div>
 
 <div class="c">
