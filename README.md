@@ -76,7 +76,7 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 
 **Widget**: long-press the home screen → Widgets → KSTAR Status. It shows whether the grid is on and since when, SoC, runtime at the current load and the time of the latest data. Android refreshes it in the background about every 15 minutes (less often on some phones because of battery saving). While the app is open, the widget updates together with the status page.
 
-The app has no notifications: KSTAR has promised push notifications in its official app.
+**Notifications** (since 1.1.0): grid down for more than 5 minutes; grid back (only after such an outage, with its duration); charge dropped to 30% and to 15%; battery charged to 95%. They are checked together with the widget refresh, so they arrive a few to ~15 minutes late, sometimes later while the phone is in deep sleep. Android asks for the notification permission on first launch.
 
 The APK is built by GitHub Actions (`.github/workflows/android.yml`); the code is in `android/`.
 

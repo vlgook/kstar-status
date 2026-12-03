@@ -1,6 +1,10 @@
 package io.github.vlgook.kstarstatus
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -98,7 +102,13 @@ class MainActivity : ComponentActivity() {
 
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(portal)
         UpdateWorker.schedule(applicationContext)
+        Notifier.ensureChannel(applicationContext)
+        // Android 13+: дозвіл на сповіщення питаємо один раз
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            notifyPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
+
+    private val notifyPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private fun onPageMessage(raw: String) {
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
@@ -121,6 +131,7 @@ class MainActivity : ComponentActivity() {
                 if (!d.has("since") && fresh.optBoolean("island") != s.optBoolean("island")) fresh.remove("since")
                 fresh.put("at", System.currentTimeMillis())
                 st.state = fresh
+                Notifier.check(applicationContext, fresh)
                 st.authError = false
                 StatusWidget.refreshAll(applicationContext)
             }

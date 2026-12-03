@@ -43,6 +43,7 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             s.put("at", System.currentTimeMillis())
             st.state = s
             st.authError = false
+            Notifier.check(applicationContext, s)
             st.lastError = ""
             StatusWidget.refreshAll(applicationContext)
             Result.success()
