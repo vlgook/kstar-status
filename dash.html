@@ -147,6 +147,7 @@ header > div:first-child{min-width:0}
 .sw button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%}
 .sw button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
 .sbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.sbtns a{text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px}
 .sbtns button{all:unset;cursor:pointer;padding:10px 16px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:14px}
 .sbtns .pri{background:var(--batt);color:#fff;border-color:var(--batt)}
 .sbtns .left{margin-right:auto;color:var(--mute)}
@@ -332,7 +333,7 @@ footer a{color:inherit}
       nOff: 'Мережі немає', nOffSub: 'якщо відключення триває довше, хв', nBack: 'Мережа повернулась', nBackSub: 'лише після сповіщення «Мережі немає»',
       nLow1: 'Низький заряд 1', nLow2: 'Низький заряд 2', nFull: 'Батарея заряджена', nPctSub: 'поріг, %',
       nQuiet: 'Тихі години', nQuietSub: 'без звуку, крім низького заряду', nFrom: 'з', nTo: 'до',
-      sTest: 'Тестове сповіщення', sCancel: 'Скасувати', sSave: 'Зберегти', sNoApp: 'Оновіть застосунок до версії 1.2.0, щоб змінювати налаштування.',
+      sTest: 'Тестове сповіщення', sCancel: 'Скасувати', sSave: 'Зберегти', sNoApp: 'Щоб змінювати налаштування, потрібна новіша версія застосунку. Завантажте її і встановіть поверх поточної – вхід і віджет збережуться.', sAppErr: v => 'Застосунок (версія ' + v + ') не відповів. Спробуйте закрити і знову відкрити його; якщо не допоможе – завантажте останню версію.', sDl: 'Завантажити оновлення',
       sFreq: 'Android перевіряє стан приблизно раз на 15 хвилин, тож сповіщення можуть запізнюватися.',
       fwUpd: 'є оновлення', fwBar: 'Доступна нова прошивка інвертора', fwGo: 'Оновити на порталі →', fwOk: 'актуальна',
       updLine: (t, a, s) => 'Дані інвертора ' + t + ' · ' + a + ' · авто кожні ' + s + ' с',
@@ -403,7 +404,7 @@ footer a{color:inherit}
       nOff: 'Grid down', nOffSub: 'if the outage lasts longer than, min', nBack: 'Grid is back', nBackSub: 'only after a «Grid down» notification',
       nLow1: 'Low charge 1', nLow2: 'Low charge 2', nFull: 'Battery charged', nPctSub: 'threshold, %',
       nQuiet: 'Quiet hours', nQuietSub: 'silent, except low charge', nFrom: 'from', nTo: 'to',
-      sTest: 'Test notification', sCancel: 'Cancel', sSave: 'Save', sNoApp: 'Update the app to version 1.2.0 to change settings.',
+      sTest: 'Test notification', sCancel: 'Cancel', sSave: 'Save', sNoApp: 'Changing settings needs a newer version of the app. Download it and install over the current one; sign-in and the widget are kept.', sAppErr: v => 'The app (version ' + v + ') did not respond. Try closing and reopening it; if that does not help, download the latest version.', sDl: 'Download update',
       sFreq: 'Android checks the status about every 15 minutes, so notifications may be late.',
       fwUpd: 'update available', fwBar: 'New inverter firmware available', fwGo: 'Update on the portal →', fwOk: 'up to date',
       updLine: (t, a, s) => 'Inverter data ' + t + ' · ' + a + ' · auto every ' + s + ' s',
@@ -1392,10 +1393,14 @@ footer a{color:inherit}
   const ACCENTS = ['#2459d6', '#16884f', '#d9771e', '#7b4fd6', '#0e8fa3', '#cf3a22'];
   function appAsk(msg, type, ms) {
     return new Promise((res, rej) => {
-      const A = window.KstarAndroid; if (!A || !A.addEventListener) return rej(new Error('no app'));
-      const h = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t !== type) return; clearTimeout(tm); A.removeEventListener('message', h); res(m.d); };
-      const tm = setTimeout(() => { A.removeEventListener('message', h); rej(new Error('timeout')); }, ms || 3000);
-      A.addEventListener('message', h);
+      const A = window.KstarAndroid; if (!A) return rej(new Error('no app'));
+      // відповідь приходить або через сам об'єкт KstarAndroid, або (застосунок 1.3.1+) викликом window.__kstarApp
+      const off = () => { try { A.removeEventListener && A.removeEventListener('message', h); } catch (x) {} if (window.__kstarApp === hs) window.__kstarApp = null; };
+      const h = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t !== type) return; clearTimeout(tm); off(); res(m.d); };
+      const hs = str => h({data: str});
+      const tm = setTimeout(() => { off(); rej(new Error('timeout')); }, ms || 3000);
+      try { A.addEventListener && A.addEventListener('message', h); } catch (x) {}
+      window.__kstarApp = hs;
       A.postMessage(JSON.stringify(msg));
     });
   }
@@ -1403,7 +1408,12 @@ footer a{color:inherit}
     const box = $('sheetIn'), sh = $('sheet');
     let c;
     try { c = await appAsk({t: 'getSettings'}, 'settings'); }
-    catch (e) { box.innerHTML = '<p>' + t('sNoApp') + '</p><div class="sbtns"><button class="pri" id="sX">OK</button></div>'; sh.hidden = false; $('sX').onclick = () => { sh.hidden = true; }; return; }
+    catch (e) {
+      const av = (navigator.userAgent.match(/KstarStatusAndroid\/([\d.]+)/) || [])[1];
+      box.innerHTML = '<p>' + (av ? t('sAppErr', av) : t('sNoApp')) + '</p><div class="sbtns"><button id="sX">' + t('sCancel') + '</button>' +
+        '<a class="pri" id="sDl" href="https://github.com/vlgook/kstar-status/releases/latest/download/KSTAR-Status.apk">' + t('sDl') + '</a></div>';
+      sh.hidden = false; $('sX').onclick = () => { sh.hidden = true; }; return;
+    }
     const chk = (id, on) => '<input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '>';
     const num = (id, v, min, max) => '<input type="number" inputmode="numeric" id="' + id + '" value="' + v + '" min="' + min + '" max="' + max + '">';
     const row = (lab, sub, ctl) => '<div class="srow"><label>' + lab + (sub ? '<small>' + sub + '</small>' : '') + '</label><span class="ctl">' + ctl + '</span></div>';

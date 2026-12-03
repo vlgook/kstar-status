@@ -62,6 +62,8 @@ class MainActivity : ComponentActivity() {
             loadWithOverviewMode = true
             useWideViewPort = true
             setSupportMultipleWindows(false)
+            // версія застосунку видна сторінці статусів (navigator.userAgent)
+            userAgentString = "$userAgentString KstarStatusAndroid/${BuildConfig.VERSION_NAME}"
         }
         CookieManager.getInstance().setAcceptCookie(true)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -122,7 +124,12 @@ class MainActivity : ComponentActivity() {
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
         val st = Store(applicationContext)
         when (m.optString("t")) {
-            "getSettings" -> reply.postMessage(JSONObject().put("t", "settings").put("d", Settings.load(applicationContext).toJson()).toString())
+            "getSettings" -> {
+                val out = JSONObject().put("t", "settings").put("d", Settings.load(applicationContext).toJson()).toString()
+                try { reply.postMessage(out) } catch (e: Exception) {}
+                // запасний шлях: напряму викликаємо обробник на сторінці
+                web.evaluateJavascript("window.__kstarApp && window.__kstarApp(" + JSONObject.quote(out) + ")", null)
+            }
             "setSettings" -> {
                 Settings.save(applicationContext, Settings.fromJson(m.optJSONObject("d")))
                 StatusWidget.refreshAll(applicationContext)
