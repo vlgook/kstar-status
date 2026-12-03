@@ -78,6 +78,8 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 
 **Notifications** (since 1.1.0): grid down for more than 5 minutes; grid back (only after such an outage, with its duration); charge dropped to 30% and to 15%; battery charged to 95%. They are checked together with the widget refresh, so they arrive a few to ~15 minutes late, sometimes later while the phone is in deep sleep. Android asks for the notification permission on first launch.
 
+**Settings** (since 1.2.0, the ⚙ button in the status page header): widget theme (system, light, dark), background opacity and accent colour; each notification can be turned on or off, charge thresholds and the «grid down» delay are adjustable; quiet hours make notifications silent except low charge. The «Test notification» button checks that notifications are allowed.
+
 The APK is built by GitHub Actions (`.github/workflows/android.yml`); the code is in `android/`.
 
 ## Ideas for KSTAR Sync

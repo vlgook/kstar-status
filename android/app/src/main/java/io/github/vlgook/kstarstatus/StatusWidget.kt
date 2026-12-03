@@ -7,6 +7,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Build
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -15,6 +19,8 @@ import kotlin.math.roundToInt
 
 /** Віджет на головному екрані: мережа є/немає і з якого часу, SoC, запас автономності. */
 class StatusWidget : AppWidgetProvider() {
+    private data class Pal(val bg: Int, val ink: Int, val mute: Int, val ok: Int, val off: Int, val warn: Int)
+
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         render(ctx, mgr, ids)
@@ -45,8 +51,23 @@ class StatusWidget : AppWidgetProvider() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.root, open)
 
-            val ink = ctx.getColor(R.color.ink)
-            val mute = ctx.getColor(R.color.mute)
+            // тема, прозорість і акцент з налаштувань
+            val cfg = Settings.load(ctx)
+            val dark = when (cfg.theme) { "dark" -> true; "light" -> false
+                else -> (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES }
+            val P = if (dark) Pal(0xFF15181B.toInt(), 0xFFECEEF0.toInt(), 0xFF8B9097.toInt(), 0xFF33C37F.toInt(), 0xFFFF6247.toInt(), 0xFFF2A830.toInt())
+                    else Pal(0xFFFFFFFF.toInt(), 0xFF16181A.toInt(), 0xFF696D72.toInt(), 0xFF16884F.toInt(), 0xFFCF3A22.toInt(), 0xFFB57404.toInt())
+            val accent = try { Color.parseColor(cfg.accent) } catch (e: Exception) { 0xFF2459D6.toInt() }
+            v.setInt(R.id.bg, "setColorFilter", P.bg)
+            v.setInt(R.id.bg, "setImageAlpha", (cfg.opacity * 255 / 100).coerceIn(0, 255))
+            for (id in intArrayOf(R.id.name, R.id.upd, R.id.since, R.id.detail)) v.setTextColor(id, P.mute)
+            v.setTextColor(R.id.runtime, P.ink)
+            if (Build.VERSION.SDK_INT >= 31) {
+                v.setColorStateList(R.id.bar, "setProgressTintList", ColorStateList.valueOf(accent))
+                v.setColorStateList(R.id.bar, "setProgressBackgroundTintList", ColorStateList.valueOf(P.mute))
+            }
+            val ink = P.ink
+            val mute = P.mute
             v.setTextViewText(R.id.name, s.optString("name", "KSTAR").ifEmpty { "KSTAR" })
 
             if (st.token.isEmpty() || !s.has("cid")) {
@@ -75,10 +96,10 @@ class StatusWidget : AppWidgetProvider() {
             val island = s.optBoolean("island")
 
             when {
-                st.authError -> { v.setTextViewText(R.id.state, t("Потрібно увійти знову", "Sign in again")); v.setTextColor(R.id.state, ctx.getColor(R.color.warn)) }
+                st.authError -> { v.setTextViewText(R.id.state, t("Потрібно увійти знову", "Sign in again")); v.setTextColor(R.id.state, P.warn) }
                 !online -> { v.setTextViewText(R.id.state, t("Немає зв'язку з інвертором", "Inverter offline")); v.setTextColor(R.id.state, mute) }
-                island -> { v.setTextViewText(R.id.state, t("Мережі немає", "Grid down")); v.setTextColor(R.id.state, ctx.getColor(R.color.off)) }
-                else -> { v.setTextViewText(R.id.state, t("Мережа є", "Grid on")); v.setTextColor(R.id.state, ctx.getColor(R.color.ok)) }
+                island -> { v.setTextViewText(R.id.state, t("Мережі немає", "Grid down")); v.setTextColor(R.id.state, P.off) }
+                else -> { v.setTextViewText(R.id.state, t("Мережа є", "Grid on")); v.setTextColor(R.id.state, P.ok) }
             }
 
             val since = s.optLong("since", 0)
@@ -94,7 +115,7 @@ class StatusWidget : AppWidgetProvider() {
                 v.setProgressBar(R.id.bar, 100, 0, false)
             } else {
                 v.setTextViewText(R.id.soc, "${soc.roundToInt()}%")
-                v.setTextColor(R.id.soc, when { soc < 15 -> ctx.getColor(R.color.off); soc < 30 -> ctx.getColor(R.color.warn); else -> ink })
+                v.setTextColor(R.id.soc, when { soc < cfg.low2Pct -> P.off; soc < cfg.low1Pct -> P.warn; else -> accent })
                 v.setProgressBar(R.id.bar, 100, soc.roundToInt().coerceIn(0, 100), false)
             }
 

@@ -125,6 +125,30 @@ header > div:first-child{min-width:0}
 #toPortal{all:unset;cursor:pointer;height:40px;padding:0 12px;box-sizing:border-box;border-radius:12px;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--mute)}
 #toPortal .ico{font-size:16px}
 @media (max-width:559px){#toPortal .lbl{display:none}#toPortal{padding:0;width:40px;justify-content:center}}
+#cfg{all:unset;cursor:pointer;height:40px;width:40px;box-sizing:border-box;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);font-size:19px;color:var(--mute)}
+#cfg[hidden]{display:none}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 24px}
+.sheet h3{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.sheet h3:first-of-type{margin-top:4px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.srow label{flex:1;min-width:140px}
+.srow small{display:block;color:var(--mute);font-size:12px}
+.srow .ctl{display:flex;align-items:center;gap:10px}
+.srow input[type=number],.srow input[type=time]{font:inherit;width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.srow input[type=checkbox]{width:22px;height:22px;accent-color:var(--batt)}
+.srow input[type=range]{width:150px;accent-color:var(--batt)}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2 button{all:unset;cursor:pointer;padding:7px 11px;font-size:13px;color:var(--mute)}
+.seg2 button.on{background:var(--batt);color:#fff}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%}
+.sw button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.sbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.sbtns button{all:unset;cursor:pointer;padding:10px 16px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.sbtns .pri{background:var(--batt);color:#fff;border-color:var(--batt)}
+.sbtns .left{margin-right:auto;color:var(--mute)}
 #lang{all:unset;cursor:pointer;height:40px;min-width:40px;padding:0 10px;box-sizing:border-box;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.04em}
 #lv.on{color:var(--batt);border-color:color-mix(in srgb,var(--batt) 45%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--batt) 12%,transparent)}
 @media (max-width:559px){#lv .lbl{display:none}#lv{padding:0;width:40px;justify-content:center}}
@@ -165,8 +189,9 @@ footer a{color:inherit}
 <div class="wrap">
   <header>
     <div><h1 id="name">KSTAR</h1><select id="stSel" hidden></select><div class="upd" id="upd" data-i="loading">Завантаження…</div></div>
-    <div class="hbtn"><button id="toPortal" data-it="toPortalTip"><span class="ico">↩</span><span class="lbl" data-i="toPortal"> Портал</span></button><button id="lang" title="Українська / English">EN</button><button id="lv" data-it="liveTip">⚡<span class="lbl" data-i="liveLbl"> Живий режим</span></button><button id="nt" data-it="notifTip">🔕 Сповіщення</button><button id="rf" data-it="refreshTip">↻</button></div>
+    <div class="hbtn"><button id="toPortal" data-it="toPortalTip"><span class="ico">↩</span><span class="lbl" data-i="toPortal"> Портал</span></button><button id="lang" title="Українська / English">EN</button><button id="lv" data-it="liveTip">⚡<span class="lbl" data-i="liveLbl"> Живий режим</span></button><button id="nt" data-it="notifTip">🔕 Сповіщення</button><button id="cfg" data-it="cfgTip" hidden>⚙</button><button id="rf" data-it="refreshTip">↻</button></div>
   </header>
+  <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
   <div class="note" id="note"></div>
 
   <section class="card hero">
@@ -300,7 +325,15 @@ footer a{color:inherit}
       noPattern: (r, p) => 'Сталого графіка не видно. Найчастіше вимикають о <b>' + r + '</b> (' + p + '% днів)', noOut: 'Відключень за період не було',
       noStation: 'Станцію не знайдено', fetchErr: 'Не вдалося отримати дані: ',
       authNote: 'Сесія порталу закінчилась. <a href="/" target="_blank" style="color:inherit">Увійдіть на портал</a>, потім натисніть ↻.',
-      cycles: 'циклів', cells: 'комірки', balancing: 'балансування', fwUpd: 'є оновлення', fwBar: 'Доступна нова прошивка інвертора', fwGo: 'Оновити на порталі →', fwOk: 'актуальна',
+      cycles: 'циклів', cells: 'комірки', balancing: 'балансування',
+      cfgTip: 'Налаштування віджета і сповіщень', sWidget: 'Віджет', sTheme: 'Тема', thSys: 'Як у системі', thLight: 'Світла', thDark: 'Темна',
+      sOpacity: 'Непрозорість фону', sAccent: 'Колір акценту', sNotify: 'Сповіщення',
+      nOff: 'Мережі немає', nOffSub: 'якщо відключення триває довше, хв', nBack: 'Мережа повернулась', nBackSub: 'лише після сповіщення «Мережі немає»',
+      nLow1: 'Низький заряд 1', nLow2: 'Низький заряд 2', nFull: 'Батарея заряджена', nPctSub: 'поріг, %',
+      nQuiet: 'Тихі години', nQuietSub: 'без звуку, крім низького заряду', nFrom: 'з', nTo: 'до',
+      sTest: 'Тестове сповіщення', sCancel: 'Скасувати', sSave: 'Зберегти', sNoApp: 'Оновіть застосунок до версії 1.2.0, щоб змінювати налаштування.',
+      sFreq: 'Android перевіряє стан приблизно раз на 15 хвилин, тож сповіщення можуть запізнюватися.',
+      fwUpd: 'є оновлення', fwBar: 'Доступна нова прошивка інвертора', fwGo: 'Оновити на порталі →', fwOk: 'актуальна',
       updLine: (t, a, s) => 'Дані інвертора ' + t + ' · ' + a + ' · авто кожні ' + s + ' с',
       chgTxt: (g, w, p, k) => 'до ' + g + '% о ' + w + ' при заряді ' + p + ' Вт (ще ' + k + ' кВт·год)',
       gridOff: 'Мережі немає', gridOn: 'Мережа є', reserve: 'запас',
@@ -363,7 +396,15 @@ footer a{color:inherit}
       noPattern: (r, p) => 'No stable schedule. Outages are most frequent at <b>' + r + '</b> (' + p + '% of days)', noOut: 'No outages in this period',
       noStation: 'No station found', fetchErr: 'Could not get data: ',
       authNote: 'The portal session has expired. <a href="/" target="_blank" style="color:inherit">Log in to the portal</a>, then press ↻.',
-      cycles: 'cycles', cells: 'cells', balancing: 'balancing', fwUpd: 'update available', fwBar: 'New inverter firmware available', fwGo: 'Update on the portal →', fwOk: 'up to date',
+      cycles: 'cycles', cells: 'cells', balancing: 'balancing',
+      cfgTip: 'Widget and notification settings', sWidget: 'Widget', sTheme: 'Theme', thSys: 'System', thLight: 'Light', thDark: 'Dark',
+      sOpacity: 'Background opacity', sAccent: 'Accent colour', sNotify: 'Notifications',
+      nOff: 'Grid down', nOffSub: 'if the outage lasts longer than, min', nBack: 'Grid is back', nBackSub: 'only after a «Grid down» notification',
+      nLow1: 'Low charge 1', nLow2: 'Low charge 2', nFull: 'Battery charged', nPctSub: 'threshold, %',
+      nQuiet: 'Quiet hours', nQuietSub: 'silent, except low charge', nFrom: 'from', nTo: 'to',
+      sTest: 'Test notification', sCancel: 'Cancel', sSave: 'Save', sNoApp: 'Update the app to version 1.2.0 to change settings.',
+      sFreq: 'Android checks the status about every 15 minutes, so notifications may be late.',
+      fwUpd: 'update available', fwBar: 'New inverter firmware available', fwGo: 'Update on the portal →', fwOk: 'up to date',
       updLine: (t, a, s) => 'Inverter data ' + t + ' · ' + a + ' · auto every ' + s + ' s',
       chgTxt: (g, w, p, k) => 'to ' + g + '% at ' + w + ', charging at ' + p + ' W (' + k + ' kWh to go)',
       gridOff: 'Grid down', gridOn: 'Grid on', reserve: 'runtime',
@@ -1346,6 +1387,56 @@ footer a{color:inherit}
     if (blank) w.location.href = ORIGIN + '/';
     try { w.focus(); } catch (x) {}
   }
+  // застосунок для Android: налаштування віджета і сповіщень (зберігає сам застосунок)
+  const ACCENTS = ['#2459d6', '#16884f', '#d9771e', '#7b4fd6', '#0e8fa3', '#cf3a22'];
+  function appAsk(msg, type, ms) {
+    return new Promise((res, rej) => {
+      const A = window.KstarAndroid; if (!A || !A.addEventListener) return rej(new Error('no app'));
+      const h = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t !== type) return; clearTimeout(tm); A.removeEventListener('message', h); res(m.d); };
+      const tm = setTimeout(() => { A.removeEventListener('message', h); rej(new Error('timeout')); }, ms || 3000);
+      A.addEventListener('message', h);
+      A.postMessage(JSON.stringify(msg));
+    });
+  }
+  async function openSettings() {
+    const box = $('sheetIn'), sh = $('sheet');
+    let c;
+    try { c = await appAsk({t: 'getSettings'}, 'settings'); }
+    catch (e) { box.innerHTML = '<p>' + t('sNoApp') + '</p><div class="sbtns"><button class="pri" id="sX">OK</button></div>'; sh.hidden = false; $('sX').onclick = () => { sh.hidden = true; }; return; }
+    const chk = (id, on) => '<input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '>';
+    const num = (id, v, min, max) => '<input type="number" inputmode="numeric" id="' + id + '" value="' + v + '" min="' + min + '" max="' + max + '">';
+    const row = (lab, sub, ctl) => '<div class="srow"><label>' + lab + (sub ? '<small>' + sub + '</small>' : '') + '</label><span class="ctl">' + ctl + '</span></div>';
+    box.innerHTML = '<h3>' + t('sWidget') + '</h3>' +
+      row(t('sTheme'), '', '<div class="seg2" id="sTh">' + [['system', 'thSys'], ['light', 'thLight'], ['dark', 'thDark']].map(([v, k]) => '<button data-v="' + v + '"' + (c.theme === v ? ' class="on"' : '') + '>' + t(k) + '</button>').join('') + '</div>') +
+      row(t('sOpacity'), '<span id="sOpV">' + c.opacity + '%</span>', '<input type="range" id="sOp" min="30" max="100" step="5" value="' + c.opacity + '">') +
+      row(t('sAccent'), '', '<div class="sw" id="sAc">' + ACCENTS.map(a => '<button data-v="' + a + '" style="background:' + a + '"' + (String(c.accent).toLowerCase() === a ? ' class="on"' : '') + '></button>').join('') + '</div>') +
+      '<h3>' + t('sNotify') + '</h3>' +
+      row(t('nOff'), t('nOffSub'), num('nOffMin', c.offMin, 1, 240) + chk('nOffOn', c.off)) +
+      row(t('nBack'), t('nBackSub'), chk('nBackOn', c.back)) +
+      row(t('nLow1'), t('nPctSub'), num('nLow1P', c.low1Pct, 5, 90) + chk('nLow1On', c.low1)) +
+      row(t('nLow2'), t('nPctSub'), num('nLow2P', c.low2Pct, 5, 90) + chk('nLow2On', c.low2)) +
+      row(t('nFull'), t('nPctSub'), num('nFullP', c.fullPct, 50, 100) + chk('nFullOn', c.full)) +
+      row(t('nQuiet'), t('nQuietSub'), t('nFrom') + ' <input type="time" id="nQF" value="' + c.quietFrom + '"> ' + t('nTo') + ' <input type="time" id="nQT" value="' + c.quietTo + '">' + chk('nQOn', c.quiet)) +
+      '<p class="upd">' + t('sFreq') + '</p>' +
+      '<div class="sbtns"><button class="left" id="sTest">' + t('sTest') + '</button><button id="sCan">' + t('sCancel') + '</button><button class="pri" id="sOk">' + t('sSave') + '</button></div>';
+    let theme = c.theme, accent = c.accent;
+    box.querySelectorAll('#sTh button').forEach(b => { b.onclick = () => { theme = b.dataset.v; box.querySelectorAll('#sTh button').forEach(x => x.classList.toggle('on', x === b)); }; });
+    box.querySelectorAll('#sAc button').forEach(b => { b.onclick = () => { accent = b.dataset.v; box.querySelectorAll('#sAc button').forEach(x => x.classList.toggle('on', x === b)); }; });
+    $('sOp').oninput = () => { $('sOpV').textContent = $('sOp').value + '%'; };
+    const clamp = (id, lo, hi, d) => { const v = parseInt($(id).value, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
+    const collect = () => ({theme, accent, opacity: clamp('sOp', 30, 100, 95),
+      off: $('nOffOn').checked, offMin: clamp('nOffMin', 1, 240, 5), back: $('nBackOn').checked,
+      low1: $('nLow1On').checked, low1Pct: clamp('nLow1P', 5, 90, 30), low2: $('nLow2On').checked, low2Pct: clamp('nLow2P', 5, 90, 15),
+      full: $('nFullOn').checked, fullPct: clamp('nFullP', 50, 100, 95),
+      quiet: $('nQOn').checked, quietFrom: $('nQF').value || '23:00', quietTo: $('nQT').value || '07:00'});
+    $('sCan').onclick = () => { sh.hidden = true; };
+    sh.onclick = e => { if (e.target === sh) sh.hidden = true; };
+    $('sTest').onclick = () => { try { window.KstarAndroid.postMessage(JSON.stringify({t: 'testNotify', d: collect()})); } catch (e) {} };
+    $('sOk').onclick = () => { try { window.KstarAndroid.postMessage(JSON.stringify({t: 'setSettings', d: collect()})); } catch (e) {} sh.hidden = true; };
+    sh.hidden = false;
+  }
+  if (window.KstarAndroid) { $('cfg').hidden = false; $('cfg').addEventListener('click', openSettings); }
+
   // сторінка версій станції на порталі (там кнопка оновлення прошивки)
   function openPortal(url) {
     if (window.KstarAndroid) { try { sessionStorage.setItem('kstarMode', 'portal'); } catch (x) {} location.href = url; return; }

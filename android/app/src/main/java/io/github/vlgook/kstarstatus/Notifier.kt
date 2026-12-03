@@ -24,14 +24,16 @@ import kotlin.math.roundToInt
  */
 object Notifier {
     private const val CH = "kstar_alerts"
-    private const val OUTAGE_MIN = 5
+    private const val CH_QUIET = "kstar_quiet"
 
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val uk = isUk(ctx)
         val ch = NotificationChannel(CH, if (uk) "Мережа і батарея" else "Grid and battery", NotificationManager.IMPORTANCE_HIGH)
         ch.description = if (uk) "Відключення й повернення мережі, рівень заряду батареї" else "Grid outages and restores, battery level"
-        ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
+        val q = NotificationChannel(CH_QUIET, if (uk) "Тихі години" else "Quiet hours", NotificationManager.IMPORTANCE_LOW)
+        q.description = if (uk) "Ті самі сповіщення без звуку в тихі години" else "The same notifications, silent during quiet hours"
+        ctx.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(ch, q))
     }
 
     private fun isUk(ctx: Context) = when (Store(ctx).lang) { "uk" -> true; "en" -> false; else -> Locale.getDefault().language == "uk" }
@@ -43,6 +45,8 @@ object Notifier {
         // інша станція – починаємо спочатку, без сповіщень про поточний стан
         if (p.getString("sid", "") != sid) p.edit().clear().putString("sid", sid).apply()
 
+        val cfg = Settings.load(ctx)
+        val quiet = cfg.isQuietNow()
         val uk = isUk(ctx)
         fun t(u: String, e: String) = if (uk) u else e
         val now = System.currentTimeMillis()
@@ -58,17 +62,17 @@ object Notifier {
         if (island) {
             val start = p.getLong("offStart", 0).takeIf { it > 0 } ?: (since ?: tData).also { e.putLong("offStart", it) }
             val begin = since ?: start
-            if (!p.getBoolean("offNotified", false) && now - begin >= OUTAGE_MIN * 60_000L) {
-                if (p.contains("init")) post(ctx, 1, t("Мережі немає", "Grid down"),
-                    t("Відключення з ", "Outage since ") + hm.format(Instant.ofEpochMilli(begin)) + soc(s, uk))
+            if (!p.getBoolean("offNotified", false) && now - begin >= cfg.offMin * 60_000L) {
+                if (p.contains("init") && cfg.off) post(ctx, 1, t("Мережі немає", "Grid down"),
+                    t("Відключення з ", "Outage since ") + hm.format(Instant.ofEpochMilli(begin)) + soc(s, uk), quiet)
                 e.putBoolean("offNotified", true)
             }
         } else {
             if (p.getBoolean("offNotified", false)) {
                 val begin = p.getLong("offStart", 0)
                 val mins = if (begin > 0) ((tData - begin) / 60_000L).toInt() else -1
-                post(ctx, 1, t("Мережа повернулась", "Grid is back"),
-                    (if (mins > 0) t("Без світла було ", "Outage lasted ") + dur(mins, uk) else "") + soc(s, uk))
+                if (cfg.back) post(ctx, 1, t("Мережа повернулась", "Grid is back"),
+                    (if (mins > 0) t("Без світла було ", "Outage lasted ") + dur(mins, uk) else "") + soc(s, uk), quiet)
             }
             e.putBoolean("offNotified", false).remove("offStart")
         }
@@ -77,14 +81,21 @@ object Notifier {
         val v = s.optDouble("soc", Double.NaN)
         if (!v.isNaN()) {
             val first = !p.contains("init")
-            fun band(key: String, hit: Boolean, reset: Boolean, id: Int, title: String, text: String) {
-                if (hit && !p.getBoolean(key, false)) { if (!first) post(ctx, id, title, text); e.putBoolean(key, true) }
+            fun band(key: String, on: Boolean, hit: Boolean, reset: Boolean, id: Int, title: String, text: String, silent: Boolean) {
+                if (hit && !p.getBoolean(key, false)) { if (!first && on) post(ctx, id, title, text, silent); e.putBoolean(key, true) }
                 else if (reset) e.putBoolean(key, false)
             }
             val pct = "${v.roundToInt()}%"
-            band("low30", v <= 30, v >= 35, 2, t("Батарея $pct", "Battery $pct"), t("Заряд опустився до 30%", "Charge dropped to 30%") + runtime(s, uk))
-            band("low15", v <= 15, v >= 20, 3, t("Батарея $pct", "Battery $pct"), t("Заряд опустився до 15%", "Charge dropped to 15%") + runtime(s, uk))
-            band("full95", v >= 95, v <= 90, 4, t("Батарея $pct", "Battery $pct"), t("Батарея заряджена до 95%", "Battery charged to 95%"))
+            val l1 = cfg.low1Pct; val l2 = cfg.low2Pct; val f = cfg.fullPct
+            // пороги змінились у налаштуваннях – скидаємо «вже повідомлено» для них
+            if (p.getInt("l1", l1) != l1) e.putBoolean("low1", false)
+            if (p.getInt("l2", l2) != l2) e.putBoolean("low2", false)
+            if (p.getInt("f", f) != f) e.putBoolean("full", false)
+            e.putInt("l1", l1).putInt("l2", l2).putInt("f", f)
+            // низький заряд лунає і в тихі години
+            band("low1", cfg.low1, v <= l1, v >= l1 + 5, 2, t("Батарея $pct", "Battery $pct"), t("Заряд опустився до $l1%", "Charge dropped to $l1%") + runtime(s, uk), false)
+            band("low2", cfg.low2, v <= l2, v >= l2 + 5, 3, t("Батарея $pct", "Battery $pct"), t("Заряд опустився до $l2%", "Charge dropped to $l2%") + runtime(s, uk), false)
+            band("full", cfg.full, v >= f, v <= f - 5, 4, t("Батарея $pct", "Battery $pct"), t("Батарея заряджена до $f%", "Battery charged to $f%"), quiet)
         }
         e.putBoolean("init", true).apply()
     }
@@ -105,18 +116,29 @@ object Notifier {
         if (m >= 60) "${m / 60} " + (if (uk) "год" else "h") + (if (m % 60 > 0) " ${m % 60} " + (if (uk) "хв" else "min") else "")
         else "$m " + (if (uk) "хв" else "min")
 
-    private fun post(ctx: Context, id: Int, title: String, text: String) {
+    /** Тестове сповіщення з екрана налаштувань: показує, чи дозволені сповіщення і як вони виглядають. */
+    fun test(ctx: Context) {
+        val uk = isUk(ctx)
+        val s = Store(ctx).state
+        post(ctx, 9, if (uk) "KSTAR: тестове сповіщення" else "KSTAR: test notification",
+            (if (uk) "Сповіщення працюють" else "Notifications work") + soc(s, uk), Settings.load(ctx).isQuietNow())
+    }
+
+    fun permitted(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
+        ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    private fun post(ctx: Context, id: Int, title: String, text: String, silent: Boolean = false) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         ensureChannel(ctx)
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = NotificationCompat.Builder(ctx, CH)
+        val n = NotificationCompat.Builder(ctx, if (silent) CH_QUIET else CH)
             .setSmallIcon(R.drawable.ic_stat_bolt)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(if (silent) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(open)
             .setAutoCancel(true)

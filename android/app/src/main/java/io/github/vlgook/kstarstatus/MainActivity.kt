@@ -69,8 +69,8 @@ class MainActivity : ComponentActivity() {
         val origins = setOf("https://sync.ksdatacloud.com", "https://*.ksdatacloud.com")
         // зв'язок сторінки із застосунком: токен і зведення для віджета (лише зі сторінок порталу)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(web, "KstarAndroid", origins) { _, msg, origin, isMainFrame, _ ->
-                if (isMainFrame && isPortal(origin)) onPageMessage(msg.data ?: "")
+            WebViewCompat.addWebMessageListener(web, "KstarAndroid", origins) { _, msg, origin, isMainFrame, reply ->
+                if (isMainFrame && isPortal(origin)) onPageMessage(msg.data ?: "", reply)
             }
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -108,12 +108,30 @@ class MainActivity : ComponentActivity() {
             notifyPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    private val notifyPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private var pendingTest = false
+    private val notifyPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (pendingTest && ok) Notifier.test(applicationContext)
+        else if (pendingTest && !ok) {
+            // дозвіл раніше відхилено назавжди – відкриваємо налаштування сповіщень застосунку
+            try { startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)) } catch (e: Exception) {}
+        }
+        pendingTest = false
+    }
 
-    private fun onPageMessage(raw: String) {
+    private fun onPageMessage(raw: String, reply: androidx.webkit.JavaScriptReplyProxy) {
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
         val st = Store(applicationContext)
         when (m.optString("t")) {
+            "getSettings" -> reply.postMessage(JSONObject().put("t", "settings").put("d", Settings.load(applicationContext).toJson()).toString())
+            "setSettings" -> {
+                Settings.save(applicationContext, Settings.fromJson(m.optJSONObject("d")))
+                StatusWidget.refreshAll(applicationContext)
+                Notifier.check(applicationContext, st.state)
+            }
+            "testNotify" -> {
+                if (Notifier.permitted(applicationContext)) Notifier.test(applicationContext)
+                else if (Build.VERSION.SDK_INT >= 33) { pendingTest = true; notifyPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }
+            }
             "auth" -> {
                 val tok = m.optString("token")
                 val changed = tok != st.token
