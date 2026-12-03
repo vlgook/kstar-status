@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit
 class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        try { Updater.checkInBackground(applicationContext) } catch (e: Exception) {}
         val st = Store(applicationContext)
         val s = st.state
         val cid = s.optString("cid")

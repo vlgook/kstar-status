@@ -156,6 +156,35 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // нова версія застосунку: перевіряємо при відкритті (не частіше ніж раз на 6 год), вікно – раз за запуск
+    private var updateShown = false
+    override fun onResume() {
+        super.onResume()
+        if (updateShown) return
+        Thread {
+            val r = Updater.available(applicationContext, 6 * 3600_000L) ?: return@Thread
+            runOnUiThread { if (!updateShown && !isFinishing) showUpdate(r) }
+        }.start()
+    }
+
+    private fun showUpdate(r: Updater.Rel) {
+        updateShown = true
+        val uk = Updater.isUk(this)
+        val notes = Updater.notes(r.body, uk)
+        val msg = (if (uk) "Встановлено ${BuildConfig.VERSION_NAME}, доступна ${r.version}." else "Installed ${BuildConfig.VERSION_NAME}, available ${r.version}.") +
+            (if (notes.isNotEmpty()) (if (uk) "\n\nЩо нового:\n" else "\n\nWhat's new:\n") + notes else "") +
+            (if (uk) "\n\nAPK завантажиться з GitHub. Відкрийте його і встановіть поверх поточної версії – вхід і налаштування збережуться."
+             else "\n\nThe APK downloads from GitHub. Open it and install over the current version; sign-in and settings are kept.")
+        android.app.AlertDialog.Builder(this)
+            .setTitle(if (uk) "Доступне оновлення" else "Update available")
+            .setMessage(msg)
+            .setPositiveButton(if (uk) "Оновити" else "Update") { _, _ ->
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Updater.APK))) } catch (e: Exception) {}
+            }
+            .setNegativeButton(if (uk) "Пізніше" else "Later", null)
+            .show()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)

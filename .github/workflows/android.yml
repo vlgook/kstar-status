@@ -66,7 +66,9 @@ jobs:
           V="$(tr -d ' \n' < android/VERSION)"
           if gh release view "android-v$V" >/dev/null 2>&1; then echo "Release android-v$V exists"; exit 0; fi
           if [ -z "$KSTAR_KEY_PASS" ] || [ ! -f android/release.p12 ]; then echo "No release signing key – not publishing"; exit 1; fi
-          gh release create "android-v$V" KSTAR-Status.apk --target "$GITHUB_SHA" --latest --title "KSTAR Status для Android $V" --notes-file android/RELEASE_NOTES.md
+          # опис змін версії (android/notes/<версія>.md, блоки <!--uk--> / <!--en--> читає застосунок) + інструкція
+          { [ -f "android/notes/$V.md" ] && cat "android/notes/$V.md" && echo; cat android/RELEASE_NOTES.md; } > /tmp/notes.md
+          gh release create "android-v$V" KSTAR-Status.apk --target "$GITHUB_SHA" --latest --title "KSTAR Status для Android $V" --notes-file /tmp/notes.md
 
       # журнал збирання – в окрему гілку ci-log, щоб його можна було прочитати без входу в GitHub
       - name: Save build log

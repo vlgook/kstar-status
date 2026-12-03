@@ -80,6 +80,8 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 
 **Settings** (since 1.2.0, the ⚙ button in the status page header): widget theme (system, light, dark), background opacity and accent colour; each notification can be turned on or off, charge thresholds and the «grid down» delay are adjustable; quiet hours make notifications silent except low charge. The «Test notification» button checks that notifications are allowed.
 
+**Updates** (since 1.3.0): the app checks GitHub itself, shows what is new and offers to download the fresh APK; it installs over the old one, keeping sign-in and settings.
+
 The APK is built by GitHub Actions (`.github/workflows/android.yml`); the code is in `android/`.
 
 ## Ideas for KSTAR Sync
