@@ -337,9 +337,9 @@ footer a{color:inherit}
       sFreq: 'Android перевіряє стан приблизно раз на 15 хвилин, тож сповіщення можуть запізнюватися.',
       fwUpd: 'є оновлення', fwBar: 'Доступна нова прошивка інвертора', fwGo: 'Оновити на порталі →', fwOk: 'актуальна',
       updLine: (t, a, s) => 'Дані інвертора ' + t + ' · ' + a + ' · авто кожні ' + s + ' с',
-      chgTxt: (g, w, p, k) => 'до ' + g + '% о ' + w + ' при заряді ' + p + ' Вт (ще ' + k + ' кВт·год)',
+      chgTxt: (g, w, p, k, a) => 'до ' + g + '% о ' + w + ' при заряді ' + p + ' Вт' + (a ? ' у середньому за 10 хв' : ' зараз') + ' (ще ' + k + ' кВт·год)',
       gridOff: 'Мережі немає', gridOn: 'Мережа є', reserve: 'запас',
-      autoTxt: (m, inv, l, k) => 'запас до ' + m + '%' + (inv ? ' (межа з інвертора)' : '') + ' при ' + l + ' Вт (' + k + ' кВт·год)',
+      autoTxt: (m, inv, l, k, a) => 'запас до ' + m + '%' + (inv ? ' (межа з інвертора)' : '') + ': ' + k + ' кВт·год при ' + l + ' Вт' + (a ? ' у середньому за 10 хв' : ' зараз'),
       dis: 'розряд', chg: 'заряд', island: 'острівний режим', importing: 'імпорт', connected: 'підключено', pvToday: k => 'сьогодні ' + k + ' кВт·год',
       rSys: 'Система', rInv: 'Інвертор', rMode: 'Режим роботи', rConn: 'Зв\'язок', rFw: 'Прошивка',
       online: 'онлайн', offline: 'офлайн', dataFlow: 'дані надходять', noData10: 'даних немає понад 10 хв', portalWrong: '; портал помилково показує «офлайн»',
@@ -408,9 +408,9 @@ footer a{color:inherit}
       sFreq: 'Android checks the status about every 15 minutes, so notifications may be late.',
       fwUpd: 'update available', fwBar: 'New inverter firmware available', fwGo: 'Update on the portal →', fwOk: 'up to date',
       updLine: (t, a, s) => 'Inverter data ' + t + ' · ' + a + ' · auto every ' + s + ' s',
-      chgTxt: (g, w, p, k) => 'to ' + g + '% at ' + w + ', charging at ' + p + ' W (' + k + ' kWh to go)',
+      chgTxt: (g, w, p, k, a) => 'to ' + g + '% at ' + w + ', charging at ' + p + ' W' + (a ? ' (10-min average)' : ' (now)') + ', ' + k + ' kWh to go',
       gridOff: 'Grid down', gridOn: 'Grid on', reserve: 'runtime',
-      autoTxt: (m, inv, l, k) => 'runtime down to ' + m + '%' + (inv ? ' (inverter setting)' : '') + ' at ' + l + ' W (' + k + ' kWh)',
+      autoTxt: (m, inv, l, k, a) => 'runtime down to ' + m + '%' + (inv ? ' (inverter setting)' : '') + ': ' + k + ' kWh at ' + l + ' W' + (a ? ' (10-min average)' : ' (now)'),
       dis: 'discharging', chg: 'charging', island: 'island mode', importing: 'importing', connected: 'connected', pvToday: k => 'today ' + k + ' kWh',
       rSys: 'System', rInv: 'Inverter', rMode: 'Operating mode', rConn: 'Connection', rFw: 'Firmware',
       online: 'online', offline: 'offline', dataFlow: 'data is coming in', noData10: 'no data for over 10 min', portalWrong: '; the portal wrongly shows "offline"',
@@ -1164,6 +1164,23 @@ footer a{color:inherit}
     fb.hidden = !fu.length;
     if (fu.length) fb.innerHTML = '⬆ ' + t('fwBar') + ' <small>' + fu.map(x => String(x.deviceType).toUpperCase() + ' ' + x.deviceVersion + ' → ' + x.targetVersion).join(', ') + '</small><em>' + t('fwGo') + '</em>';
 
+    // середні за останні 10 хв: поточні дані + 5-хвилинні записи історії, щоб прогнози не скакали від миттєвих стрибків
+    const AV = (() => {
+      const T = (hist && hist.title) || [], D = (hist && hist.dataList) || [], ix = n => T.indexOf(n);
+      const sum = (r, f) => ['R', 'S', 'T'].reduce((a, x) => { const i = ix(x + '-phase ' + f); return i >= 0 ? a + (Number(r[i]) || 0) : a; }, 0);
+      const iV = ix('Battery Voltage'), iI = ix('Battery Current');
+      const L = [load], B = [batt];
+      D.forEach(r => {
+        const tr = ts(r[0]);
+        if (!(tr > tData - 10.5 * 60000 && tr < tData - 60000)) return;
+        L.push(Math.max(0, sum(r, 'Inverter Power') - sum(r, 'Grid Meter Power')));
+        if (iV >= 0 && iI >= 0) B.push((Number(r[iV]) || 0) * (Number(r[iI]) || 0));
+      });
+      const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+      const ch = B.filter(x => x < -30).map(x => -x);
+      return {n: L.length, load: mean(L), chg: ch.length ? mean(ch) : Math.abs(batt), chgN: ch.length};
+    })();
+
     // SoC + запас
     const col = soc < 15 ? 'var(--off)' : soc < 30 ? 'var(--warn)' : 'var(--batt)';
     $('soc').innerHTML = nf(soc) + '<span>%</span>';
@@ -1175,19 +1192,19 @@ footer a{color:inherit}
     // якщо «межа» вища за поточний SoC, а батарея при цьому розряджається, беремо значення регістра як межу
     if (MINS > soc && /dis/i.test(dcdc) && DOD && DOD.dod > 0 && DOD.dod < 50) MINS = DOD.dod;
     const usable = Math.max(0, (soc - MINS) / 100 * BATT_KWH);
-    if (load > 20) {
-      const h = usable * 1000 / load;
+    if (AV.load > 20) {
+      const h = usable * 1000 / AV.load;
       $('autoH').textContent = '≈ ' + (h >= 48 ? Math.round(h / 24) + ' ' + t('dD') : h >= 10 ? Math.round(h) + ' ' + t('dH') : dur(h * 60));
-      $('autoTxt').textContent = t('autoTxt', MINS, !!DOD, nf(load), nf(usable, 1));
+      $('autoTxt').textContent = t('autoTxt', MINS, !!DOD, nf(AV.load), nf(usable, 1), AV.n > 1);
     } else { $('autoH').textContent = '–'; $('autoTxt').textContent = t('reserve'); }
 
     // прогноз завершення заряду: залишок до 100% / поточна потужність заряду
-    const chgW = Math.abs(batt);
+    const chgW = AV.chg;
     const TGT = chgTarget(island);
     if (/charg/i.test(dcdc) && !/dis/i.test(dcdc) && chgW > 30 && soc < TGT) {
       const kwh = (TGT - soc) / 100 * BATT_KWH, h = kwh * 1000 / chgW;
       $('chgH').textContent = '≈ ' + (h >= 48 ? Math.round(h / 24) + ' ' + t('dD') : h >= 10 ? Math.round(h) + ' ' + t('dH') : dur(h * 60));
-      $('chgTxt').textContent = t('chgTxt', TGT, (f => (dmy(f) !== dmy(Date.now()) ? dmy(f) + ' ' : '') + hm(f))(Date.now() + h * 3600e3), nf(chgW), nf(kwh, 1));
+      $('chgTxt').textContent = t('chgTxt', TGT, (f => (dmy(f) !== dmy(Date.now()) ? dmy(f) + ' ' : '') + hm(f))(Date.now() + h * 3600e3), nf(chgW), nf(kwh, 1), AV.chgN > 1);
       $('chgBox').hidden = false;
     } else $('chgBox').hidden = true;
 
@@ -1368,7 +1385,7 @@ footer a{color:inherit}
     $('dev').textContent = [ver['Inverter Model'], ver['Battery Name']].filter(Boolean).join(' · ');
     checkEvents({grid: island ? 0 : 1, soc: Math.round(soc), load: Math.round(load), online: online});
     SUMM = {sid: ST.id, cid: ST.cid, name: ST.name || 'KSTAR', tz: stTz(), lang: LANG, island: island, online: online, tData: tData,
-      soc: soc, load: load, batt: batt, floor: MINS, cap: BATT_KWH, at: Date.now()};
+      soc: soc, load: AV.load, batt: batt, floor: MINS, cap: BATT_KWH, at: Date.now()};
     pushSummary();
     return {island: island, tData: tData, alarmStart: gridF.length ? gridF[0] : null};
   }
