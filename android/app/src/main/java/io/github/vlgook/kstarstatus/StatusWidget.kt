@@ -131,7 +131,7 @@ class StatusWidget : AppWidgetProvider() {
                     else -> { val m = (h * 60).roundToInt(); if (m >= 60) "${m / 60} " + t("год", "h") + " ${m % 60} " + t("хв", "min") else "$m " + t("хв", "min") }
                 }
                 v.setTextViewText(R.id.runtime, "≈ $txt")
-                v.setTextViewText(R.id.detail, t("запас при ", "runtime at ") + "${load.roundToInt()} " + t("Вт", "W"))
+                v.setTextViewText(R.id.detail, t("при ", "at ") + "${load.roundToInt()} " + t("Вт · сер. 10 хв", "W · 10-min avg"))
             } else {
                 v.setTextViewText(R.id.runtime, "")
                 v.setTextViewText(R.id.detail, if (load > 0) t("навантаження ", "load ") + "${load.roundToInt()} " + t("Вт", "W") else "")

@@ -49,13 +49,36 @@ class Api(private val token: String) {
         val nav = get("/residential/device/detail/navigation/data?collectId=$cid") as? JSONObject ?: JSONObject()
         val ver = get("/residential/device/detail/overview/version?deviceId=$cid&stime=${stime(tz)}") as? JSONObject ?: JSONObject()
         val sys = ver.optString("System Status") + " " + ver.optString("INV Status")
+        val tData = parseTime(nav.optString("saveTime"), tz)
+        val now = logic.optString("load_power").toDoubleOrNull() ?: 0.0
         return Live(
             soc = logic.optString("battery_soc").toDoubleOrNull() ?: Double.NaN,
-            load = logic.optString("load_power").toDoubleOrNull() ?: 0.0,
+            load = avgLoad(cid, tz, tData, now),
             batt = logic.optString("battery_power").toDoubleOrNull() ?: 0.0,
             island = Regex("island|off.?grid", RegexOption.IGNORE_CASE).containsMatchIn(sys),
-            tData = parseTime(nav.optString("saveTime"), tz)
+            tData = tData
         )
+    }
+
+    /** Середнє навантаження за останні 10 хв: поточне значення + 5-хвилинні записи історії (як на сторінці статусів). */
+    private fun avgLoad(cid: String, tz: String, tData: Long, now: Double): Double {
+        if (tData <= 0) return now
+        return try {
+            val day = java.time.Instant.ofEpochMilli(tData).atZone(zone(tz)).toLocalDate().toString()
+            val h = get("/residential/history/data/kse/list?deviceId=$cid&stime=$day") as? JSONObject ?: return now
+            val title = h.optJSONArray("title") ?: return now
+            val rows = h.optJSONArray("dataList") ?: return now
+            val names = (0 until title.length()).map { title.optString(it) }
+            fun sum(r: org.json.JSONArray, f: String) = listOf("R", "S", "T").sumOf { p ->
+                val i = names.indexOf("$p-phase $f"); if (i >= 0) r.optString(i).toDoubleOrNull() ?: 0.0 else 0.0 }
+            val vals = mutableListOf(now)
+            for (k in 0 until rows.length()) {
+                val r = rows.optJSONArray(k) ?: continue
+                val tr = parseTime(r.optString(0), tz)
+                if (tr > tData - 630_000L && tr < tData - 60_000L) vals.add(maxOf(0.0, sum(r, "Inverter Power") - sum(r, "Grid Meter Power")))
+            }
+            vals.average()
+        } catch (e: AuthException) { throw e } catch (e: Exception) { now }
     }
 
     companion object {
