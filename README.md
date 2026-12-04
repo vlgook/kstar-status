@@ -35,6 +35,7 @@ The password and token never leave the browser; requests go only to sync.ksdatac
 | Energy | Today / month / year / total: import, house load, battery charge and discharge, export, self-consumption balance |
 | Battery wear | Capacity from BMS, battery heat losses (I²·R per module with internal resistance estimated from voltage steps, ~1% of throughput on the test system), BMS cycle counter vs. a nominal cycle life, lifetime charged and discharged energy |
 | Outage statistics | 7/14/28 days: count, total and longest outage, short drops, a 24-hour timeline per day, share of days without grid for each hour |
+| Forecasts | Next likely outage based on the last 14 days of outages (with a note that it is not the utility schedule); during an outage, its usual length and whether the battery will last; grid energy and cost by the end of the month at an editable tariff (default 4.32 UAH/kWh); hours off-grid and energy delivered by the battery since commissioning |
 | Daily chart | SoC, load and grid import with exact outage intervals and short drops marked; grid and inverter voltage with ±10% limits, lowest and highest voltage and time out of range; battery pack, inverter internal and heatsink temperatures; day navigation |
 
 Extras: **live mode** (portal Quick Update, data every ~10 s, switches itself off after 10 min) and **browser alerts with sound** on grid loss/return, SoC 30/15/95% and datalogger offline while the tab is open.
