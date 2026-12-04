@@ -383,6 +383,7 @@ footer a{color:inherit}
       billFc: (mo, k, m) => 'Прогноз до кінця ' + mo + ': <b>≈ ' + k + ' кВт·год ≈ ' + m + '</b> (за середнім споживанням від 1-го числа)',
       billSoon: 'Прогноз до кінця місяця з\'явиться з 3-го числа.',
       billNote: 'За лічильником інвертора; рахунок енергокомпанії може відрізнятися через показання її лічильника і дату зняття.',
+      effRow: 'ККД мережа → батарея → будинок', effInv: (c, d) => 'за лічильниками інвертора: взято на заряд ' + c + ', видано в будинок ' + d + ' кВт·год', effBms: (p, c, d) => 'сама батарея ' + p + '% (BMS: ' + c + ' → ' + d + ' кВт·год), решта – втрати на перетвореннях в інверторі',
       savedRow: d => 'Без мережі від ' + d, savedPct: p => '(' + p + '% часу)', savedSub: 'час без мережі · енергія з батареї (оцінка за 5-хвилинними записами, може на кілька % відрізнятися від лічильника розряду)',
       savedPart: (a, b) => '(рахуємо історію: ' + a + ' з ' + b + ' днів)',
       cycBms: 'циклів за лічильником BMS', cycEq: 'еквівалентних повних циклів',
@@ -470,6 +471,7 @@ footer a{color:inherit}
       billFc: (mo, k, m) => 'Forecast by the end of ' + mo + ': <b>≈ ' + k + ' kWh ≈ ' + m + '</b> (at the average use since the 1st)',
       billSoon: 'The month-end forecast appears from the 3rd.',
       billNote: 'Based on the inverter meter; the utility bill may differ because of its own meter and reading date.',
+      effRow: 'Efficiency grid → battery → home', effInv: (c, d) => 'by the inverter counters: taken to charge ' + c + ', delivered to the home ' + d + ' kWh', effBms: (p, c, d) => 'the battery itself ' + p + '% (BMS: ' + c + ' → ' + d + ' kWh); the rest is inverter conversion loss',
       savedRow: d => 'Off-grid since ' + d, savedPct: p => '(' + p + '% of the time)', savedSub: 'time off-grid · energy from the battery (estimated from 5-minute records, may differ from the discharge counter by a few %)',
       savedPart: (a, b) => '(reading history: ' + a + ' of ' + b + ' days)',
       cycBms: 'cycles (BMS counter)', cycEq: 'equivalent full cycles',
@@ -1584,6 +1586,15 @@ footer a{color:inherit}
           (heat.first ? t('rFrom', nf(heat.first.r * 1000, 0), heat.first.d.slice(8, 10) + '.' + heat.first.d.slice(5, 7)) : '')]] : []),
       [t('charged'), tChg == null ? '–' : nf(tChg, 0) + ' ' + t('kWh')],
       [t('discharged'), tDis == null ? '–' : nf(tDis, 0) + ' ' + t('kWh')],
+      // ККД: лічильники інвертора (змінний струм: взято з мережі на заряд / видано в будинок) і BMS (клеми батареї)
+      ...((() => {
+        if (tChg == null || tDis == null || tChg < 10) return [];
+        const P = BMS.filter(Boolean), bc = P.map(r => bv(r, 'Battery Pack Cumulative Charge Energy')), bd = P.map(r => bv(r, 'Battery Pack Cumulative Discharge Energy'));
+        const okB = P.length && bc.every(x => x != null) && bd.every(x => x != null);
+        const sc = okB ? bc.reduce((a, b) => a + b, 0) : 0, sd = okB ? bd.reduce((a, b) => a + b, 0) : 0;
+        return [[t('effRow'), nf(tDis / tChg * 100, 0) + '%',
+          t('effInv', nf(tChg, 0), nf(tDis, 0)) + (okB && sc > 5 ? '; ' + t('effBms', nf(Math.min(100, sd / sc * 100), 0), nf(sc, 0), nf(sd, 0)) : '')]];
+      })()),
       ...(SAVED ? [[t('savedRow', SAVED.first.slice(8, 10) + '.' + SAVED.first.slice(5, 7) + '.' + SAVED.first.slice(0, 4)),
         dur(SAVED.m) + (SAVED.have >= SAVED.total && Date.now() > ST.since ? ' ' + t('savedPct', nf(SAVED.m / ((Date.now() - ST.since) / 60000) * 100, 0)) : '') + ' · ≈ ' + nf(SAVED.k, 0) + ' ' + t('kWh'),
         t('savedSub') + (SAVED.have < SAVED.total ? ' ' + t('savedPart', SAVED.have, SAVED.total) : '')]] : []),
