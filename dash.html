@@ -180,6 +180,16 @@ header > div:first-child{min-width:0}
 .hist i{display:block;background:var(--off);border-radius:3px 3px 0 0;min-height:2px;opacity:.8}
 .hax{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;font-size:10px;color:var(--mute);text-align:center}
 .onote{font-size:13px;color:var(--mute);margin-top:10px}
+.fcast{padding:9px 18px;font-size:14px;border-top:1px solid var(--line);color:var(--ink)}
+.fcast[hidden]{display:none}
+.fcast.ok{color:var(--ok)}.fcast.warn{color:var(--warn)}.fcast.bad{color:var(--off)}
+.fcast a{color:var(--mute);font-size:13px;white-space:nowrap}
+.ofc{margin:2px 0 14px;font-size:14px}
+.ofc:empty{display:none}
+.ofc small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.bill b{color:var(--ink)}
+.bill button{all:unset;cursor:pointer;color:var(--batt);border-bottom:1px dashed var(--batt)}
+.bill input{font:inherit;width:70px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .onote b{color:var(--ink)}
 .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 16px}
 .kv label{display:block;color:var(--mute);font-size:12px}
@@ -200,6 +210,7 @@ footer a{color:inherit}
   <section class="card hero">
     <div class="state on" id="state"><span class="dot"></span><span id="stTxt">…</span><small id="stSub"></small></div>
     <a class="fwbar" id="fwBar" href="#" hidden></a>
+    <div class="fcast" id="fcast" hidden></div>
     <div class="socrow">
       <div class="soc" id="soc">–<span>%</span></div>
       <div class="auto"><b id="autoH">–</b><em id="autoTxt">запас</em></div>
@@ -221,6 +232,7 @@ footer a{color:inherit}
     <section class="card"><h2 data-i="hPacks">Батарейні модулі</h2><div id="packs"></div><div class="foot" id="packFoot"></div></section>
     <section class="card span2"><h2 data-i="hEnergy">Енергія, кВт·год</h2>
       <table class="en"><thead><tr><th></th><th data-i="thToday">Сьогодні</th><th data-i="thMonth">Місяць</th><th data-i="thYear">Рік</th><th data-i="thTotal">Всього</th></tr></thead><tbody id="energy"></tbody></table>
+      <div class="onote bill" id="bill"></div>
     </section>
     <section class="card span2"><h2 data-i="hRes">Ресурс батареї</h2>
       <div class="res">
@@ -236,6 +248,7 @@ footer a{color:inherit}
       <h2 data-i="hOut">Відключення: статистика</h2>
       <div class="seg" id="oSeg"><button data-d="7">7 днів</button><button data-d="14" class="on">14 днів</button><button data-d="28">28 днів</button></div>
     </div>
+    <div class="ofc" id="oFc"></div>
     <div class="ostats" id="oStats"></div>
     <div class="tl" id="oTl"></div>
     <div class="subh" data-i="hourShare">Як часто немає світла в цю годину, % днів</div>
@@ -316,7 +329,7 @@ footer a{color:inherit}
       nOff: '📵 Інвертор офлайн', nOffBody: 'Дані не оновлювались понад 10 хв', nOn: '📶 Інвертор знову на зв\'язку',
       nNoSupport: 'Цей браузер не підтримує сповіщення.', nEnabled: 'KSTAR: сповіщення увімкнено',
       nEnabledBody: 'Поки ця вкладка відкрита, повідомлю про зміну мережі, SoC 30/15/95% і втрату зв\'язку.',
-      DAYS: ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'], DOW: ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
+      DAYS: ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'], DOW: ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], MGEN: ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'],
       now: 'зараз', allDay: 'Мережа була <b>весь день</b>', offList: (l, d) => 'Без мережі: <b>' + l + '</b> (' + d + ')',
       glitches: (n, hadLong, list, mx) => (hadLong ? 'і ' : 'Мережа блимала: ') + '<b>' + n + ' ' + (n === 1 ? 'короткий провал' : n < 5 ? 'короткі провали' : 'коротких провалів') + '</b> (' + list + '; до ' + mx + ')',
       byAlarms: 'за журналом тривог', by5: 'за 5-хв записами', minSoc: 'Мін. SoC', peak: 'Пік навантаження', noDay: 'За цей день даних немає',
@@ -358,6 +371,20 @@ footer a{color:inherit}
       eSelf: 'Власні потреби системи<small style="display:block;font-size:11px">баланс; місяць і рік без поправки на батарею</small>',
       cycEta: (l, w, r, d) => l + ' циклів – орієнтовно у ' + w + ' р. при нинішньому темпі ' + r + ' циклу на добу (у середньому від введення станції ' + d + ')',
       cycEtaSoon: 'Дату вичерпання ресурсу покажемо після двох тижнів роботи станції',
+      today: 'сьогодні', tomorrow: 'завтра',
+      fcNext: w => 'Наступне відключення, ймовірно: ' + w + '.', fcNextWeak: w => 'Можливе відключення: ' + w + '.',
+      fcCnt: (c, n) => 'Так було в ' + c + ' з ' + n + ' останніх днів.', fcNone: 'Закономірності у відключеннях за останні 14 днів не видно.',
+      fcTyp: (d, n, near) => 'Зазвичай ' + (near ? 'відключення, що почались о цій порі, тривають' : 'відключення тривають') + ' ~' + d + ' (медіана ' + n + ').',
+      fcLeft: l => 'Якщо й це таке, лишилось ≈ ' + l + '.', fcOk: 'Запасу батареї вистачить із запасом.', fcTight: 'Запасу має вистачити впритул, краще зменшити навантаження.',
+      fcShort: 'Запасу може не вистачити – зменшіть навантаження.', fcLonger: 'Це відключення вже довше за звичайне.', fcNoTyp: 'Для оцінки тривалості відключення поки замало історії.',
+      fcMore: 'прогноз ↓', fcDisc: 'Прогноз зроблено за відключеннями попередніх днів, це не графік енергокомпанії. Актуальні графіки дивіться на сайті свого обленерго.',
+      uah: 'грн', uahKwh: 'грн/кВт·год', tarLbl: 'Тариф:',
+      billSoFar: (k, m) => 'З мережі з початку місяця: <b>' + k + ' кВт·год ≈ ' + m + '</b>',
+      billFc: (mo, k, m) => 'Прогноз до кінця ' + mo + ': <b>≈ ' + k + ' кВт·год ≈ ' + m + '</b> (за середнім споживанням від 1-го числа)',
+      billSoon: 'Прогноз до кінця місяця з\'явиться з 3-го числа.',
+      billNote: 'За лічильником інвертора; рахунок енергокомпанії може відрізнятися через показання її лічильника і дату зняття.',
+      savedRow: d => 'Без мережі від ' + d, savedSub: 'годин роботи від батареї · енергії віддала батарея',
+      savedPart: (a, b) => '(рахуємо історію: ' + a + ' з ' + b + ' днів)',
       cycBms: 'циклів за лічильником BMS', cycEq: 'еквівалентних повних циклів',
       cycTxt: (p, life) => p + '% від умовних ' + life + ' циклів', cycEnergy: (e, d, k) => ' · за енергією ' + e + ' екв. циклу (' + d + ' / ' + k + ' кВт·год)',
       charged: 'Заряджено за весь час', discharged: 'Розряджено за весь час', soh: 'Стан (SOH)', sohSrc: 'за BMS модулів',
@@ -389,7 +416,7 @@ footer a{color:inherit}
       nOff: '📵 Inverter offline', nOffBody: 'No data for over 10 min', nOn: '📶 Inverter back online',
       nNoSupport: 'This browser does not support notifications.', nEnabled: 'KSTAR: alerts enabled',
       nEnabledBody: 'While this tab is open, you will be alerted on grid changes, SoC 30/15/95% and loss of connection.',
-      DAYS: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], DOW: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+      DAYS: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], DOW: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], MGEN: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       now: 'now', allDay: 'Grid was on <b>all day</b>', offList: (l, d) => 'Grid down: <b>' + l + '</b> (' + d + ')',
       glitches: (n, hadLong, list, mx) => (hadLong ? 'and ' : 'Grid flickered: ') + '<b>' + n + ' short drop' + (n === 1 ? '' : 's') + '</b> (' + list + '; up to ' + mx + ')',
       byAlarms: 'from the alarm log', by5: 'from 5-min records', minSoc: 'Min SoC', peak: 'Peak load', noDay: 'No data for this day',
@@ -431,6 +458,20 @@ footer a{color:inherit}
       eSelf: 'System self-consumption<small style="display:block;font-size:11px">energy balance; month and year without battery correction</small>',
       cycEta: (l, w, r, d) => l + ' cycles – approximately in ' + w + ' at the current pace of ' + r + ' cycles per day (average since commissioning on ' + d + ')',
       cycEtaSoon: 'The date the rated cycles run out appears after two weeks of operation',
+      today: 'today', tomorrow: 'tomorrow',
+      fcNext: w => 'Next outage, likely: ' + w + '.', fcNextWeak: w => 'Possible outage: ' + w + '.',
+      fcCnt: (c, n) => 'It happened on ' + c + ' of the last ' + n + ' days.', fcNone: 'No pattern in outages over the last 14 days.',
+      fcTyp: (d, n, near) => (near ? 'Outages starting around this time usually last' : 'Outages usually last') + ' ~' + d + ' (median of ' + n + ').',
+      fcLeft: l => 'If this one is typical, ≈ ' + l + ' to go.', fcOk: 'The battery will last with room to spare.', fcTight: 'The battery should just about last; better reduce the load.',
+      fcShort: 'The battery may run out; reduce the load.', fcLonger: 'This outage is already longer than usual.', fcNoTyp: 'Not enough history yet to estimate the outage length.',
+      fcMore: 'forecast ↓', fcDisc: 'This forecast is based on previous outages, not on the utility schedule. Check your utility website for the current schedule.',
+      uah: 'UAH', uahKwh: 'UAH/kWh', tarLbl: 'Tariff:',
+      billSoFar: (k, m) => 'From the grid this month: <b>' + k + ' kWh ≈ ' + m + '</b>',
+      billFc: (mo, k, m) => 'Forecast by the end of ' + mo + ': <b>≈ ' + k + ' kWh ≈ ' + m + '</b> (at the average use since the 1st)',
+      billSoon: 'The month-end forecast appears from the 3rd.',
+      billNote: 'Based on the inverter meter; the utility bill may differ because of its own meter and reading date.',
+      savedRow: d => 'Off-grid since ' + d, savedSub: 'hours on battery · energy delivered by the battery',
+      savedPart: (a, b) => '(reading history: ' + a + ' of ' + b + ' days)',
       cycBms: 'cycles (BMS counter)', cycEq: 'equivalent full cycles',
       cycTxt: (p, life) => p + '% of a nominal ' + life + ' cycles', cycEnergy: (e, d, k) => ' · by energy ' + e + ' equivalent cycles (' + d + ' / ' + k + ' kWh)',
       charged: 'Charged, lifetime', discharged: 'Discharged, lifetime', soh: 'State of health (SOH)', sohSrc: 'from module BMS',
@@ -928,6 +969,138 @@ footer a{color:inherit}
   $('lv').addEventListener('click', () => { if (!ST) return; LIVE ? liveStop() : liveStart(); });
   window.addEventListener('pagehide', () => liveStop(true));
 
+  // ---- прогнози: наступне відключення, чи вистачить батареї, рахунок за місяць, робота без мережі ----
+  let FC = null, RT_H = null, BILL = null;
+  // тариф на електроенергію (грн/кВт·год): вводиться на сторінці, зберігається в браузері / застосунку
+  const tariff = () => { const v = Number(LS.get('kstarTariff')); return v > 0 && v < 100 ? v : 4.32; };
+  function paintBill() {
+    const box = $('bill');
+    if (BILL == null) { box.innerHTML = ''; return; }
+    const P = tzParts(Date.now()), dim = new Date(Date.UTC(+P.year, +P.month, 0)).getUTCDate();
+    const elapsed = (+P.day - 1) + (+P.hour * 60 + +P.minute) / 1440, tar = tariff();
+    const money = v => nf(v, 0) + ' ' + t('uah');
+    let h = t('billSoFar', nf(BILL, 0), money(BILL * tar));
+    if (elapsed >= 2) { const f = BILL / elapsed * dim; h += '<br>' + t('billFc', L_().MGEN[+P.month - 1], nf(f, 0), money(f * tar)); }
+    else h += '<br>' + t('billSoon');
+    box.innerHTML = h + '<br>' + t('tarLbl') + ' <button id="tarBtn">' + nf(tar, 2) + ' ' + t('uahKwh') + ' ✎</button>' + '<small style="display:block;margin-top:4px">' + t('billNote') + '</small>';
+    $('tarBtn').onclick = () => {
+      const b = $('tarBtn');
+      b.outerHTML = '<input id="tarIn" type="number" inputmode="decimal" step="0.01" min="0.01" value="' + tar + '"> ' + t('uahKwh') + ' <button id="tarOk">OK</button>';
+      const ok = () => { const v = Number(String($('tarIn').value).replace(',', '.')); if (v > 0 && v < 100) LS.set('kstarTariff', String(v)); paintBill(); };
+      $('tarOk').onclick = ok; $('tarIn').onkeydown = e => { if (e.key === 'Enter') ok(); }; $('tarIn').focus();
+    };
+  }
+  async function outForecast() {
+    if (!ST) return;
+    const todayS = kyivDate(), now = Date.now(), N = 14;
+    let iv;
+    try { iv = await alarmRange(dayStart(dayShift(todayS, -27)), now); } catch (e) { iv = null; }
+    if (!iv) { FC = null; paintFc(); return; }
+    const longs = iv.filter(v => v[1] - v[0] >= 5 * 60000);
+    // у скількох з останніх 14 повних днів світла не було в цю годину
+    const share = new Array(24).fill(0);
+    for (let i = 1; i <= N; i++) {
+      const d0 = dayStart(dayShift(todayS, -i));
+      for (let h = 0; h < 24; h++) { const a = d0 + h * 3600e3, b = a + 3600e3; if (longs.some(v => v[1] > a && v[0] < b)) share[h]++; }
+    }
+    const hourAt = k => (k < 24 ? dayStart(todayS) : dayStart(dayShift(todayS, 1))) + (k % 24) * 3600e3;
+    const cur = +tzParts(now).hour;
+    let next = null;
+    for (const lim of [0.5, 0.3]) {
+      for (let k = cur + 1; k < cur + 25 && !next; k++) {
+        if (share[k % 24] / N < lim) continue;
+        let e = k; while (e + 1 < k + 12 && share[(e + 1) % 24] / N >= lim) e++;
+        const a = hourAt(k), b = hourAt(e) + 3600e3;
+        // скільки днів мали відключення в цьому вікні
+        let cnt = 0;
+        for (let i = 1; i <= N; i++) { const sh = (dayStart(dayShift(todayS, -i)) - dayStart(todayS)); if (longs.some(v => v[1] > a + sh && v[0] < b + sh)) cnt++; }
+        next = {a, b, cnt, n: N, weak: lim < 0.5};
+      }
+      if (next) break;
+    }
+    // поточне відключення: скільки зазвичай тривають ті, що почались приблизно в цей час доби
+    const ongoing = iv.filter(v => v[1] >= now - 60000).pop();
+    let typ = null;
+    if (ongoing) {
+      const done = longs.filter(v => v[1] < now - 60000);
+      const tod = ms => { const o = tzParts(ms); return +o.hour * 60 + +o.minute; };
+      const s0 = tod(ongoing[0]);
+      const near = done.filter(v => { const d = Math.abs(tod(v[0]) - s0); return Math.min(d, 1440 - d) <= 120; });
+      const set = near.length >= 3 ? near : done.length >= 3 ? done : null;
+      if (set) {
+        const ds = set.map(v => (v[1] - v[0]) / 60000).sort((a, b) => a - b);
+        typ = {med: ds[Math.floor(ds.length / 2)], n: ds.length, near: set === near, start: ongoing[0]};
+      } else typ = {med: null, start: ongoing[0]};
+    }
+    FC = {next, typ, share: share.reduce((a, b) => a + b, 0) > 0};
+    paintFc();
+  }
+  function paintFc() {
+    const hero = $('fcast'), box = $('oFc');
+    if (!FC) { hero.hidden = true; box.innerHTML = ''; return; }
+    const now = Date.now(), dayLbl = ms => dmy(ms) === dmy(now) ? t('today') : dmy(ms) === dmy(now + 864e5) ? t('tomorrow') : dmy(ms);
+    const win = FC.next ? dayLbl(FC.next.a) + ' ' + hm(FC.next.a) + '–' + (hm(FC.next.b) === '00:00' ? '24:00' : hm(FC.next.b)) : null;
+    let h = '', b = '';
+    hero.className = 'fcast';
+    if (FC.typ) {
+      const el = (now - FC.typ.start) / 60000;
+      if (FC.typ.med == null) { h = t('fcNoTyp'); }
+      else {
+        const left = FC.typ.med - el;
+        const head = t('fcTyp', dur(FC.typ.med), FC.typ.n, FC.typ.near);
+        if (left <= 0) h = head + ' ' + t('fcLonger');
+        else if (RT_H == null) h = head + ' ' + t('fcLeft', dur(left));
+        else {
+          const r = RT_H * 60 / left;
+          h = head + ' ' + t('fcLeft', dur(left)) + ' ' + (r >= 1.5 ? t('fcOk') : r >= 1 ? t('fcTight') : t('fcShort'));
+          hero.className = 'fcast ' + (r >= 1.5 ? 'ok' : r >= 1 ? 'warn' : 'bad');
+        }
+      }
+      b = h;
+    } else if (win) {
+      h = t(FC.next.weak ? 'fcNextWeak' : 'fcNext', win);
+      b = t(FC.next.weak ? 'fcNextWeak' : 'fcNext', win) + ' ' + t('fcCnt', FC.next.cnt, FC.next.n);
+    } else { h = ''; b = FC.share ? t('fcNone') : t('noOut'); }
+    hero.hidden = !h;
+    hero.innerHTML = h + (h ? ' <a href="#oFc">' + t('fcMore') + '</a>' : '');
+    box.innerHTML = b ? '<b>' + b + '</b><small>' + t('fcDisc') + '</small>' : '';
+  }
+
+  // робота без мережі від введення станції: з 5-хвилинної історії по днях (минулі дні кешуються)
+  let SAVED = null;
+  function dayOutStat(hist) {
+    const T = (hist && hist.title) || [], D = ((hist && hist.dataList) || []).slice().sort((a, b) => ts(a[0]) - ts(b[0]));
+    const gi = T.indexOf('R-phase Grid Voltage'), iv = T.indexOf('Battery Voltage'), ii = T.indexOf('Battery Current');
+    if (gi < 0) return {m: 0, k: 0};
+    let m = 0, k = 0;
+    D.forEach((r, j) => {
+      if ((Number(r[gi]) || 0) >= 50) return;
+      const t0 = ts(r[0]), nx = D[j + 1], step = nx && ts(nx[0]) - t0 <= 10 * 60000 ? ts(nx[0]) - t0 : 5 * 60000;
+      m += step / 60000;
+      const p = iv >= 0 && ii >= 0 ? (Number(r[iv]) || 0) * (Number(r[ii]) || 0) : 0;
+      if (p > 0) k += p * step / 3600e3 / 1000;
+    });
+    return {m: Math.round(m), k: Math.round(k * 100) / 100};
+  }
+  async function loadSaved(histToday) {
+    if (!ST || !ST.since) { SAVED = null; return; }
+    const key = 'kstarOut_' + ST.id, c = lsJson(key) || {};
+    const S = tzParts(ST.since), first = S.year + '-' + S.month + '-' + S.day, today = kyivDate();
+    const days = [];
+    for (let d = first; d < today && days.length < 1000; d = dayShift(d, 1)) days.push(d);
+    let fetched = 0;
+    for (const d of days) {
+      if (c[d] || fetched >= 3) continue;
+      fetched++;
+      try { const h = await api('/residential/history/data/kse/list?deviceId=' + ST.cid + '&stime=' + d); c[d] = dayOutStat(h); } catch (e) { break; }
+    }
+    LS.set(key, JSON.stringify(c));
+    const td = dayOutStat(histToday);
+    let m = td.m, k = td.k, have = 0;
+    days.forEach(d => { if (c[d]) { m += c[d].m; k += c[d].k; have++; } });
+    SAVED = {m, k, have, total: days.length, first};
+  }
+
   // ---- статистика відключень за N днів ----
   let oDays = 14;
   async function loadOutStats() {
@@ -980,6 +1153,7 @@ footer a{color:inherit}
     $('oNote').innerHTML = ranges.length
       ? t('oftenOff', ranges.map(r => r[0] + ':00–' + r[1] + ':00').join(', '))
       : (top && top[0] > 0 ? t('noPattern', top[1] + ':00–' + (top[1] + 1) + ':00', Math.round(top[0] * 100)) : t('noOut'));
+    outForecast();
   }
   document.querySelectorAll('#oSeg button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#oSeg button').forEach(x => x.classList.toggle('on', x === b));
@@ -1044,7 +1218,7 @@ footer a{color:inherit}
   $('stSel').addEventListener('change', e => {
     LS.set('kstarStation', e.target.value); pathSid = null;
     if (LIVE) liveStop(true);
-    ST = null; LAST = null; UPG = null; DOD = null; prev = null; chartDay = null;
+    ST = null; LAST = null; UPG = null; DOD = null; prev = null; chartDay = null; SAVED = null; FC = null;
     ALM = {list: [], pages: 0, done: false, at: 0};
     Object.keys(histCache).forEach(k => delete histCache[k]);
     refresh.statsAt = 0; $('stSub').textContent = '';
@@ -1075,7 +1249,9 @@ footer a{color:inherit}
       if (!UPG) await loadUpgrade();
       if (!DOD || Date.now() - DOD.at > 3600e3) loadDod().then(() => { if (LAST) render.apply(null, LAST); });
       const rs = render.apply(null, v);
-      if (!refresh.statsAt || Date.now() - refresh.statsAt > 5 * 60000) { refresh.statsAt = Date.now(); loadOutStats(); }
+      const statsDue = !refresh.statsAt || Date.now() - refresh.statsAt > 5 * 60000;
+      if (statsDue) { refresh.statsAt = Date.now(); loadOutStats(); }
+      if (statsDue || !SAVED || SAVED.have < SAVED.total) loadSaved(v[5]).then(() => { if (LAST) render.apply(null, LAST); }).catch(() => {});
       updateSince(rs.island, v[5], rs.tData, rs.alarmStart);
       if (!chartDay) loadChart(v[5]);
       $('note').style.display = 'none';
@@ -1197,6 +1373,7 @@ footer a{color:inherit}
     // якщо «межа» вища за поточний SoC, а батарея при цьому розряджається, беремо значення регістра як межу
     if (MINS > soc && /dis/i.test(dcdc) && DOD && DOD.dod > 0 && DOD.dod < 50) MINS = DOD.dod;
     const usable = Math.max(0, (soc - MINS) / 100 * BATT_KWH);
+    RT_H = island && AV.load > 20 ? usable * 1000 / AV.load : null;
     if (AV.load > 20) {
       const h = usable * 1000 / AV.load;
       $('autoH').textContent = '≈ ' + (h >= 48 ? Math.round(h / 24) + ' ' + t('dD') : h >= 10 ? Math.round(h) + ' ' + t('dH') : dur(h * 60));
@@ -1212,6 +1389,8 @@ footer a{color:inherit}
       $('chgTxt').textContent = t('chgTxt', TGT, (f => (dmy(f) !== dmy(Date.now()) ? dmy(f) + ' ' : '') + hm(f))(Date.now() + h * 3600e3), nf(chgW), nf(kwh, 1), AV.chgN > 1);
       $('chgBox').hidden = false;
     } else $('chgBox').hidden = true;
+
+    paintFc();
 
     // потоки
     $('fLoad').innerHTML = W(load);
@@ -1334,6 +1513,7 @@ footer a{color:inherit}
       bal(G['Yearly Energy Consumption Purchase'], PV['PV Yearly Generation'], 0, L['Yearly Load Energy Consumption'], 0, G['Yearly Energy Consumption Sell']),
       null]);
     $('energy').innerHTML = en.map(r => '<tr><td>' + r[0] + '</td>' + r.slice(1).map(v => '<td>' + c(num(v)) + '</td>').join('') + '</tr>').join('');
+    BILL = num(G['Monthly Energy Consumption Purchase']); paintBill();
 
     // ресурс батареї
     const tChg = num(B['Battery Total Charge Energy']), tDis = num(B['Battery Total Discharge Energy']);
@@ -1394,6 +1574,9 @@ footer a{color:inherit}
           (heat.first ? t('rFrom', nf(heat.first.r * 1000, 0), heat.first.d.slice(8, 10) + '.' + heat.first.d.slice(5, 7)) : '')]] : []),
       [t('charged'), tChg == null ? '–' : nf(tChg, 0) + ' ' + t('kWh')],
       [t('discharged'), tDis == null ? '–' : nf(tDis, 0) + ' ' + t('kWh')],
+      ...(SAVED ? [[t('savedRow', SAVED.first.slice(8, 10) + '.' + SAVED.first.slice(5, 7) + '.' + SAVED.first.slice(0, 4)),
+        dur(SAVED.m) + ' · ' + nf(SAVED.k, 1) + ' ' + t('kWh'),
+        t('savedSub') + (SAVED.have < SAVED.total ? ' ' + t('savedPart', SAVED.have, SAVED.total) : '')]] : []),
     ].concat(BMS.filter(Boolean).length ? [[t('soh'), BMS.filter(Boolean).map(r => nf(bv(r, 'Battery State of Health')) + '%').join(' / ') + '<small>' + t('sohSrc') + '</small>']] : []);
     $('resDl').innerHTML = resRows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</dd>').join('');
 
