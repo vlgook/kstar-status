@@ -98,6 +98,7 @@ table.en td small{color:var(--mute);font-weight:500;font-size:11px;margin-left:2
 @media (min-width:760px){.res{grid-template-columns:1.2fr 1fr}}
 .cyc b{font-size:34px;font-weight:800;letter-spacing:-.02em}
 .cyc em{font-style:normal;color:var(--mute);font-size:13px}
+.cyc .cyceta{display:block;margin-top:4px}
 .cbar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--ok) 15%,transparent);position:relative;overflow:hidden;margin:10px 0 4px}
 .cbar i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:6px;min-width:3px}
 #nt{all:unset;cursor:pointer;height:40px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--mute)}
@@ -225,7 +226,7 @@ footer a{color:inherit}
       <div class="res">
         <div class="cyc"><b id="cyc">–</b> <em id="cycLbl">циклів</em>
           <div class="cbar"><i id="cycBar" style="width:0"></i></div>
-          <em id="cycTxt"></em></div>
+          <em id="cycTxt"></em><em id="cycEta" class="cyceta"></em></div>
         <dl id="resDl"></dl>
       </div>
     </section>
@@ -355,6 +356,8 @@ footer a{color:inherit}
       selfRow: 'Власні потреби системи', nowW: 'зараз', selfFirst: 'порахую під час першого відключення', kwhDay: 'кВт·год/добу', noDataToday: 'Немає даних за сьогодні',
       eImp: 'З мережі', eLoad: 'Спожито будинком', eChg: 'Заряд батареї', eDis: 'Розряд батареї', ePv: 'Сонце', eExp: 'Віддано в мережу',
       eSelf: 'Власні потреби системи<small style="display:block;font-size:11px">баланс; місяць і рік без поправки на батарею</small>',
+      cycEta: (l, w, r, d) => l + ' циклів ≈ ' + w + ' р. при нинішньому темпі ' + r + ' циклу на добу (у середньому від введення станції ' + d + ')',
+      cycEtaSoon: 'Дату вичерпання ресурсу покажемо після двох тижнів роботи станції',
       cycBms: 'циклів за лічильником BMS', cycEq: 'еквівалентних повних циклів',
       cycTxt: (p, life) => p + '% від умовних ' + life + ' циклів', cycEnergy: (e, d, k) => ' · за енергією ' + e + ' екв. циклу (' + d + ' / ' + k + ' кВт·год)',
       charged: 'Заряджено за весь час', discharged: 'Розряджено за весь час', soh: 'Стан (SOH)', sohSrc: 'за BMS модулів',
@@ -426,6 +429,8 @@ footer a{color:inherit}
       selfRow: 'System self-consumption', nowW: 'now', selfFirst: 'will be calculated during the first outage', kwhDay: 'kWh/day', noDataToday: 'No data for today',
       eImp: 'From grid', eLoad: 'House consumption', eChg: 'Battery charge', eDis: 'Battery discharge', ePv: 'Solar', eExp: 'Exported to grid',
       eSelf: 'System self-consumption<small style="display:block;font-size:11px">energy balance; month and year without battery correction</small>',
+      cycEta: (l, w, r, d) => l + ' cycles ≈ in ' + w + ' at the current pace of ' + r + ' cycles per day (average since commissioning on ' + d + ')',
+      cycEtaSoon: 'The date the rated cycles run out appears after two weeks of operation',
       cycBms: 'cycles (BMS counter)', cycEq: 'equivalent full cycles',
       cycTxt: (p, life) => p + '% of a nominal ' + life + ' cycles', cycEnergy: (e, d, k) => ' · by energy ' + e + ' equivalent cycles (' + d + ' / ' + k + ' kWh)',
       charged: 'Charged, lifetime', discharged: 'Discharged, lifetime', soh: 'State of health (SOH)', sohSrc: 'from module BMS',
@@ -1025,7 +1030,7 @@ footer a{color:inherit}
     const li = STLIST.find(x => String(x.stationId) === String(sid));
     let tz = info.timeZone || 'Europe/Kiev';
     try { new Intl.DateTimeFormat('en', {timeZone: tz}); } catch (e) { tz = tz === 'Europe/Kyiv' ? 'Europe/Kiev' : Intl.DateTimeFormat().resolvedOptions().timeZone; }
-    ST = {id: String(sid), name: info.stationName, cid: (info.collectList || [])[0], tz: tz, type: info.stationType, commun: li ? li.communStatus : null};
+    ST = {id: String(sid), name: info.stationName, cid: (info.collectList || [])[0], tz: tz, since: info.gridTime ? ts(info.gridTime) : null, type: info.stationType, commun: li ? li.communStatus : null};
     if (ST.type != null && Number(ST.type) !== 1) throw new Error(t('notResi'));
     if (!ST.cid) throw new Error(t('noCollector'));
     const sel = $('stSel');
@@ -1372,6 +1377,16 @@ footer a{color:inherit}
     $('cycBar').style.width = cyc == null ? '0' : Math.min(100, cyc / CYCLE_LIFE * 100) + '%';
     $('cycTxt').textContent = cyc == null ? '' : t('cycTxt', nf(cyc / CYCLE_LIFE * 100, 2), nf(CYCLE_LIFE)) +
       (eqc != null ? t('cycEnergy', nf(eqc, 1), nf(tDis, 0), nf(BATT_KWH, 1)) : '');
+    // коли буде вичерпано умовний ресурс: середній темп циклів від дати введення станції (gridTime) до сьогодні
+    $('cycEta').textContent = '';
+    if (cyc != null && cyc > 0 && ST.since) {
+      const days = (Date.now() - ST.since) / 864e5;
+      if (days >= 14) {
+        const rate = cyc / days, left = Math.max(0, CYCLE_LIFE - cyc) / rate, when = Date.now() + left * 864e5;
+        const W = tzParts(when), S = tzParts(ST.since);
+        $('cycEta').textContent = t('cycEta', nf(CYCLE_LIFE), left > 3650 ? String(W.year) : W.month + '.' + W.year, nf(rate, 2), S.day + '.' + S.month + '.' + S.year);
+      } else $('cycEta').textContent = t('cycEtaSoon');
+    }
     const resRows = [
       [t('cap'), nf(CAP.kwh, 1) + ' ' + t('kWh') + '<small>' + (CAP.src === 'bms' ? (CAP.same ? t('capBms', CAP.n, nf(CAP.ah)) : t('capBms', CAP.n, '…')) : CAP.src === 'packs' ? t('capPacks', CAP.n) : t('capCfg')) + '</small>'],
       ...(heat ? [[t('battHeat'), heat.R == null ? '–' : '~' + nf(heat.now, heat.now < 10 ? 1 : 0) + ' ' + t('W'),
