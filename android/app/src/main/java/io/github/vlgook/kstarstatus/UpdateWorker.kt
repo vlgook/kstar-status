@@ -42,6 +42,14 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 s.put("sinceExact", false)
             }
             s.put("at", System.currentTimeMillis())
+            // під час відключення – звичайна тривалість таких відключень (для сповіщення «Мережі немає»)
+            if (l.island) {
+                val start = s.optLong("since", 0).takeIf { it > 0 } ?: l.tData
+                try {
+                    val sid = s.optString("sid")
+                    if (sid.isNotEmpty()) Api(st.token).typicalOutage(sid, tz, start)?.let { s.put("typMed", it.first); s.put("typN", it.second) }
+                } catch (e: Api.AuthException) { throw e } catch (e: Exception) {}
+            } else { s.remove("typMed"); s.remove("typN") }
             st.state = s
             st.authError = false
             Notifier.check(applicationContext, s)

@@ -64,7 +64,7 @@ object Notifier {
             val begin = since ?: start
             if (!p.getBoolean("offNotified", false) && now - begin >= cfg.offMin * 60_000L) {
                 if (p.contains("init") && cfg.off) post(ctx, 1, t("Мережі немає", "Grid down"),
-                    t("Відключення з ", "Outage since ") + hm.format(Instant.ofEpochMilli(begin)) + soc(s, uk), quiet)
+                    t("Відключення з ", "Outage since ") + hm.format(Instant.ofEpochMilli(begin)) + soc(s, uk) + outlook(s, begin, now, uk), quiet)
                 e.putBoolean("offNotified", true)
             }
         } else {
@@ -98,6 +98,26 @@ object Notifier {
             band("full", cfg.full, v >= f, v <= f - 5, 4, t("Батарея $pct", "Battery $pct"), t("Батарея заряджена до $f%", "Battery charged to $f%"), quiet)
         }
         e.putBoolean("init", true).apply()
+    }
+
+    /** Чи вистачить батареї: звичайна тривалість таких відключень проти запасу при середньому навантаженні. */
+    private fun outlook(s: JSONObject, begin: Long, now: Long, uk: Boolean): String {
+        val med = s.optInt("typMed", 0)
+        if (med <= 0) return ""
+        fun t(u: String, e: String) = if (uk) u else e
+        var out = ". " + t("Зазвичай такі відключення тривають ~", "Such outages usually last ~") + dur(med, uk)
+        val left = med - ((now - begin) / 60_000L).toInt()
+        val v = s.optDouble("soc", Double.NaN); val load = s.optDouble("load", 0.0); val cap = s.optDouble("cap", 0.0)
+        if (!v.isNaN() && load > 20 && cap > 0) {
+            val rt = ((v - s.optDouble("floor", 10.0)).coerceAtLeast(0.0) / 100 * cap * 1000 / load * 60).toInt()
+            out += t("; запасу ≈ ", "; runtime ≈ ") + dur(rt, uk)
+            if (left > 0) out += when {
+                rt >= left * 1.5 -> t(", вистачить із запасом", ", enough to spare")
+                rt >= left -> t(", впритул – краще зменшити навантаження", ", just about – better reduce the load")
+                else -> t(", може не вистачити – зменшіть навантаження", ", may run out – reduce the load")
+            }
+        }
+        return "$out."
     }
 
     private fun soc(s: JSONObject, uk: Boolean): String {

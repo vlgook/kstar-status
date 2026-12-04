@@ -14,14 +14,20 @@ class Api(private val token: String) {
 
     private val base = "https://sync.ksdatacloud.com/api"
 
-    private fun get(path: String): Any? {
+    private fun get(path: String, body: String? = null): Any? {
         val c = URL(base + path).openConnection() as HttpURLConnection
+        if (body != null) {
+            c.requestMethod = "POST"
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+        }
         c.connectTimeout = 15000
         c.readTimeout = 20000
         c.setRequestProperty("Authorization", "Bearer $token")
         c.setRequestProperty("Accept-Language", "en")
         c.setRequestProperty("Accept", "application/json")
         try {
+            if (body != null) c.outputStream.use { it.write(body.toByteArray()) }
             val code = c.responseCode
             if (code == 401) throw AuthException()
             val body = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
@@ -58,6 +64,39 @@ class Api(private val token: String) {
             island = Regex("island|off.?grid", RegexOption.IGNORE_CASE).containsMatchIn(sys),
             tData = tData
         )
+    }
+
+    /**
+     * Звичайна тривалість відключення (медіана, хв) за журналом тривог останніх 28 днів:
+     * спершу ті, що почались у межах ±2 год від [start] за часом доби, інакше всі. Null, якщо завершених менше трьох.
+     */
+    fun typicalOutage(sid: String, tz: String, start: Long): Pair<Int, Int>? {
+        val now = System.currentTimeMillis(), from = now - 28 * 86_400_000L
+        val raw = mutableListOf<LongArray>()
+        for (page in 1..5) {
+            val d = get("/web/residential/station/detail/history/fault", "{\"stationId\":\"$sid\",\"pageNumber\":$page,\"pageSize\":200}") as? JSONObject ?: break
+            val l = d.optJSONArray("list") ?: break
+            var oldest = Long.MAX_VALUE
+            for (i in 0 until l.length()) {
+                val f = l.optJSONObject(i) ?: continue
+                val a = parseTime(f.optString("saveTime"), tz); if (a > 0) oldest = minOf(oldest, a)
+                if (!Regex("grid", RegexOption.IGNORE_CASE).containsMatchIn(f.optString("faultMessage"))) continue
+                val b = parseTime(f.optString("removeTime"), tz)
+                if (a > 0 && b > a) raw.add(longArrayOf(a, b))
+            }
+            if (l.length() < 200 || oldest < from) break
+        }
+        // зливаємо тривоги, що перекриваються, лишаємо відключення від 5 хв
+        val m = mutableListOf<LongArray>()
+        raw.sortedBy { it[0] }.forEach { v -> val l = m.lastOrNull(); if (l != null && v[0] <= l[1] + 1000) l[1] = maxOf(l[1], v[1]) else m.add(v.copyOf()) }
+        val done = m.filter { it[0] >= from && it[1] < now - 60_000 && it[1] - it[0] >= 5 * 60_000 }
+        val z = zone(tz)
+        fun tod(ms: Long) = java.time.Instant.ofEpochMilli(ms).atZone(z).let { it.hour * 60 + it.minute }
+        val s0 = tod(start)
+        val near = done.filter { val d = kotlin.math.abs(tod(it[0]) - s0); minOf(d, 1440 - d) <= 120 }
+        val set = if (near.size >= 3) near else if (done.size >= 3) done else return null
+        val ds = set.map { ((it[1] - it[0]) / 60_000).toInt() }.sorted()
+        return ds[ds.size / 2] to ds.size
     }
 
     /** Середнє навантаження за останні 10 хв: поточне значення + 5-хвилинні записи історії (як на сторінці статусів). */

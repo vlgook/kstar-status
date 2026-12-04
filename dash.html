@@ -1064,6 +1064,8 @@ footer a{color:inherit}
     hero.hidden = !h;
     hero.innerHTML = h + (h ? ' <a href="#oFc">' + t('fcMore') + '</a>' : '');
     box.innerHTML = b ? '<b>' + b + '</b><small>' + t('fcDisc') + '</small>' : '';
+    // застосунок для Android: звичайна тривалість відключення – у сповіщення «Мережі немає»
+    if (SUMM) { SUMM.typMed = FC.typ && FC.typ.med ? Math.round(FC.typ.med) : 0; SUMM.typN = FC.typ && FC.typ.n || 0; pushSummary(); }
   }
 
   // робота без мережі від введення станції: з 5-хвилинної історії по днях (минулі дні кешуються)
