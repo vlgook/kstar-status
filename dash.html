@@ -1090,13 +1090,16 @@ footer a{color:inherit}
     const S = tzParts(ST.since), first = S.year + '-' + S.month + '-' + S.day, today = kyivDate();
     const days = [];
     for (let d = first; d < today && days.length < 1000; d = dayShift(d, 1)) days.push(d);
-    let fetched = 0;
-    for (const d of days) {
-      if (c[d] || fetched >= 3) continue;
-      fetched++;
-      try { const h = await api('/residential/history/data/kse/list?deviceId=' + ST.cid + '&stime=' + d); c[d] = dayOutStat(h); } catch (e) { break; }
+    // бракуючі дні – пачками по 8 паралельних запитів; порахований день зберігається і більше не завантажується
+    const miss = days.filter(d => !c[d]);
+    for (let i = 0; i < miss.length; i += 8) {
+      const part = miss.slice(i, i + 8);
+      const res = await Promise.all(part.map(d => api('/residential/history/data/kse/list?deviceId=' + ST.cid + '&stime=' + d).then(h => [d, h], () => [d, null])));
+      let ok = 0;
+      res.forEach(([d, h]) => { if (h) { c[d] = dayOutStat(h); ok++; } });
+      LS.set(key, JSON.stringify(c));
+      if (!ok) break;
     }
-    LS.set(key, JSON.stringify(c));
     const td = dayOutStat(histToday);
     let m = td.m, k = td.k, have = 0;
     days.forEach(d => { if (c[d]) { m += c[d].m; k += c[d].k; have++; } });
