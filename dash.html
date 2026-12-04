@@ -1086,6 +1086,11 @@ footer a{color:inherit}
   }
   async function loadSaved(histToday) {
     if (!ST || !ST.since) { SAVED = null; return; }
+    if (loadSaved.busy) return;
+    loadSaved.busy = true;
+    try { await loadSavedRun(histToday); } finally { loadSaved.busy = false; }
+  }
+  async function loadSavedRun(histToday) {
     const key = 'kstarOut_' + ST.id, c = lsJson(key) || {};
     const S = tzParts(ST.since), first = S.year + '-' + S.month + '-' + S.day, today = kyivDate();
     const days = [];
