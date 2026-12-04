@@ -383,7 +383,7 @@ footer a{color:inherit}
       billFc: (mo, k, m) => 'Прогноз до кінця ' + mo + ': <b>≈ ' + k + ' кВт·год ≈ ' + m + '</b> (за середнім споживанням від 1-го числа)',
       billSoon: 'Прогноз до кінця місяця з\'явиться з 3-го числа.',
       billNote: 'За лічильником інвертора; рахунок енергокомпанії може відрізнятися через показання її лічильника і дату зняття.',
-      savedRow: d => 'Без мережі від ' + d, savedSub: 'годин роботи від батареї · енергії віддала батарея',
+      savedRow: d => 'Без мережі від ' + d, savedSub: 'час без мережі · енергія з батареї (оцінка за 5-хвилинними записами, може на кілька % відрізнятися від лічильника розряду)',
       savedPart: (a, b) => '(рахуємо історію: ' + a + ' з ' + b + ' днів)',
       cycBms: 'циклів за лічильником BMS', cycEq: 'еквівалентних повних циклів',
       cycTxt: (p, life) => p + '% від умовних ' + life + ' циклів', cycEnergy: (e, d, k) => ' · за енергією ' + e + ' екв. циклу (' + d + ' / ' + k + ' кВт·год)',
@@ -470,7 +470,7 @@ footer a{color:inherit}
       billFc: (mo, k, m) => 'Forecast by the end of ' + mo + ': <b>≈ ' + k + ' kWh ≈ ' + m + '</b> (at the average use since the 1st)',
       billSoon: 'The month-end forecast appears from the 3rd.',
       billNote: 'Based on the inverter meter; the utility bill may differ because of its own meter and reading date.',
-      savedRow: d => 'Off-grid since ' + d, savedSub: 'hours on battery · energy delivered by the battery',
+      savedRow: d => 'Off-grid since ' + d, savedSub: 'time off-grid · energy from the battery (estimated from 5-minute records, may differ from the discharge counter by a few %)',
       savedPart: (a, b) => '(reading history: ' + a + ' of ' + b + ' days)',
       cycBms: 'cycles (BMS counter)', cycEq: 'equivalent full cycles',
       cycTxt: (p, life) => p + '% of a nominal ' + life + ' cycles', cycEnergy: (e, d, k) => ' · by energy ' + e + ' equivalent cycles (' + d + ' / ' + k + ' kWh)',
@@ -1585,7 +1585,7 @@ footer a{color:inherit}
       [t('charged'), tChg == null ? '–' : nf(tChg, 0) + ' ' + t('kWh')],
       [t('discharged'), tDis == null ? '–' : nf(tDis, 0) + ' ' + t('kWh')],
       ...(SAVED ? [[t('savedRow', SAVED.first.slice(8, 10) + '.' + SAVED.first.slice(5, 7) + '.' + SAVED.first.slice(0, 4)),
-        dur(SAVED.m) + ' · ' + nf(SAVED.k, 1) + ' ' + t('kWh'),
+        dur(SAVED.m) + ' · ≈ ' + nf(SAVED.k, 0) + ' ' + t('kWh'),
         t('savedSub') + (SAVED.have < SAVED.total ? ' ' + t('savedPart', SAVED.have, SAVED.total) : '')]] : []),
     ].concat(BMS.filter(Boolean).length ? [[t('soh'), BMS.filter(Boolean).map(r => nf(bv(r, 'Battery State of Health')) + '%').join(' / ') + '<small>' + t('sohSrc') + '</small>']] : []);
     $('resDl').innerHTML = resRows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</dd>').join('');
