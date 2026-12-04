@@ -71,7 +71,8 @@ class Api(private val token: String) {
      * спершу ті, що почались у межах ±2 год від [start] за часом доби, інакше всі. Null, якщо завершених менше трьох.
      */
     fun typicalOutage(sid: String, tz: String, start: Long): Pair<Int, Int>? {
-        val now = System.currentTimeMillis(), from = now - 28 * 86_400_000L
+        val now = System.currentTimeMillis()
+        val from = now - 28 * 86_400_000L
         val raw = mutableListOf<LongArray>()
         for (page in 1..5) {
             val d = get("/web/residential/station/detail/history/fault", "{\"stationId\":\"$sid\",\"pageNumber\":$page,\"pageSize\":200}") as? JSONObject ?: break
