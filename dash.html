@@ -68,6 +68,15 @@ dt{color:var(--mute);font-size:13px;padding-right:14px}
 dd{text-align:right;font-weight:600}
 dd small{display:block;color:var(--mute);font-weight:500;font-size:11px}
 dt:first-of-type,dd:first-of-type{border-top:0}
+dl{grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+/* вузькі екрани: назва рядком вище, значення і пояснення під нею на всю ширину */
+@media (max-width:600px){
+  dl{grid-template-columns:minmax(0,1fr)}
+  dt{padding:10px 0 0;font-size:12px}
+  dd{border-top:0;padding:2px 0 10px;text-align:left}
+  dd small{font-size:12px;margin-top:2px}
+  dt:first-of-type{padding-top:4px}
+}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.off{background:var(--off-bg);color:var(--off)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
 
