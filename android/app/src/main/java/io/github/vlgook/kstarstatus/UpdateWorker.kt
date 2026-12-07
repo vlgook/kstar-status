@@ -19,6 +19,7 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try { Updater.checkInBackground(applicationContext) } catch (e: Exception) {}
+        try { GpvAlarms.refresh(applicationContext) } catch (e: Exception) {}
         val st = Store(applicationContext)
         val s = st.state
         val cid = s.optString("cid")

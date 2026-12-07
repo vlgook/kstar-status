@@ -388,6 +388,8 @@ footer a{color:inherit}
       sOpacity: 'Непрозорість фону', sAccent: 'Колір акценту', sNotify: 'Сповіщення',
       nOff: 'Мережі немає', nOffSub: 'якщо відключення триває довше, хв', nBack: 'Мережа повернулась', nBackSub: 'лише після сповіщення «Мережі немає»',
       nLow1: 'Низький заряд 1', nLow2: 'Низький заряд 2', nFull: 'Батарея заряджена', nPctSub: 'поріг, %',
+      nSOff: 'За графіком: перед відключенням', nSOffSub: 'за скільки хвилин попередити (потрібна черга в блоці «Відключення»)',
+      nSOn: 'За графіком: перед ввімкненням', nSOnSub: 'за той самий час до кінця відключення',
       nQuiet: 'Тихі години', nQuietSub: 'без звуку, крім низького заряду', nFrom: 'з', nTo: 'до',
       sTest: 'Тестове сповіщення', sCancel: 'Скасувати', sSave: 'Зберегти', sNoApp: 'Щоб змінювати налаштування, потрібна новіша версія застосунку. Завантажте її і встановіть поверх поточної – вхід і віджет збережуться.', sAppErr: v => 'Застосунок (версія ' + v + ') не відповів. Спробуйте закрити і знову відкрити його; якщо не допоможе – завантажте останню версію.', sDl: 'Завантажити оновлення',
       sFreq: 'Android перевіряє стан приблизно раз на 15 хвилин, тож сповіщення можуть запізнюватися.',
@@ -486,6 +488,8 @@ footer a{color:inherit}
       sOpacity: 'Background opacity', sAccent: 'Accent colour', sNotify: 'Notifications',
       nOff: 'Grid down', nOffSub: 'if the outage lasts longer than, min', nBack: 'Grid is back', nBackSub: 'only after a «Grid down» notification',
       nLow1: 'Low charge 1', nLow2: 'Low charge 2', nFull: 'Battery charged', nPctSub: 'threshold, %',
+      nSOff: 'Schedule: before an outage', nSOffSub: 'minutes in advance (choose your queue in the Outages block)',
+      nSOn: 'Schedule: before power returns', nSOnSub: 'the same time before the outage ends',
       nQuiet: 'Quiet hours', nQuietSub: 'silent, except low charge', nFrom: 'from', nTo: 'to',
       sTest: 'Test notification', sCancel: 'Cancel', sSave: 'Save', sNoApp: 'Changing settings needs a newer version of the app. Download it and install over the current one; sign-in and the widget are kept.', sAppErr: v => 'The app (version ' + v + ') did not respond. Try closing and reopening it; if that does not help, download the latest version.', sDl: 'Download update',
       sFreq: 'Android checks the status about every 15 minutes, so notifications may be late.',
@@ -1081,8 +1085,15 @@ footer a{color:inherit}
     const att = j && j.attention ? (typeof j.attention === 'string' ? j.attention : j.attention.text || '') : '';
     return {r: cfg.r, g: cfg.g, update: f.update || '', attention: att, days, at: Date.now()};
   }
+  // застосунок для Android: адреса графіка для сповіщень «за 30 хв до вимкнення / ввімкнення»
+  function gpvToApp(cfg) {
+    if (!window.KstarAndroid) return;
+    const r = cfg && gpvReg(cfg.r);
+    try { window.KstarAndroid.postMessage(JSON.stringify({t: 'gpv', d: r ? {url: GPV_SRC[r[1]].raw(r[0]), g: cfg.g, name: gpvName(r)} : {url: '', g: ''}})); } catch (e) {}
+  }
   async function loadGpv(force) {
     const cfg = gpvCfg();
+    gpvToApp(cfg);
     if (!cfg) { GPV = null; paintGpv(); return; }
     const key = 'kstarGpvData_' + ST.id, c = lsJson(key);
     if (!force && c && c.r === cfg.r && c.g === cfg.g && Date.now() - c.at < 60 * 60000) { GPV = c; paintGpv(); return; }
@@ -1189,7 +1200,7 @@ footer a{color:inherit}
     };
     $('gR').onchange = fillG; if (cfg.r) fillG();
     $('gCan').onclick = paintGpv;
-    if ($('gOff')) $('gOff').onclick = () => { LS.set('kstarGpv_' + ST.id, ''); try { localStorage.removeItem('kstarGpv_' + ST.id); } catch (e) {} GPV = null; paintGpv(); paintFc(); };
+    if ($('gOff')) $('gOff').onclick = () => { LS.set('kstarGpv_' + ST.id, ''); try { localStorage.removeItem('kstarGpv_' + ST.id); } catch (e) {} GPV = null; gpvToApp(null); paintGpv(); paintFc(); };
     $('gOk').onclick = () => { LS.set('kstarGpv_' + ST.id, JSON.stringify({r: $('gR').value, g: $('gG').value})); GPV = null; paintGpv(); loadGpv(true); };
   }
 
@@ -1901,6 +1912,8 @@ footer a{color:inherit}
       row(t('nLow1'), t('nPctSub'), num('nLow1P', c.low1Pct, 5, 90) + chk('nLow1On', c.low1)) +
       row(t('nLow2'), t('nPctSub'), num('nLow2P', c.low2Pct, 5, 90) + chk('nLow2On', c.low2)) +
       row(t('nFull'), t('nPctSub'), num('nFullP', c.fullPct, 50, 100) + chk('nFullOn', c.full)) +
+      row(t('nSOff'), t('nSOffSub'), num('nSLead', c.schedLead != null ? c.schedLead : 30, 5, 120) + chk('nSOffOn', c.schedOff !== false)) +
+      row(t('nSOn'), t('nSOnSub'), chk('nSOnOn', c.schedOn !== false)) +
       row(t('nQuiet'), t('nQuietSub'), t('nFrom') + ' <input type="time" id="nQF" value="' + c.quietFrom + '"> ' + t('nTo') + ' <input type="time" id="nQT" value="' + c.quietTo + '">' + chk('nQOn', c.quiet)) +
       '<p class="upd">' + t('sFreq') + '</p>' +
       '<div class="sbtns"><button class="left" id="sTest">' + t('sTest') + '</button><button id="sCan">' + t('sCancel') + '</button><button class="pri" id="sOk">' + t('sSave') + '</button></div>';
@@ -1913,7 +1926,8 @@ footer a{color:inherit}
       off: $('nOffOn').checked, offMin: clamp('nOffMin', 1, 240, 5), back: $('nBackOn').checked,
       low1: $('nLow1On').checked, low1Pct: clamp('nLow1P', 5, 90, 30), low2: $('nLow2On').checked, low2Pct: clamp('nLow2P', 5, 90, 15),
       full: $('nFullOn').checked, fullPct: clamp('nFullP', 50, 100, 95),
-      quiet: $('nQOn').checked, quietFrom: $('nQF').value || '23:00', quietTo: $('nQT').value || '07:00'});
+      quiet: $('nQOn').checked, quietFrom: $('nQF').value || '23:00', quietTo: $('nQT').value || '07:00',
+      schedOff: $('nSOffOn').checked, schedOn: $('nSOnOn').checked, schedLead: clamp('nSLead', 5, 120, 30)});
     $('sCan').onclick = () => { sh.hidden = true; };
     sh.onclick = e => { if (e.target === sh) sh.hidden = true; };
     $('sTest').onclick = () => { try { window.KstarAndroid.postMessage(JSON.stringify({t: 'testNotify', d: collect()})); } catch (e) {} };

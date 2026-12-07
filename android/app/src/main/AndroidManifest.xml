@@ -25,6 +25,10 @@
         </activity>
 
         <receiver
+            android:name=".GpvAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".StatusWidget"
             android:exported="false"
             android:label="@string/widget_name">

@@ -130,8 +130,14 @@ class MainActivity : ComponentActivity() {
                 // запасний шлях: напряму викликаємо обробник на сторінці
                 web.evaluateJavascript("window.__kstarApp && window.__kstarApp(" + JSONObject.quote(out) + ")", null)
             }
+            "gpv" -> {
+                val d = m.optJSONObject("d") ?: JSONObject()
+                GpvAlarms.setSource(applicationContext, d.optString("url"), d.optString("g"), d.optString("name"))
+                Thread { try { GpvAlarms.refresh(applicationContext) } catch (e: Exception) {} }.start()
+            }
             "setSettings" -> {
                 Settings.save(applicationContext, Settings.fromJson(m.optJSONObject("d")))
+                Thread { try { GpvAlarms.refresh(applicationContext) } catch (e: Exception) {} }.start()
                 StatusWidget.refreshAll(applicationContext)
                 Notifier.check(applicationContext, st.state)
             }
