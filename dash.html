@@ -19,6 +19,18 @@
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1000px;margin:0 auto;padding:16px 16px 32px}
+.tabs{display:none}
+/* вузькі екрани: розділи за закладками, панель закладок завжди зверху */
+@media (max-width:600px){
+  .tabs{display:flex;position:sticky;top:0;z-index:30;background:var(--bg);margin:0 0 10px;padding:6px 0;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{all:unset;cursor:pointer;flex:1 0 auto;text-align:center;padding:8px 10px;font-size:13px;border-radius:9px;color:var(--mute);white-space:nowrap;border:1px solid transparent}
+  .tabs button.on{background:var(--card);color:var(--ink);font-weight:600;border-color:var(--line)}
+  body[data-tab="now"] [data-t]:not([data-t~="now"]),body[data-tab="out"] [data-t]:not([data-t~="out"]),body[data-tab="en"] [data-t]:not([data-t~="en"]),
+  body[data-tab="bat"] [data-t]:not([data-t~="bat"]),body[data-tab="ch"] [data-t]:not([data-t~="ch"]){display:none!important}
+  body[data-tab] .grid > section,body[data-tab] [data-t]{margin-top:0}
+  body[data-tab] [data-t] + [data-t]{margin-top:12px}
+}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 14px}
 header h1{font-size:18px;margin:0;font-weight:700}
 .upd{color:var(--mute);font-size:13px}
@@ -245,10 +257,11 @@ footer a{color:inherit}
     <div><h1 id="name">KSTAR</h1><select id="stSel" hidden></select><div class="upd" id="upd" data-i="loading">Завантаження…</div></div>
     <div class="hbtn"><button id="toPortal" data-it="toPortalTip"><span class="ico">↩</span><span class="lbl" data-i="toPortal"> Портал</span></button><button id="lang" title="Українська / English">EN</button><button id="lv" data-it="liveTip">⚡<span class="lbl" data-i="liveLbl"> Живий режим</span></button><button id="nt" data-it="notifTip">🔕 Сповіщення</button><button id="cfg" data-it="cfgTip" hidden>⚙</button><button id="rf" data-it="refreshTip">↻</button></div>
   </header>
+  <nav class="tabs" id="tabs"><button data-v="now" data-i="tbNow">Зараз</button><button data-v="out" data-i="tbOut">Відключення</button><button data-v="en" data-i="tbEn">Енергія</button><button data-v="bat" data-i="tbBat">Батарея</button><button data-v="ch" data-i="tbCh">Графіки</button></nav>
   <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
   <div class="note" id="note"></div>
 
-  <section class="card hero">
+  <section class="card hero" data-t="now">
     <div class="state on" id="state"><span class="dot"></span><span id="stTxt">…</span><small id="stSub"></small></div>
     <a class="fwbar" id="fwBar" href="#" hidden></a>
     <div class="fcast" id="fcast" hidden></div>
@@ -267,15 +280,15 @@ footer a{color:inherit}
   </section>
 
   <div class="grid">
-    <section class="card"><h2 data-i="hStat">Статуси</h2><dl id="stat"></dl></section>
-    <section class="card"><h2 data-i="hElec">Мережа і вихід інвертора</h2><dl id="elec"></dl></section>
-    <section class="card"><h2 data-i="hFaults">Аварії та попередження</h2><ul class="fl" id="faults"></ul></section>
-    <section class="card"><h2 data-i="hPacks">Батарейні модулі</h2><div id="packs"></div><div class="foot" id="packFoot"></div></section>
-    <section class="card span2"><h2 data-i="hEnergy">Енергія, кВт·год</h2>
+    <section class="card" data-t="now"><h2 data-i="hStat">Статуси</h2><dl id="stat"></dl></section>
+    <section class="card" data-t="en"><h2 data-i="hElec">Мережа і вихід інвертора</h2><dl id="elec"></dl></section>
+    <section class="card" data-t="now"><h2 data-i="hFaults">Аварії та попередження</h2><ul class="fl" id="faults"></ul></section>
+    <section class="card" data-t="bat"><h2 data-i="hPacks">Батарейні модулі</h2><div id="packs"></div><div class="foot" id="packFoot"></div></section>
+    <section class="card span2" data-t="en"><h2 data-i="hEnergy">Енергія, кВт·год</h2>
       <table class="en"><thead><tr><th></th><th data-i="thToday">Сьогодні</th><th data-i="thMonth">Місяць</th><th data-i="thYear">Рік</th><th data-i="thTotal">Всього</th></tr></thead><tbody id="energy"></tbody></table>
       <div class="onote bill" id="bill"></div>
     </section>
-    <section class="card span2"><h2 data-i="hRes">Ресурс батареї</h2>
+    <section class="card span2" data-t="bat"><h2 data-i="hRes">Ресурс батареї</h2>
       <div class="res">
         <div class="cyc"><b id="cyc">–</b> <em id="cycLbl">циклів</em>
           <div class="cbar"><i id="cycBar" style="width:0"></i></div>
@@ -284,7 +297,7 @@ footer a{color:inherit}
       </div>
     </section>
   </div>
-  <section class="card" style="margin-top:12px">
+  <section class="card" style="margin-top:12px" data-t="out">
     <div class="chhead">
       <h2 data-i="hOut">Відключення: статистика</h2>
       <div class="seg" id="oSeg"><button data-d="7">7 днів</button><button data-d="14" class="on">14 днів</button><button data-d="28">28 днів</button></div>
@@ -299,7 +312,7 @@ footer a{color:inherit}
     <div class="onote" id="oNote"></div>
   </section>
 
-  <section class="card" style="margin-top:12px">
+  <section class="card" style="margin-top:12px" data-t="ch">
     <div class="chhead">
       <h2 data-i="hDay">Графік за добу</h2>
       <div class="dnav"><button id="dPrev" data-it="prevDay">‹</button><span id="dLbl">Сьогодні</span><button id="dNext" data-it="nextDay">›</button></div>
@@ -425,6 +438,7 @@ footer a{color:inherit}
       gTill: (w, l) => 'За графіком світло буде о ' + w + ', через ' + l + '.', gUnplanned: 'Відключення не за графіком.',
       gShouldOff: w => 'За графіком зараз відключення до ' + w + ', але мережа є.', gNext: (w, l) => 'За графіком наступне відключення: ' + w + ' (через ' + l + ').',
       gNoMore: 'За графіком сьогодні відключень більше немає.', gNoMore2: 'За графіком до кінця завтрашнього дня відключень немає.', gHistT: 'За минулими днями:',
+      tbNow: 'Зараз', tbOut: 'Відключення', tbEn: 'Енергія', tbBat: 'Батарея', tbCh: 'Графіки',
       today: 'сьогодні', tomorrow: 'завтра',
       fcNext: w => 'Наступне відключення, ймовірно: ' + w + '.', fcNextWeak: w => 'Можливе відключення: ' + w + '.',
       fcCnt: (c, n) => 'Так було в ' + c + ' з ' + n + ' останніх днів.', fcNone: 'Закономірності у відключеннях за останні 14 днів не видно.',
@@ -525,6 +539,7 @@ footer a{color:inherit}
       gTill: (w, l) => 'By the schedule, power returns at ' + w + ', in ' + l + '.', gUnplanned: 'This outage is not on the schedule.',
       gShouldOff: w => 'The schedule has an outage until ' + w + ', but the grid is on.', gNext: (w, l) => 'Next scheduled outage: ' + w + ' (in ' + l + ').',
       gNoMore: 'No more scheduled outages today.', gNoMore2: 'No scheduled outages until the end of tomorrow.', gHistT: 'Based on past days:',
+      tbNow: 'Now', tbOut: 'Outages', tbEn: 'Energy', tbBat: 'Battery', tbCh: 'Charts',
       today: 'today', tomorrow: 'tomorrow',
       fcNext: w => 'Next outage, likely: ' + w + '.', fcNextWeak: w => 'Possible outage: ' + w + '.',
       fcCnt: (c, n) => 'It happened on ' + c + ' of the last ' + n + ' days.', fcNone: 'No pattern in outages over the last 14 days.',
@@ -1946,6 +1961,24 @@ footer a{color:inherit}
     try { w.focus(); } catch (x) {}
   }
   $('fwBar').addEventListener('click', e => { e.preventDefault(); if (ST) openPortal(ORIGIN + '/station/' + ST.id + '/residential/version'); });
+  // закладки (видно лише на вузьких екранах; на широких атрибут нічого не ховає)
+  function setTab(v) {
+    if (!['now', 'out', 'en', 'bat', 'ch'].includes(v)) v = 'now';
+    document.body.dataset.tab = v;
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    try { sessionStorage.setItem('kstarTab', v); } catch (e) {}
+    // графіки, що були приховані, перемальовуємо під реальну ширину
+    if (v === 'ch') setTimeout(() => ['chart', 'chartV', 'chartT'].forEach(id => { const c = window.Chart && Chart.getChart(id); if (c) c.resize(); }), 30);
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { setTab(b.dataset.v); window.scrollTo(0, 0); }));
+  let tab0 = 'now'; try { tab0 = sessionStorage.getItem('kstarTab') || 'now'; } catch (e) {}
+  setTab(tab0);
+  // посилання «докладніше ↓» з рядка під станом мережі ведуть на закладку «Відключення»
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href="#gpv"],a[href="#oFc"]');
+    if (!a || !matchMedia('(max-width:600px)').matches) return;
+    e.preventDefault(); setTab('out'); setTimeout(() => { const el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({block: 'start'}); }, 30);
+  });
   $('toPortal').addEventListener('click', goPortal);
   $('portalLink').addEventListener('click', goPortal);
   $('rf').addEventListener('click', refresh);
