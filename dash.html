@@ -194,6 +194,38 @@ header > div:first-child{min-width:0}
 .fcast.ok{color:var(--ok)}.fcast.warn{color:var(--warn)}.fcast.bad{color:var(--off)}
 .fcast a{color:var(--mute);font-size:13px;white-space:nowrap}
 .ofc{margin:2px 0 14px;font-size:14px}
+.gpv{margin:2px 0 16px;font-size:14px}
+.gpv:empty{display:none}
+.ghead{margin-bottom:2px}
+.gsub{color:var(--mute);font-size:12px;margin-top:2px}
+.gnone{color:var(--mute);font-size:13px}
+.glink{all:unset;cursor:pointer;color:var(--batt);border-bottom:1px dashed var(--batt)}
+.gday{margin-top:10px}
+.gl{font-size:13px;margin-bottom:4px}
+.gbar{position:relative;display:flex;height:16px;border-radius:5px;overflow:hidden;gap:1px;background:var(--line)}
+.gbar i{flex:1}
+.gbar i.g0{background:color-mix(in srgb,var(--ok) 35%,transparent)}
+.gbar i.g1{background:var(--warn)}
+.gbar i.g2{background:var(--off)}
+.gbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.gax{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}
+.gint{font-size:13px;margin-top:3px}
+.gatt{margin-top:8px;font-size:12px;color:var(--warn)}
+.gfact{margin-top:12px}
+.gtab{border-collapse:collapse;font-size:12px;width:100%}
+.gtab td,.gtab th{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line);font-weight:normal;color:var(--ink)}
+.gtab th{color:var(--mute)}
+.gtab td:first-child,.gtab th:first-child{text-align:left}
+.gsrc{margin-top:10px;font-size:11px;color:var(--mute)}
+.gsrc a{color:var(--mute)}
+.gedit{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.gedit label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+.gedit select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:290px}
+.gedit .gbtn{display:flex;gap:8px}
+.gedit .gbtn button{all:unset;cursor:pointer;padding:7px 14px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.gedit .gbtn .pri{background:var(--batt);color:#fff;border-color:var(--batt)}
+.gedit .gbtn button[disabled]{opacity:.5;cursor:default}
+.gedit .gsub{flex-basis:100%}
 .ofc:empty{display:none}
 .ofc small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 .bill b{color:var(--ink)}
@@ -257,6 +289,7 @@ footer a{color:inherit}
       <h2 data-i="hOut">Відключення: статистика</h2>
       <div class="seg" id="oSeg"><button data-d="7">7 днів</button><button data-d="14" class="on">14 днів</button><button data-d="28">28 днів</button></div>
     </div>
+    <div class="gpv" id="gpv"></div>
     <div class="ofc" id="oFc"></div>
     <div class="ostats" id="oStats"></div>
     <div class="tl" id="oTl"></div>
@@ -380,6 +413,16 @@ footer a{color:inherit}
       eSelf: 'Власні потреби системи<small style="display:block;font-size:11px">баланс; місяць і рік без поправки на батарею</small>',
       cycEta: (l, w, r, d) => l + ' циклів – орієнтовно у ' + w + ' р. при нинішньому темпі ' + r + ' циклу на добу (у середньому від введення станції ' + d + ')',
       cycEtaSoon: 'Дату вичерпання ресурсу покажемо після двох тижнів роботи станції',
+      gNone: 'Офіційний графік відключень вашої черги не вибрано.', gChoose: 'Вибрати область і чергу', gTitle: 'Графік відключень:', gQueue: 'черга',
+      gUpd: u => 'опубліковано оператором ' + u, gErr: e => 'не вдалося оновити (' + e + ')', gNoDay: 'графіка на цей день немає', gNoTom: 'графік на завтра ще не опубліковано',
+      gOffTot: d => 'без світла ' + d, gNoOff: 'відключень немає', gMaybe: 'можливі відключення:',
+      gSrc: 'Дані:', gChat: 'помилка в графіку?', gDisc: 'Неофіційне дзеркало графіків оператора, оновлюється із затримкою; перевіряйте на сайті свого обленерго.',
+      gFactT: 'План і факт за минулі дні (за журналом інвертора)', gPlan: 'план', gAct: 'факт', gMatch: 'збіг', gOut: 'поза графіком',
+      gFactSoon: 'Порівняння плану з фактом з’явиться з завтрашнього дня: сторінка запам’ятовує графік кожного дня.',
+      gRegion: 'Область / оператор', gOffBtn: 'Вимкнути', gHint: 'Черга (група) – як в офіційному застосунку чи на сайті обленерго.',
+      gTill: (w, l) => 'За графіком світло буде о ' + w + ', через ' + l + '.', gUnplanned: 'Відключення не за графіком.',
+      gShouldOff: w => 'За графіком зараз відключення до ' + w + ', але мережа є.', gNext: (w, l) => 'За графіком наступне відключення: ' + w + ' (через ' + l + ').',
+      gNoMore: 'За графіком сьогодні відключень більше немає.', gNoMore2: 'За графіком до кінця завтрашнього дня відключень немає.', gHistT: 'За минулими днями:',
       today: 'сьогодні', tomorrow: 'завтра',
       fcNext: w => 'Наступне відключення, ймовірно: ' + w + '.', fcNextWeak: w => 'Можливе відключення: ' + w + '.',
       fcCnt: (c, n) => 'Так було в ' + c + ' з ' + n + ' останніх днів.', fcNone: 'Закономірності у відключеннях за останні 14 днів не видно.',
@@ -468,6 +511,16 @@ footer a{color:inherit}
       eSelf: 'System self-consumption<small style="display:block;font-size:11px">energy balance; month and year without battery correction</small>',
       cycEta: (l, w, r, d) => l + ' cycles – approximately in ' + w + ' at the current pace of ' + r + ' cycles per day (average since commissioning on ' + d + ')',
       cycEtaSoon: 'The date the rated cycles run out appears after two weeks of operation',
+      gNone: 'No official outage schedule selected.', gChoose: 'Choose region and queue', gTitle: 'Outage schedule:', gQueue: 'queue',
+      gUpd: u => 'published by the operator ' + u, gErr: e => 'update failed (' + e + ')', gNoDay: 'no schedule for this day', gNoTom: 'tomorrow’s schedule is not published yet',
+      gOffTot: d => 'off ' + d, gNoOff: 'no outages', gMaybe: 'possible outages:',
+      gSrc: 'Data:', gChat: 'wrong schedule?', gDisc: 'Unofficial mirror of the operator schedules, updated with a delay; check your utility website.',
+      gFactT: 'Plan vs actual for past days (inverter log)', gPlan: 'plan', gAct: 'actual', gMatch: 'match', gOut: 'unplanned',
+      gFactSoon: 'Plan vs actual appears from tomorrow: the page stores each day’s schedule.',
+      gRegion: 'Region / operator', gOffBtn: 'Turn off', gHint: 'Queue (group) as shown in the official app or on the utility website.',
+      gTill: (w, l) => 'By the schedule, power returns at ' + w + ', in ' + l + '.', gUnplanned: 'This outage is not on the schedule.',
+      gShouldOff: w => 'The schedule has an outage until ' + w + ', but the grid is on.', gNext: (w, l) => 'Next scheduled outage: ' + w + ' (in ' + l + ').',
+      gNoMore: 'No more scheduled outages today.', gNoMore2: 'No scheduled outages until the end of tomorrow.', gHistT: 'Based on past days:',
       today: 'today', tomorrow: 'tomorrow',
       fcNext: w => 'Next outage, likely: ' + w + '.', fcNextWeak: w => 'Possible outage: ' + w + '.',
       fcCnt: (c, n) => 'It happened on ' + c + ' of the last ' + n + ' days.', fcNone: 'No pattern in outages over the last 14 days.',
@@ -980,8 +1033,169 @@ footer a{color:inherit}
   $('lv').addEventListener('click', () => { if (!ST) return; LIVE ? liveStop() : liveStart(); });
   window.addEventListener('pagehide', () => liveStop(true));
 
+  // ---- офіційний графік відключень (неофіційні дзеркала графіків операторів на GitHub) ----
+  const GPV_SRC = {
+    pg: {name: 'outage-data-ua', url: 'https://github.com/uapowerguardkit/outage-data-ua', raw: f => 'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/' + f + '.json'},
+    oe: {name: 'OE_OUTAGE_DATA', url: 'https://github.com/yaroslav2901/OE_OUTAGE_DATA', raw: f => 'https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/' + f + '.json', chat: 'https://t.me/OUTAGE_CHAT'}
+  };
+  const GPV_REG = [
+    ['kyiv', 'pg', 'м. Київ (ДТЕК Київські електромережі)', 'Kyiv city (DTEK)'],
+    ['kyiv-region', 'pg', 'Київська область (ДТЕК Київські регіональні)', 'Kyiv region (DTEK)'],
+    ['dnipro', 'pg', 'Дніпропетровська область (ДТЕК)', 'Dnipropetrovsk region (DTEK)'],
+    ['odesa', 'pg', 'Одеська область (ДТЕК)', 'Odesa region (DTEK)'],
+    ['Zhytomyroblenergo', 'oe', 'Житомирська область', 'Zhytomyr region'],
+    ['Zakarpattiaoblenerho', 'oe', 'Закарпатська область', 'Zakarpattia region'],
+    ['Zaporizhzhiaoblenergo', 'oe', 'Запорізька область', 'Zaporizhzhia region'],
+    ['Prykarpattiaoblenerho', 'oe', 'Івано-Франківська область', 'Ivano-Frankivsk region'],
+    ['Lvivoblenerho', 'oe', 'Львівська область', 'Lviv region'],
+    ['Poltavaoblenergo', 'oe', 'Полтавська область', 'Poltava region'],
+    ['Rivneoblenergo', 'oe', 'Рівненська область', 'Rivne region'],
+    ['Ternopiloblenerho', 'oe', 'Тернопільська область', 'Ternopil region'],
+    ['Kharkivoblenerho', 'oe', 'Харківська область', 'Kharkiv region'],
+    ['Khmelnytskoblenerho', 'oe', 'Хмельницька область', 'Khmelnytskyi region'],
+    ['Cherkasyoblenergo', 'oe', 'Черкаська область', 'Cherkasy region'],
+    ['Chernihivoblenergo', 'oe', 'Чернігівська область', 'Chernihiv region'],
+  ];
+  const gpvReg = id => GPV_REG.find(r => r[0] === id);
+  const gpvName = r => LANG === 'uk' ? r[2] : r[3];
+  const gpvCfg = () => ST ? lsJson('kstarGpv_' + ST.id) : null;
+  let GPV = null;           // {r, g, update, attention, days: {'YYYY-MM-DD': [48 слотів: 0 є, 1 можливо, 2 немає]}, at}
+  const SLOT = {yes: [0, 0], no: [2, 2], first: [2, 0], second: [0, 2], mfirst: [1, 0], msecond: [0, 1], maybe: [1, 1]};
+  const ymd = ms => { const o = tzParts(ms); return o.year + '-' + o.month + '-' + o.day; };
+
+  async function gpvFetch(reg) {
+    const r = gpvReg(reg); if (!r) throw new Error('region');
+    const res = await fetch(GPV_SRC[r[1]].raw(r[0]) + '?t=' + Math.floor(Date.now() / 600000), {cache: 'no-store'});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+  // графік обраної черги з файлу джерела; кожну версію дня запам'ятовуємо – останню порівнюємо з фактом
+  function gpvParse(j, cfg) {
+    const f = (j && j.fact) || {}, days = {};
+    Object.keys(f.data || {}).forEach(k => {
+      const h = (f.data[k] || {})[cfg.g]; if (!h) return;
+      const sl = [];
+      for (let i = 1; i <= 24; i++) sl.push(...(SLOT[h[i] || h[String(i)]] || [0, 0]));
+      days[ymd(Number(k) * 1000)] = sl;
+    });
+    const att = j && j.attention ? (typeof j.attention === 'string' ? j.attention : j.attention.text || '') : '';
+    return {r: cfg.r, g: cfg.g, update: f.update || '', attention: att, days, at: Date.now()};
+  }
+  async function loadGpv(force) {
+    const cfg = gpvCfg();
+    if (!cfg) { GPV = null; paintGpv(); return; }
+    const key = 'kstarGpvData_' + ST.id, c = lsJson(key);
+    if (!force && c && c.r === cfg.r && c.g === cfg.g && Date.now() - c.at < 60 * 60000) { GPV = c; paintGpv(); return; }
+    try {
+      GPV = gpvParse(await gpvFetch(cfg.r), cfg);
+      LS.set(key, JSON.stringify(GPV));
+      const hk = 'kstarGpvHist_' + ST.id, hist = lsJson(hk) || {};
+      Object.keys(GPV.days).forEach(d => { hist[d] = {g: cfg.g, s: GPV.days[d].map(String).join('')}; });
+      Object.keys(hist).sort().slice(0, -60).forEach(d => delete hist[d]);
+      LS.set(hk, JSON.stringify(hist));
+    } catch (e) { GPV = c && c.r === cfg.r && c.g === cfg.g ? Object.assign(c, {err: e.message}) : {r: cfg.r, g: cfg.g, days: {}, err: e.message, at: Date.now()}; }
+    paintGpv(); paintFc();
+  }
+  // інтервали з 48 слотів дня
+  function gpvRuns(day, sl, val) {
+    const out = [], d0 = dayStart(day);
+    for (let i = 0; i < 48; i++) {
+      if (sl[i] !== val) continue;
+      let e = i; while (e + 1 < 48 && sl[e + 1] === val) e++;
+      out.push([d0 + i * 1800e3, d0 + (e + 1) * 1800e3]); i = e;
+    }
+    return out;
+  }
+  const hmEnd = ms => { const s = hm(ms); return s === '00:00' ? '24:00' : s; };
+  // наступна зміна за графіком від моменту now: {off: зараз за графіком немає світла, till: до коли, next: наступне відключення [a,b]}
+  function gpvNow() {
+    if (!GPV || !GPV.days) return null;
+    const today = kyivDate(), tom = dayShift(today, 1), now = Date.now();
+    const all = [];
+    [today, tom].forEach(d => { if (GPV.days[d]) gpvRuns(d, GPV.days[d], 2).forEach(v => all.push(v)); });
+    if (!GPV.days[today]) return null;
+    // зливаємо відключення через північ
+    const m = []; all.sort((a, b) => a[0] - b[0]).forEach(v => { const l = m[m.length - 1]; if (l && v[0] <= l[1]) l[1] = Math.max(l[1], v[1]); else m.push(v.slice()); });
+    const cur = m.find(v => v[0] <= now && now < v[1]), nx = m.find(v => v[0] > now);
+    return {off: !!cur, till: cur ? cur[1] : null, next: nx || null, tomKnown: !!GPV.days[tom]};
+  }
+  function gpvBar(day, sl) {
+    const now = Date.now(), d0 = dayStart(day), nowI = now >= d0 && now < d0 + 864e5 ? (now - d0) / 1800e3 : -1;
+    return '<div class="gbar">' + sl.map((v, i) => '<i class="g' + v + (i % 12 === 0 ? ' gt' : '') + '"></i>').join('') +
+      (nowI >= 0 ? '<b style="left:' + (nowI / 48 * 100).toFixed(2) + '%"></b>' : '') + '</div>' +
+      '<div class="gax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>';
+  }
+  function paintGpv() {
+    const box = $('gpv'); if (!box || !ST) return;
+    const cfg = gpvCfg();
+    if (!cfg) { box.innerHTML = '<div class="gnone">' + t('gNone') + ' <button class="glink" id="gEdit">' + t('gChoose') + '</button></div>'; $('gEdit').onclick = gpvEditor; return; }
+    const r = gpvReg(cfg.r), src = r ? GPV_SRC[r[1]] : null, today = kyivDate(), tom = dayShift(today, 1);
+    let h = '<div class="ghead"><b>' + t('gTitle') + '</b> ' + (r ? gpvName(r) : cfg.r) + ', ' + t('gQueue') + ' ' + cfg.g.replace('GPV', '') +
+      ' <button class="glink" id="gEdit">✎</button></div>';
+    if (!GPV) h += '<div class="gsub">…</div>';
+    else {
+      h += '<div class="gsub">' + (GPV.update ? t('gUpd', GPV.update) : '') + (GPV.err ? ' · ' + t('gErr', GPV.err) : '') + '</div>';
+      [[today, t('today')], [tom, t('tomorrow')]].forEach(([d, lbl]) => {
+        const sl = GPV.days && GPV.days[d];
+        if (!sl) { h += '<div class="gday"><div class="gl">' + lbl + ', ' + dmy(dayStart(d) + 36e5) + '</div><div class="gsub">' + t(d === tom ? 'gNoTom' : 'gNoDay') + '</div></div>'; return; }
+        const off = gpvRuns(d, sl, 2), may = gpvRuns(d, sl, 1), min = off.reduce((a, v) => a + (v[1] - v[0]) / 60000, 0);
+        h += '<div class="gday"><div class="gl">' + lbl + ', ' + dmy(dayStart(d) + 36e5) + ' · ' + (off.length ? t('gOffTot', dur(min)) : t('gNoOff')) + '</div>' + gpvBar(d, sl) +
+          (off.length ? '<div class="gint">' + off.map(v => hm(v[0]) + '–' + hmEnd(v[1])).join(', ') + '</div>' : '') +
+          (may.length ? '<div class="gsub">' + t('gMaybe') + ' ' + may.map(v => hm(v[0]) + '–' + hmEnd(v[1])).join(', ') + '</div>' : '') + '</div>';
+      });
+      if (GPV.attention) h += '<div class="gatt">' + esc(GPV.attention).slice(0, 400) + '</div>';
+    }
+    h += gpvFact();
+    if (src) h += '<div class="gsrc">' + t('gSrc') + ' <a href="' + src.url + '" target="_blank" rel="noopener">' + src.name + '</a>' +
+      (src.chat ? ' · ' + t('gChat') + ' <a href="' + src.chat + '" target="_blank" rel="noopener">OUTAGE_CHAT</a>' : '') + '. ' + t('gDisc') + '</div>';
+    box.innerHTML = h;
+    $('gEdit').onclick = gpvEditor;
+  }
+  // план проти факту за минулі дні: збережені версії графіка й відключення з журналу тривог інвертора
+  function gpvFact() {
+    if (!ST || !FC_IV) return '';
+    const hist = lsJson('kstarGpvHist_' + ST.id) || {}, today = kyivDate();
+    const days = Object.keys(hist).filter(d => d < today).sort().slice(-7).reverse();
+    if (!days.length) return '<div class="gsub gfact">' + t('gFactSoon') + '</div>';
+    const rows = days.map(d => {
+      const sl = hist[d].s.split('').map(Number), plan = gpvRuns(d, sl, 2);
+      const d0 = dayStart(d), d1 = d0 + 864e5;
+      const act = FC_IV.filter(v => v[1] - v[0] >= 5 * 60000 && v[1] > d0 && v[0] < d1).map(v => [Math.max(v[0], d0), Math.min(v[1], d1)]);
+      const sum = a => a.reduce((x, v) => x + (v[1] - v[0]), 0) / 60000;
+      let ov = 0; plan.forEach(p => act.forEach(a => { const x = Math.min(p[1], a[1]) - Math.max(p[0], a[0]); if (x > 0) ov += x / 60000; }));
+      const pm = sum(plan), am = sum(act);
+      return '<tr><td>' + dmy(d0 + 36e5) + '</td><td>' + (pm ? dur(pm) : '–') + '</td><td>' + (am ? dur(Math.round(am)) : '–') + '</td><td>' +
+        (pm ? Math.round(ov / pm * 100) + '%' : '–') + '</td><td>' + (am - ov > 5 ? dur(Math.round(am - ov)) : '–') + '</td></tr>';
+    }).join('');
+    return '<div class="gfact"><div class="gl">' + t('gFactT') + '</div><table class="gtab"><tr><th></th><th>' + t('gPlan') + '</th><th>' + t('gAct') + '</th><th>' + t('gMatch') + '</th><th>' + t('gOut') + '</th></tr>' + rows + '</table></div>';
+  }
+  async function gpvEditor() {
+    const box = $('gpv'), cfg = gpvCfg() || {r: '', g: ''};
+    box.innerHTML = '<div class="gedit"><label>' + t('gRegion') + '<select id="gR"><option value="">–</option>' +
+      GPV_REG.slice().sort((a, b) => gpvName(a).localeCompare(gpvName(b), 'uk')).map(r => '<option value="' + r[0] + '"' + (r[0] === cfg.r ? ' selected' : '') + '>' + gpvName(r) + '</option>').join('') +
+      '</select></label><label>' + t('gQueue') + '<select id="gG" disabled><option>…</option></select></label>' +
+      '<div class="gbtn"><button id="gOk" class="pri" disabled>OK</button><button id="gCan">' + t('sCancel') + '</button>' + (gpvCfg() ? '<button id="gOff">' + t('gOffBtn') + '</button>' : '') + '</div>' +
+      '<div class="gsub">' + t('gHint') + '</div></div>';
+    const fillG = async () => {
+      const r = $('gR').value, sel = $('gG'); sel.disabled = true; $('gOk').disabled = true;
+      if (!r) { sel.innerHTML = '<option>–</option>'; return; }
+      sel.innerHTML = '<option>…</option>';
+      try {
+        const j = await gpvFetch(r), f = (j && j.fact) || {}, k = Object.keys(f.data || {})[0];
+        const gs = Object.keys((f.data || {})[k] || {}).filter(g => /^GPV/.test(g)).sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+        sel.innerHTML = gs.map(g => '<option value="' + g + '"' + (g === cfg.g ? ' selected' : '') + '>' + g.replace('GPV', '') + '</option>').join('');
+        sel.disabled = !gs.length; $('gOk').disabled = !gs.length;
+      } catch (e) { sel.innerHTML = '<option>' + t('gErr', e.message) + '</option>'; }
+    };
+    $('gR').onchange = fillG; if (cfg.r) fillG();
+    $('gCan').onclick = paintGpv;
+    if ($('gOff')) $('gOff').onclick = () => { LS.set('kstarGpv_' + ST.id, ''); try { localStorage.removeItem('kstarGpv_' + ST.id); } catch (e) {} GPV = null; paintGpv(); paintFc(); };
+    $('gOk').onclick = () => { LS.set('kstarGpv_' + ST.id, JSON.stringify({r: $('gR').value, g: $('gG').value})); GPV = null; paintGpv(); loadGpv(true); };
+  }
+
   // ---- прогнози: наступне відключення, чи вистачить батареї, рахунок за місяць, робота без мережі ----
-  let FC = null, RT_H = null, BILL = null;
+  let FC = null, RT_H = null, BILL = null, ISL = false, FC_IV = null;
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   // тариф на електроенергію (грн/кВт·год): вводиться на сторінці, зберігається в браузері / застосунку
   const tariff = () => { const v = Number(LS.get('kstarTariff')); return v > 0 && v < 100 ? v : 4.32; };
   function paintBill() {
@@ -1007,6 +1221,8 @@ footer a{color:inherit}
     let iv;
     try { iv = await alarmRange(dayStart(dayShift(todayS, -27)), now); } catch (e) { iv = null; }
     if (!iv) { FC = null; paintFc(); return; }
+    if (GPV) paintGpv();
+    FC_IV = iv;
     const longs = iv.filter(v => v[1] - v[0] >= 5 * 60000);
     // у скількох з останніх 14 повних днів світла не було в цю годину
     const share = new Array(24).fill(0);
@@ -1047,36 +1263,47 @@ footer a{color:inherit}
     paintFc();
   }
   function paintFc() {
-    const hero = $('fcast'), box = $('oFc');
-    if (!FC) { hero.hidden = true; box.innerHTML = ''; return; }
+    const hero = $('fcast'), box = $('oFc'), G = gpvNow();
+    if (!FC && !G) { hero.hidden = true; box.innerHTML = ''; return; }
     const now = Date.now(), dayLbl = ms => dmy(ms) === dmy(now) ? t('today') : dmy(ms) === dmy(now + 864e5) ? t('tomorrow') : dmy(ms);
-    const win = FC.next ? dayLbl(FC.next.a) + ' ' + hm(FC.next.a) + '–' + (hm(FC.next.b) === '00:00' ? '24:00' : hm(FC.next.b)) : null;
+    const verdict = left => {
+      if (RT_H == null || left <= 0) return '';
+      const r = RT_H * 60 / left;
+      hero.className = 'fcast ' + (r >= 1.5 ? 'ok' : r >= 1 ? 'warn' : 'bad');
+      return ' ' + (r >= 1.5 ? t('fcOk') : r >= 1 ? t('fcTight') : t('fcShort'));
+    };
     let h = '', b = '';
     hero.className = 'fcast';
-    if (FC.typ) {
-      const el = (now - FC.typ.start) / 60000;
-      if (FC.typ.med == null) { h = t('fcNoTyp'); }
-      else {
-        const left = FC.typ.med - el;
-        const head = t('fcTyp', dur(FC.typ.med), FC.typ.n, FC.typ.near);
-        if (left <= 0) h = head + ' ' + t('fcLonger');
-        else if (RT_H == null) h = head + ' ' + t('fcLeft', dur(left));
+    // історичний прогноз (за минулими відключеннями)
+    if (FC) {
+      const win = FC.next ? dayLbl(FC.next.a) + ' ' + hm(FC.next.a) + '–' + hmEnd(FC.next.b) : null;
+      if (FC.typ) {
+        if (FC.typ.med == null) b = t('fcNoTyp');
         else {
-          const r = RT_H * 60 / left;
-          h = head + ' ' + t('fcLeft', dur(left)) + ' ' + (r >= 1.5 ? t('fcOk') : r >= 1 ? t('fcTight') : t('fcShort'));
-          hero.className = 'fcast ' + (r >= 1.5 ? 'ok' : r >= 1 ? 'warn' : 'bad');
+          const left = FC.typ.med - (now - FC.typ.start) / 60000, head = t('fcTyp', dur(FC.typ.med), FC.typ.n, FC.typ.near);
+          b = left <= 0 ? head + ' ' + t('fcLonger') : head + ' ' + t('fcLeft', dur(left));
+          if (!G) h = left <= 0 ? b : b + verdict(left);
         }
-      }
-      b = h;
-    } else if (win) {
-      h = t(FC.next.weak ? 'fcNextWeak' : 'fcNext', win);
-      b = t(FC.next.weak ? 'fcNextWeak' : 'fcNext', win) + ' ' + t('fcCnt', FC.next.cnt, FC.next.n);
-    } else { h = ''; b = FC.share ? t('fcNone') : t('noOut'); }
+        if (!G && !h) h = b;
+      } else if (win) {
+        b = t(FC.next.weak ? 'fcNextWeak' : 'fcNext', win) + ' ' + t('fcCnt', FC.next.cnt, FC.next.n);
+        if (!G) h = t(FC.next.weak ? 'fcNextWeak' : 'fcNext', win);
+      } else b = FC.share ? t('fcNone') : t('noOut');
+    }
+    // офіційний графік має пріоритет у рядку під станом мережі
+    if (G) {
+      if (ISL) {
+        if (G.off) { const left = (G.till - now) / 60000; h = t('gTill', hmEnd(G.till), dur(left)) + verdict(left); }
+        else h = t('gUnplanned') + (FC && FC.typ && FC.typ.med != null ? ' ' + b : '');
+      } else if (G.off) h = t('gShouldOff', hmEnd(G.till));
+      else if (G.next) h = t('gNext', dayLbl(G.next[0]) + ' ' + hm(G.next[0]) + '–' + hmEnd(G.next[1]), dur((G.next[0] - now) / 60000));
+      else h = t(G.tomKnown ? 'gNoMore2' : 'gNoMore');
+    }
     hero.hidden = !h;
-    hero.innerHTML = h + (h ? ' <a href="#oFc">' + t('fcMore') + '</a>' : '');
-    box.innerHTML = b ? '<b>' + b + '</b><small>' + t('fcDisc') + '</small>' : '';
+    hero.innerHTML = h + (h ? ' <a href="#' + (G ? 'gpv' : 'oFc') + '">' + t('fcMore') + '</a>' : '');
+    box.innerHTML = b ? '<b>' + (G ? t('gHistT') + ' ' : '') + b + '</b><small>' + t('fcDisc') + '</small>' : '';
     // застосунок для Android: звичайна тривалість відключення – у сповіщення «Мережі немає»
-    if (SUMM) { SUMM.typMed = FC.typ && FC.typ.med ? Math.round(FC.typ.med) : 0; SUMM.typN = FC.typ && FC.typ.n || 0; pushSummary(); }
+    if (SUMM) { SUMM.typMed = FC && FC.typ && FC.typ.med ? Math.round(FC.typ.med) : 0; SUMM.typN = FC && FC.typ && FC.typ.n || 0; pushSummary(); }
   }
 
   // робота без мережі від введення станції: з 5-хвилинної історії по днях (минулі дні кешуються)
@@ -1239,7 +1466,7 @@ footer a{color:inherit}
   $('stSel').addEventListener('change', e => {
     LS.set('kstarStation', e.target.value); pathSid = null;
     if (LIVE) liveStop(true);
-    ST = null; LAST = null; UPG = null; DOD = null; prev = null; chartDay = null; SAVED = null; FC = null;
+    ST = null; LAST = null; UPG = null; DOD = null; prev = null; chartDay = null; SAVED = null; FC = null; GPV = null; FC_IV = null;
     ALM = {list: [], pages: 0, done: false, at: 0};
     Object.keys(histCache).forEach(k => delete histCache[k]);
     refresh.statsAt = 0; $('stSub').textContent = '';
@@ -1271,6 +1498,7 @@ footer a{color:inherit}
       if (!DOD || Date.now() - DOD.at > 3600e3) loadDod().then(() => { if (LAST) render.apply(null, LAST); });
       const rs = render.apply(null, v);
       const statsDue = !refresh.statsAt || Date.now() - refresh.statsAt > 5 * 60000;
+      if (statsDue || !GPV) loadGpv(false);
       if (statsDue) { refresh.statsAt = Date.now(); loadOutStats(); }
       if (statsDue || !SAVED || SAVED.have < SAVED.total) loadSaved(v[5]).then(() => { if (LAST) render.apply(null, LAST); }).catch(() => {});
       updateSince(rs.island, v[5], rs.tData, rs.alarmStart);
@@ -1395,6 +1623,7 @@ footer a{color:inherit}
     if (MINS > soc && /dis/i.test(dcdc) && DOD && DOD.dod > 0 && DOD.dod < 50) MINS = DOD.dod;
     const usable = Math.max(0, (soc - MINS) / 100 * BATT_KWH);
     RT_H = island && AV.load > 20 ? usable * 1000 / AV.load : null;
+    ISL = island;
     if (AV.load > 20) {
       const h = usable * 1000 / AV.load;
       $('autoH').textContent = '≈ ' + (h >= 48 ? Math.round(h / 24) + ' ' + t('dD') : h >= 10 ? Math.round(h) + ' ' + t('dH') : dur(h * 60));
