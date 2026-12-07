@@ -1221,8 +1221,8 @@ footer a{color:inherit}
     let iv;
     try { iv = await alarmRange(dayStart(dayShift(todayS, -27)), now); } catch (e) { iv = null; }
     if (!iv) { FC = null; paintFc(); return; }
-    if (GPV) paintGpv();
     FC_IV = iv;
+    if (GPV) paintGpv();
     const longs = iv.filter(v => v[1] - v[0] >= 5 * 60000);
     // у скількох з останніх 14 повних днів світла не було в цю годину
     const share = new Array(24).fill(0);
