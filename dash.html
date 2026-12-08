@@ -1149,13 +1149,14 @@ footer a{color:inherit}
       if (r && r[4] && (!GPV.days[today] || !GPV.days[tom])) {
         try {
           const x = slDays(await slFetch(), r[4], cfg.g);
-          if (x) { let used = false; [today, tom].forEach(d => { if (!GPV.days[d] && x.days[d]) { GPV.days[d] = x.days[d]; used = true; } }); if (used) GPV.via = 'sl'; if (x.emergency && !GPV.attention) GPV.attention = t('gEmerg'); }
+          if (x) { let used = false; // день без жодного відключення в Svitlo.live може означати «ще не опубліковано» – завтра такий не беремо
+            [today, tom].forEach(d => { if (!GPV.days[d] && x.days[d] && (d === today || x.days[d].includes(2))) { GPV.days[d] = x.days[d]; used = true; } }); if (used) GPV.via = 'sl'; if (x.emergency && !GPV.attention) GPV.attention = t('gEmerg'); }
         } catch (e) { if (!err) err = e; }
       }
       if (!Object.keys(GPV.days).length && err) throw err;
       LS.set(key, JSON.stringify(GPV));
       const hk = 'kstarGpvHist_' + ST.id, hist = lsJson(hk) || {};
-      Object.keys(GPV.days).forEach(d => { hist[d] = {g: cfg.g, s: GPV.days[d].map(String).join('')}; });
+      Object.keys(GPV.days).forEach(d => { hist[d] = {r: cfg.r, g: cfg.g, s: GPV.days[d].map(String).join('')}; });
       Object.keys(hist).sort().slice(0, -60).forEach(d => delete hist[d]);
       LS.set(hk, JSON.stringify(hist));
     } catch (e) { GPV = c && c.r === cfg.r && c.g === cfg.g ? Object.assign(c, {err: e.message}) : {r: cfg.r, g: cfg.g, days: {}, err: e.message, at: Date.now()}; }
@@ -1222,7 +1223,9 @@ footer a{color:inherit}
   function gpvFact() {
     if (!ST || !FC_IV) return '';
     const hist = lsJson('kstarGpvHist_' + ST.id) || {}, today = kyivDate();
-    const all = Object.keys(hist).filter(d => d < today).sort().slice(-28), days = all.slice(-7).reverse();
+    const cf = gpvCfg() || {};
+    // лише дні, збережені для поточної області й черги (старі записи без області вважаємо своїми)
+    const all = Object.keys(hist).filter(d => d < today && (!hist[d].r || hist[d].r === cf.r) && (!hist[d].g || hist[d].g === cf.g)).sort().slice(-28), days = all.slice(-7).reverse();
     if (!days.length) return '<div class="gsub gfact">' + t('gFactSoon') + '</div>';
     const T = {p: 0, a: 0, o: 0};
     const calc = d => {
