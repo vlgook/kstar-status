@@ -1156,8 +1156,8 @@ footer a{color:inherit}
       if (r && r[4] && (!GPV.days[today] || !GPV.days[tom])) {
         try {
           const x = slDays(await slFetch(), r[4], cfg.g);
-          if (x) { let used = false; // день без жодного відключення в Svitlo.live може означати «ще не опубліковано» – завтра такий не беремо
-            [today, tom].forEach(d => { if (!GPV.days[d] && x.days[d] && (d === today || x.days[d].includes(2))) { GPV.days[d] = x.days[d]; used = true; } }); if (used) GPV.via = 'sl'; if (x.emergency && !GPV.attention) GPV.attention = t('gEmerg'); }
+          if (x) { let used = false; // Svitlo.live віддає дату, лише коли графік на неї опубліковано (з 08.12.2026); день без відключень – теж графік
+            [today, tom].forEach(d => { if (!GPV.days[d] && x.days[d]) { GPV.days[d] = x.days[d]; used = true; } }); if (used) GPV.via = 'sl'; if (x.emergency && !GPV.attention) GPV.attention = t('gEmerg'); }
         } catch (e) { if (!err) err = e; }
       }
       if (!Object.keys(GPV.days).length && err) throw err;
