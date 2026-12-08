@@ -432,7 +432,7 @@ footer a{color:inherit}
       gNone: 'Офіційний графік відключень вашої черги не вибрано.', gChoose: 'Вибрати область і чергу', gTitle: 'Графік відключень:', gQueue: 'черга',
       gUpd: u => 'опубліковано оператором ' + u, gErr: e => 'не вдалося оновити (' + e + ')', gNoDay: 'графіка на цей день немає', gNoTom: 'графік на завтра ще не опубліковано',
       gOffTot: d => 'без світла ' + d, gNoOff: 'відключень немає', gMaybe: 'можливі відключення:',
-      gSrc: 'Дані:', gChat: 'помилка в графіку?', gDisc: 'Неофіційне дзеркало графіків оператора, оновлюється із затримкою; перевіряйте на сайті свого обленерго.',
+      gSrc: 'Дані:', gSpare: 'запасне джерело', gJar: 'підтримати сервер', gEmerg: 'Оператор повідомляє про аварійні відключення: графік може не діяти.', gChat: 'помилка в графіку?', gDisc: 'Неофіційне дзеркало графіків оператора, оновлюється із затримкою; перевіряйте на сайті свого обленерго.',
       gFactT: 'План і факт за минулі дні (за журналом інвертора)', gPlan: 'план', gTot: n => 'разом за ' + n + ' дн.', gAct: 'факт', gMatch: 'збіг', gOut: 'поза графіком',
       gFactSoon: 'Порівняння плану з фактом з’явиться з завтрашнього дня: сторінка запам’ятовує графік кожного дня.',
       gRegion: 'Область / оператор', gOffBtn: 'Вимкнути', gHint: 'Черга (група) – як в офіційному застосунку чи на сайті обленерго.',
@@ -533,7 +533,7 @@ footer a{color:inherit}
       gNone: 'No official outage schedule selected.', gChoose: 'Choose region and queue', gTitle: 'Outage schedule:', gQueue: 'queue',
       gUpd: u => 'published by the operator ' + u, gErr: e => 'update failed (' + e + ')', gNoDay: 'no schedule for this day', gNoTom: 'tomorrow’s schedule is not published yet',
       gOffTot: d => 'off ' + d, gNoOff: 'no outages', gMaybe: 'possible outages:',
-      gSrc: 'Data:', gChat: 'wrong schedule?', gDisc: 'Unofficial mirror of the operator schedules, updated with a delay; check your utility website.',
+      gSrc: 'Data:', gSpare: 'backup source', gJar: 'support the server', gEmerg: 'The operator reports emergency outages: the schedule may not apply.', gChat: 'wrong schedule?', gDisc: 'Unofficial mirror of the operator schedules, updated with a delay; check your utility website.',
       gFactT: 'Plan vs actual for past days (inverter log)', gPlan: 'plan', gTot: n => 'total, ' + n + ' days', gAct: 'actual', gMatch: 'match', gOut: 'unplanned',
       gFactSoon: 'Plan vs actual appears from tomorrow: the page stores each day’s schedule.',
       gRegion: 'Region / operator', gOffBtn: 'Turn off', gHint: 'Queue (group) as shown in the official app or on the utility website.',
@@ -1056,25 +1056,28 @@ footer a{color:inherit}
   // ---- офіційний графік відключень (неофіційні дзеркала графіків операторів на GitHub) ----
   const GPV_SRC = {
     pg: {name: 'outage-data-ua', url: 'https://github.com/uapowerguardkit/outage-data-ua', raw: f => 'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/' + f + '.json'},
-    oe: {name: 'OE_OUTAGE_DATA', url: 'https://github.com/yaroslav2901/OE_OUTAGE_DATA', raw: f => 'https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/' + f + '.json', chat: 'https://t.me/OUTAGE_CHAT'}
+    oe: {name: 'OE_OUTAGE_DATA', url: 'https://github.com/yaroslav2901/OE_OUTAGE_DATA', raw: f => 'https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/' + f + '.json', chat: 'https://t.me/OUTAGE_CHAT'},
+    // Svitlo.live: запасне джерело для всіх областей (дозвіл автора отримано 08.12.2026)
+    sl: {name: 'Svitlo.live', url: 'https://github.com/chaichuk/svitlo_live', api: 'https://dtek-api.svitlo-proxy.workers.dev/', jar: 'https://send.monobank.ua/jar/2Eg6Sgi3JQ'}
   };
   const GPV_REG = [
-    ['kyiv', 'pg', 'м. Київ (ДТЕК Київські електромережі)', 'Kyiv city (DTEK)'],
-    ['kyiv-region', 'pg', 'Київська область (ДТЕК Київські регіональні)', 'Kyiv region (DTEK)'],
-    ['dnipro', 'pg', 'Дніпропетровська область (ДТЕК)', 'Dnipropetrovsk region (DTEK)'],
-    ['odesa', 'pg', 'Одеська область (ДТЕК)', 'Odesa region (DTEK)'],
-    ['Zhytomyroblenergo', 'oe', 'Житомирська область', 'Zhytomyr region'],
-    ['Zakarpattiaoblenerho', 'oe', 'Закарпатська область', 'Zakarpattia region'],
-    ['Zaporizhzhiaoblenergo', 'oe', 'Запорізька область', 'Zaporizhzhia region'],
-    ['Prykarpattiaoblenerho', 'oe', 'Івано-Франківська область', 'Ivano-Frankivsk region'],
-    ['Lvivoblenerho', 'oe', 'Львівська область', 'Lviv region'],
-    ['Poltavaoblenergo', 'oe', 'Полтавська область', 'Poltava region'],
-    ['Rivneoblenergo', 'oe', 'Рівненська область', 'Rivne region'],
-    ['Ternopiloblenerho', 'oe', 'Тернопільська область', 'Ternopil region'],
-    ['Kharkivoblenerho', 'oe', 'Харківська область', 'Kharkiv region'],
-    ['Khmelnytskoblenerho', 'oe', 'Хмельницька область', 'Khmelnytskyi region'],
-    ['Cherkasyoblenergo', 'oe', 'Черкаська область', 'Cherkasy region'],
-    ['Chernihivoblenergo', 'oe', 'Чернігівська область', 'Chernihiv region'],
+    ['kyiv', 'pg', 'м. Київ (ДТЕК Київські електромережі)', 'Kyiv city (DTEK)', 'kyiv'],
+    ['kyiv-region', 'pg', 'Київська область (ДТЕК Київські регіональні)', 'Kyiv region (DTEK)', 'kiivska-oblast'],
+    ['dnipro', 'pg', 'Дніпропетровська область (ДТЕК)', 'Dnipropetrovsk region (DTEK)', 'dnipro-dnem'],
+    ['odesa', 'pg', 'Одеська область (ДТЕК)', 'Odesa region (DTEK)', 'odeska-oblast'],
+    ['Zhytomyroblenergo', 'oe', 'Житомирська область', 'Zhytomyr region', 'zhytomyrska-oblast'],
+    ['Zakarpattiaoblenerho', 'oe', 'Закарпатська область', 'Zakarpattia region', 'zakarpatska-oblast'],
+    ['Zaporizhzhiaoblenergo', 'oe', 'Запорізька область', 'Zaporizhzhia region', 'zaporizka-oblast'],
+    ['Prykarpattiaoblenerho', 'oe', 'Івано-Франківська область', 'Ivano-Frankivsk region', 'ivano-frankivska-oblast'],
+    ['Lvivoblenerho', 'oe', 'Львівська область', 'Lviv region', 'lvivska-oblast'],
+    ['Poltavaoblenergo', 'oe', 'Полтавська область', 'Poltava region', 'poltavska-oblast'],
+    ['Rivneoblenergo', 'oe', 'Рівненська область', 'Rivne region', 'rivnenska-oblast'],
+    ['Ternopiloblenerho', 'oe', 'Тернопільська область', 'Ternopil region', 'ternopilska-oblast'],
+    ['Kharkivoblenerho', 'oe', 'Харківська область', 'Kharkiv region', 'kharkivska-oblast'],
+    ['Khmelnytskoblenerho', 'oe', 'Хмельницька область', 'Khmelnytskyi region', 'khmelnytska-oblast'],
+    ['Cherkasyoblenergo', 'oe', 'Черкаська область', 'Cherkasy region', 'cherkaska-oblast'],
+    ['Chernihivoblenergo', 'oe', 'Чернігівська область', 'Chernihiv region', 'chernihivska-oblast'],
+    ['dnipro-cek', 'sl', 'Дніпропетровська область (ЦЕК)', 'Dnipropetrovsk region (CEK)', 'dnipro-cek'],
   ];
   const gpvReg = id => GPV_REG.find(r => r[0] === id);
   const gpvName = r => LANG === 'uk' ? r[2] : r[3];
@@ -1083,6 +1086,28 @@ footer a{color:inherit}
   const SLOT = {yes: [0, 0], no: [2, 2], first: [2, 0], second: [0, 2], mfirst: [1, 0], msecond: [0, 1], maybe: [1, 1]};
   const ymd = ms => { const o = tzParts(ms); return o.year + '-' + o.month + '-' + o.day; };
 
+  // Svitlo.live віддає всі області одним JSON (~4 КБ у gzip); тримаємо в пам'яті 30 хв
+  let SLC = null;
+  async function slFetch() {
+    if (SLC && Date.now() - SLC.at < 30 * 60000) return SLC.b;
+    const res = await fetch(GPV_SRC.sl.api);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json(), b = typeof j.body === 'string' ? JSON.parse(j.body) : (j.body || j);
+    SLC = {at: Date.now(), b}; return b;
+  }
+  // графік черги з відповіді Svitlo.live: {'YYYY-MM-DD': {'HH:MM': 1 є / 2 немає}}
+  function slDays(b, cpu, g) {
+    const reg = ((b && b.regions) || []).find(x => x.cpu === cpu), q = reg && reg.schedule && reg.schedule[g.replace(/^GPV/, '')], days = {};
+    if (!q) return null;
+    Object.keys(q).forEach(d => { const sl = []; for (let i = 0; i < 48; i++) { const k = String(Math.floor(i / 2)).padStart(2, '0') + ':' + (i % 2 ? '30' : '00'); sl.push(q[d][k] === 2 ? 2 : 0); } days[d] = sl; });
+    return {days, emergency: !!reg.emergency};
+  }
+  async function gpvGroups(reg) {
+    const r = gpvReg(reg); if (!r) return [];
+    if (r[1] === 'sl') { const b = await slFetch(), x = ((b && b.regions) || []).find(v => v.cpu === r[4]); return Object.keys((x && x.schedule) || {}).map(q => 'GPV' + q); }
+    const j = await gpvFetch(reg), f = (j && j.fact) || {}, k = Object.keys(f.data || {})[0];
+    return Object.keys((f.data || {})[k] || {}).filter(g => /^GPV/.test(g));
+  }
   async function gpvFetch(reg) {
     const r = gpvReg(reg); if (!r) throw new Error('region');
     const res = await fetch(GPV_SRC[r[1]].raw(r[0]) + '?t=' + Math.floor(Date.now() / 600000), {cache: 'no-store'});
@@ -1105,7 +1130,8 @@ footer a{color:inherit}
   function gpvToApp(cfg) {
     if (!window.KstarAndroid) return;
     const r = cfg && gpvReg(cfg.r);
-    try { window.KstarAndroid.postMessage(JSON.stringify({t: 'gpv', d: r ? {url: GPV_SRC[r[1]].raw(r[0]), g: cfg.g, name: gpvName(r)} : {url: '', g: ''}})); } catch (e) {}
+    const d = !r ? {url: '', g: ''} : r[1] === 'sl' ? {url: GPV_SRC.sl.api, fmt: 'sl', cpu: r[4], g: cfg.g, name: gpvName(r)} : {url: GPV_SRC[r[1]].raw(r[0]), fmt: 'dtek', cpu: r[4] || '', g: cfg.g, name: gpvName(r)};
+    try { window.KstarAndroid.postMessage(JSON.stringify({t: 'gpv', d})); } catch (e) {}
   }
   async function loadGpv(force) {
     const cfg = gpvCfg();
@@ -1114,7 +1140,19 @@ footer a{color:inherit}
     const key = 'kstarGpvData_' + ST.id, c = lsJson(key);
     if (!force && c && c.r === cfg.r && c.g === cfg.g && Date.now() - c.at < 60 * 60000) { GPV = c; paintGpv(); return; }
     try {
-      GPV = gpvParse(await gpvFetch(cfg.r), cfg);
+      const r = gpvReg(cfg.r);
+      let err = null;
+      GPV = {r: cfg.r, g: cfg.g, update: '', attention: '', days: {}, at: Date.now()};
+      if (r && r[1] !== 'sl') { try { GPV = gpvParse(await gpvFetch(cfg.r), cfg); } catch (e) { err = e; } }
+      // запасне джерело: якщо основне недоступне або в ньому немає сьогодні чи завтра
+      const today = kyivDate(), tom = dayShift(today, 1);
+      if (r && r[4] && (!GPV.days[today] || !GPV.days[tom])) {
+        try {
+          const x = slDays(await slFetch(), r[4], cfg.g);
+          if (x) { let used = false; [today, tom].forEach(d => { if (!GPV.days[d] && x.days[d]) { GPV.days[d] = x.days[d]; used = true; } }); if (used) GPV.via = 'sl'; if (x.emergency && !GPV.attention) GPV.attention = t('gEmerg'); }
+        } catch (e) { if (!err) err = e; }
+      }
+      if (!Object.keys(GPV.days).length && err) throw err;
       LS.set(key, JSON.stringify(GPV));
       const hk = 'kstarGpvHist_' + ST.id, hist = lsJson(hk) || {};
       Object.keys(GPV.days).forEach(d => { hist[d] = {g: cfg.g, s: GPV.days[d].map(String).join('')}; });
@@ -1173,8 +1211,10 @@ footer a{color:inherit}
       if (GPV.attention) h += '<div class="gatt">' + esc(GPV.attention).slice(0, 400) + '</div>';
     }
     h += gpvFact();
-    if (src) h += '<div class="gsrc">' + t('gSrc') + ' <a href="' + src.url + '" target="_blank" rel="noopener">' + src.name + '</a>' +
-      (src.chat ? ' · ' + t('gChat') + ' <a href="' + src.chat + '" target="_blank" rel="noopener">OUTAGE_CHAT</a>' : '') + '. ' + t('gDisc') + '</div>';
+    const sl = GPV_SRC.sl, oe = GPV_SRC.oe;
+    if (src) h += '<div class="gsrc">' + t('gSrc') + ' ' + (src !== sl ? '<a href="' + src.url + '" target="_blank" rel="noopener">' + src.name + '</a>' + (GPV && GPV.via === 'sl' ? ' + ' : ', ' + t('gSpare') + ' ') : '') +
+      '<a href="https://svitlo.live" target="_blank" rel="noopener">Svitlo.live</a> (<a href="' + sl.jar + '" target="_blank" rel="noopener">' + t('gJar') + '</a>)' +
+      ' · ' + t('gChat') + ' <a href="' + oe.chat + '" target="_blank" rel="noopener">OUTAGE_CHAT</a>. ' + t('gDisc') + '</div>';
     box.innerHTML = h;
     $('gEdit').onclick = gpvEditor;
   }
@@ -1220,8 +1260,7 @@ footer a{color:inherit}
       if (!r) { sel.innerHTML = '<option>–</option>'; return; }
       sel.innerHTML = '<option>…</option>';
       try {
-        const j = await gpvFetch(r), f = (j && j.fact) || {}, k = Object.keys(f.data || {})[0];
-        const gs = Object.keys((f.data || {})[k] || {}).filter(g => /^GPV/.test(g)).sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+        const gs = (await gpvGroups(r)).sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
         sel.innerHTML = gs.map(g => '<option value="' + g + '"' + (g === cfg.g ? ' selected' : '') + '>' + g.replace('GPV', '') + '</option>').join('');
         sel.disabled = !gs.length; $('gOk').disabled = !gs.length;
       } catch (e) { sel.innerHTML = '<option>' + t('gErr', e.message) + '</option>'; }

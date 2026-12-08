@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
             }
             "gpv" -> {
                 val d = m.optJSONObject("d") ?: JSONObject()
-                GpvAlarms.setSource(applicationContext, d.optString("url"), d.optString("g"), d.optString("name"))
+                GpvAlarms.setSource(applicationContext, d.optString("url"), d.optString("g"), d.optString("name"), d.optString("fmt", "dtek"), d.optString("cpu"))
                 Thread { try { GpvAlarms.refresh(applicationContext) } catch (e: Exception) {} }.start()
             }
             "setSettings" -> {

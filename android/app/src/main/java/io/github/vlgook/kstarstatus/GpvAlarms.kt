@@ -25,11 +25,41 @@ object GpvAlarms {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("kstar_gpv", Context.MODE_PRIVATE)
 
     /** Налаштування графіка з сторінки статусів: адреса JSON, черга (GPV4.1), назва для тексту. */
-    fun setSource(ctx: Context, url: String, group: String, name: String) {
+    fun setSource(ctx: Context, url: String, group: String, name: String, fmt: String = "dtek", cpu: String = "") {
         val p = prefs(ctx)
-        if (p.getString("url", "") == url && p.getString("g", "") == group) return
-        p.edit().putString("url", url).putString("g", group).putString("name", name).putLong("at", 0).apply()
+        if (p.getString("url", "") == url && p.getString("g", "") == group && p.getString("cpu", "") == cpu) return
+        p.edit().putString("url", url).putString("g", group).putString("name", name).putString("fmt", fmt).putString("cpu", cpu)
+            .putString("json", "").putLong("at", 0).apply()
         if (url.isEmpty()) cancelAll(ctx)
+    }
+
+    /** Svitlo.live: {body: {regions: [{cpu, schedule: {"4.1": {"YYYY-MM-DD": {"HH:MM": 1|2}}}}]}} */
+    private fun parseSl(json: String, cpu: String, g: String): List<LongArray> {
+        val root = JSONObject(json)
+        val b = root.opt("body").let { if (it is String) JSONObject(it) else it as? JSONObject } ?: root
+        val regs = b.optJSONArray("regions") ?: return emptyList()
+        val out = mutableListOf<LongArray>()
+        for (i in 0 until regs.length()) {
+            val r = regs.optJSONObject(i) ?: continue
+            if (r.optString("cpu") != cpu) continue
+            val q = r.optJSONObject("schedule")?.optJSONObject(g.removePrefix("GPV")) ?: break
+            for (d in q.keys()) {
+                val day = try { java.time.LocalDate.parse(d).atStartOfDay(KYIV) } catch (e: Exception) { continue }
+                val slots = q.optJSONObject(d) ?: continue
+                for (k in slots.keys()) if (slots.optInt(k) == 2) {
+                    val (h, m) = k.split(":").map { it.toIntOrNull() ?: 0 }
+                    val a = day.plusHours(h.toLong()).plusMinutes(m.toLong())
+                    out.add(longArrayOf(a.toInstant().toEpochMilli(), a.plusMinutes(30).toInstant().toEpochMilli()))
+                }
+            }
+        }
+        return merge(out)
+    }
+
+    private fun merge(out: List<LongArray>): List<LongArray> {
+        val m = mutableListOf<LongArray>()
+        out.sortedBy { it[0] }.forEach { v -> val l = m.lastOrNull(); if (l != null && v[0] <= l[1]) l[1] = maxOf(l[1], v[1]) else m.add(v.copyOf()) }
+        return m
     }
 
     /** Відключення (початок, кінець, мс) з файлу джерела для черги [g]; сусідні й через північ злиті. */
@@ -69,7 +99,8 @@ object GpvAlarms {
                 p.edit().putString("json", json).putLong("at", System.currentTimeMillis()).apply()
             } catch (e: Exception) { if (json.isEmpty()) return }
         }
-        schedule(ctx, try { parse(json, g) } catch (e: Exception) { emptyList() })
+        val fmt = p.getString("fmt", "dtek") ?: "dtek"
+        schedule(ctx, try { if (fmt == "sl") parseSl(json, p.getString("cpu", "") ?: "", g) else parse(json, g) } catch (e: Exception) { emptyList() })
     }
 
     private fun schedule(ctx: Context, outages: List<LongArray>) {
