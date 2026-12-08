@@ -227,6 +227,7 @@ header > div:first-child{min-width:0}
 .gtab{border-collapse:collapse;font-size:12px;width:100%}
 .gtab td,.gtab th{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line);font-weight:normal;color:var(--ink)}
 .gtab th{color:var(--mute)}
+.gtab .gtot td{font-weight:600;border-top:1px solid var(--line)}
 .gtab td:first-child,.gtab th:first-child{text-align:left}
 .gsrc{margin-top:10px;font-size:11px;color:var(--mute)}
 .gsrc a{color:var(--mute)}
@@ -300,7 +301,7 @@ footer a{color:inherit}
   <section class="card" style="margin-top:12px" data-t="out">
     <div class="chhead">
       <h2 data-i="hOut">Відключення: статистика</h2>
-      <div class="seg" id="oSeg"><button data-d="7">7 днів</button><button data-d="14" class="on">14 днів</button><button data-d="28">28 днів</button></div>
+      <div class="seg" id="oSeg"><button data-d="7">7 днів</button><button data-d="14">14 днів</button><button data-d="28" class="on">28 днів</button></div>
     </div>
     <div class="gpv" id="gpv"></div>
     <div class="ofc" id="oFc"></div>
@@ -417,7 +418,7 @@ footer a{color:inherit}
       noFaults: 'Активних аварій немає', module: 'Модуль', pDis: 'розряд', pChg: 'заряд', pZero: 'струм 0 A',
       dSoc: 'Різниця SoC', dVolt: 'Різниця напруги', cellSpread: 'Розкид комірок до', bmsWarn: 'BMS: попередження', bmsOk: 'BMS: без попереджень', noPacks: 'Дані модулів недоступні',
       selfToday: n => 'сьогодні, ' + n + ' ' + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'записи' : n % 10 === 1 && n % 100 !== 11 ? 'запис' : 'записів') + ' без мережі',
-      selfFrom: d => 'за відключенням ' + d, house: 'будинок', houseInv: w => 'будинок + ~' + w + ' Вт інвертор',
+      self28: n => 'у середньому за 28 днів (' + n + ' записів без мережі)', selfFrom: d => 'за відключенням ' + d, house: 'будинок', houseInv: w => 'будинок + ~' + w + ' Вт інвертор',
       tq: 'Температура, °C', tBat: n => 'Батарея ' + n, tBatInv: 'Батарея', tCab: 'Інвертор (всередині)', tRad: 'Радіатор', tNo: 'Портал не дав температур за цей день', tMax: 'макс.',
       vMin: 'Найнижча', vMax: 'Найвища', vOut: 'Поза ±10%:', vOk: '0 хв', vLo: d => 'нижче 207 В – ' + d, vHi: d => 'вище 253 В – ' + d, vNoGrid: 'Мережі за добу не було',
       gridV: 'Напруга мережі', todayRange: (a, b) => 'сьогодні ' + a + '–' + b + ' В', noGridToday: 'сьогодні мережі не було',
@@ -432,7 +433,7 @@ footer a{color:inherit}
       gUpd: u => 'опубліковано оператором ' + u, gErr: e => 'не вдалося оновити (' + e + ')', gNoDay: 'графіка на цей день немає', gNoTom: 'графік на завтра ще не опубліковано',
       gOffTot: d => 'без світла ' + d, gNoOff: 'відключень немає', gMaybe: 'можливі відключення:',
       gSrc: 'Дані:', gChat: 'помилка в графіку?', gDisc: 'Неофіційне дзеркало графіків оператора, оновлюється із затримкою; перевіряйте на сайті свого обленерго.',
-      gFactT: 'План і факт за минулі дні (за журналом інвертора)', gPlan: 'план', gAct: 'факт', gMatch: 'збіг', gOut: 'поза графіком',
+      gFactT: 'План і факт за минулі дні (за журналом інвертора)', gPlan: 'план', gTot: n => 'разом за ' + n + ' дн.', gAct: 'факт', gMatch: 'збіг', gOut: 'поза графіком',
       gFactSoon: 'Порівняння плану з фактом з’явиться з завтрашнього дня: сторінка запам’ятовує графік кожного дня.',
       gRegion: 'Область / оператор', gOffBtn: 'Вимкнути', gHint: 'Черга (група) – як в офіційному застосунку чи на сайті обленерго.',
       gTill: (w, l) => 'За графіком світло буде о ' + w + ', через ' + l + '.', gUnplanned: 'Відключення не за графіком.',
@@ -441,7 +442,7 @@ footer a{color:inherit}
       tbNow: 'Зараз', tbOut: 'Відключення', tbEn: 'Енергія', tbBat: 'Батарея', tbCh: 'Графіки',
       today: 'сьогодні', tomorrow: 'завтра',
       fcNext: w => 'Наступне відключення, ймовірно: ' + w + '.', fcNextWeak: w => 'Можливе відключення: ' + w + '.',
-      fcCnt: (c, n) => 'Так було в ' + c + ' з ' + n + ' останніх днів.', fcNone: 'Закономірності у відключеннях за останні 14 днів не видно.',
+      fcCnt: (c, n) => 'Так було в ' + c + ' з ' + n + ' останніх днів.', fcNone: 'Закономірності у відключеннях за останні 28 днів не видно.',
       fcTyp: (d, n, near) => 'Зазвичай ' + (near ? 'відключення, що почались о цій порі, тривають' : 'відключення тривають') + ' ~' + d + ' (медіана ' + n + ').',
       fcLeft: l => 'Якщо й це таке, лишилось ≈ ' + l + '.', fcOk: 'Запасу батареї вистачить із запасом.', fcTight: 'Запасу має вистачити впритул, краще зменшити навантаження.',
       fcShort: 'Запасу може не вистачити – зменшіть навантаження.', fcLonger: 'Це відключення вже довше за звичайне.', fcNoTyp: 'Для оцінки тривалості відключення поки замало історії.',
@@ -518,7 +519,7 @@ footer a{color:inherit}
       noFaults: 'No active alarms', module: 'Module', pDis: 'discharge', pChg: 'charge', pZero: 'current 0 A',
       dSoc: 'SoC spread', dVolt: 'Voltage spread', cellSpread: 'Cell spread up to', bmsWarn: 'BMS: warnings', bmsOk: 'BMS: no warnings', noPacks: 'Module data unavailable',
       selfToday: n => 'today, ' + n + ' record' + (n === 1 ? '' : 's') + ' without grid',
-      selfFrom: d => 'from the outage on ' + d, house: 'house', houseInv: w => 'house + ~' + w + ' W inverter',
+      self28: n => 'average over 28 days (' + n + ' records without grid)', selfFrom: d => 'from the outage on ' + d, house: 'house', houseInv: w => 'house + ~' + w + ' W inverter',
       tq: 'Temperature, °C', tBat: n => 'Battery ' + n, tBatInv: 'Battery', tCab: 'Inverter (internal)', tRad: 'Heatsink', tNo: 'No temperature data from the portal for this day', tMax: 'max',
       vMin: 'Lowest', vMax: 'Highest', vOut: 'Outside ±10%:', vOk: '0 min', vLo: d => 'below 207 V: ' + d, vHi: d => 'above 253 V: ' + d, vNoGrid: 'No grid this day',
       gridV: 'Grid voltage', todayRange: (a, b) => 'today ' + a + '–' + b + ' V', noGridToday: 'no grid today',
@@ -533,7 +534,7 @@ footer a{color:inherit}
       gUpd: u => 'published by the operator ' + u, gErr: e => 'update failed (' + e + ')', gNoDay: 'no schedule for this day', gNoTom: 'tomorrow’s schedule is not published yet',
       gOffTot: d => 'off ' + d, gNoOff: 'no outages', gMaybe: 'possible outages:',
       gSrc: 'Data:', gChat: 'wrong schedule?', gDisc: 'Unofficial mirror of the operator schedules, updated with a delay; check your utility website.',
-      gFactT: 'Plan vs actual for past days (inverter log)', gPlan: 'plan', gAct: 'actual', gMatch: 'match', gOut: 'unplanned',
+      gFactT: 'Plan vs actual for past days (inverter log)', gPlan: 'plan', gTot: n => 'total, ' + n + ' days', gAct: 'actual', gMatch: 'match', gOut: 'unplanned',
       gFactSoon: 'Plan vs actual appears from tomorrow: the page stores each day’s schedule.',
       gRegion: 'Region / operator', gOffBtn: 'Turn off', gHint: 'Queue (group) as shown in the official app or on the utility website.',
       gTill: (w, l) => 'By the schedule, power returns at ' + w + ', in ' + l + '.', gUnplanned: 'This outage is not on the schedule.',
@@ -542,7 +543,7 @@ footer a{color:inherit}
       tbNow: 'Now', tbOut: 'Outages', tbEn: 'Energy', tbBat: 'Battery', tbCh: 'Charts',
       today: 'today', tomorrow: 'tomorrow',
       fcNext: w => 'Next outage, likely: ' + w + '.', fcNextWeak: w => 'Possible outage: ' + w + '.',
-      fcCnt: (c, n) => 'It happened on ' + c + ' of the last ' + n + ' days.', fcNone: 'No pattern in outages over the last 14 days.',
+      fcCnt: (c, n) => 'It happened on ' + c + ' of the last ' + n + ' days.', fcNone: 'No pattern in outages over the last 28 days.',
       fcTyp: (d, n, near) => (near ? 'Outages starting around this time usually last' : 'Outages usually last') + ' ~' + d + ' (median of ' + n + ').',
       fcLeft: l => 'If this one is typical, ≈ ' + l + ' to go.', fcOk: 'The battery will last with room to spare.', fcTight: 'The battery should just about last; better reduce the load.',
       fcShort: 'The battery may run out; reduce the load.', fcLonger: 'This outage is already longer than usual.', fcNoTyp: 'Not enough history yet to estimate the outage length.',
@@ -1181,8 +1182,18 @@ footer a{color:inherit}
   function gpvFact() {
     if (!ST || !FC_IV) return '';
     const hist = lsJson('kstarGpvHist_' + ST.id) || {}, today = kyivDate();
-    const days = Object.keys(hist).filter(d => d < today).sort().slice(-7).reverse();
+    const all = Object.keys(hist).filter(d => d < today).sort().slice(-28), days = all.slice(-7).reverse();
     if (!days.length) return '<div class="gsub gfact">' + t('gFactSoon') + '</div>';
+    const T = {p: 0, a: 0, o: 0};
+    const calc = d => {
+      const sl = hist[d].s.split('').map(Number), plan = gpvRuns(d, sl, 2);
+      const d0 = dayStart(d), d1 = d0 + 864e5;
+      const act = FC_IV.filter(v => v[1] - v[0] >= 5 * 60000 && v[1] > d0 && v[0] < d1).map(v => [Math.max(v[0], d0), Math.min(v[1], d1)]);
+      const sum = a => a.reduce((x, v) => x + (v[1] - v[0]), 0) / 60000;
+      let ov = 0; plan.forEach(p => act.forEach(a => { const x = Math.min(p[1], a[1]) - Math.max(p[0], a[0]); if (x > 0) ov += x / 60000; }));
+      return {pm: sum(plan), am: sum(act), ov};
+    };
+    all.forEach(d => { const r = calc(d); T.p += r.pm; T.a += r.am; T.o += r.ov; });
     const rows = days.map(d => {
       const sl = hist[d].s.split('').map(Number), plan = gpvRuns(d, sl, 2);
       const d0 = dayStart(d), d1 = d0 + 864e5;
@@ -1193,7 +1204,9 @@ footer a{color:inherit}
       return '<tr><td>' + dmy(d0 + 36e5) + '</td><td>' + (pm ? dur(pm) : '–') + '</td><td>' + (am ? dur(Math.round(am)) : '–') + '</td><td>' +
         (pm ? Math.round(ov / pm * 100) + '%' : '–') + '</td><td>' + (am - ov > 5 ? dur(Math.round(am - ov)) : '–') + '</td></tr>';
     }).join('');
-    return '<div class="gfact"><div class="gl">' + t('gFactT') + '</div><table class="gtab"><tr><th></th><th>' + t('gPlan') + '</th><th>' + t('gAct') + '</th><th>' + t('gMatch') + '</th><th>' + t('gOut') + '</th></tr>' + rows + '</table></div>';
+    const tot = all.length > days.length ? '<tr class="gtot"><td>' + t('gTot', all.length) + '</td><td>' + dur(Math.round(T.p)) + '</td><td>' + dur(Math.round(T.a)) + '</td><td>' +
+      (T.p ? Math.round(T.o / T.p * 100) + '%' : '–') + '</td><td>' + (T.a - T.o > 5 ? dur(Math.round(T.a - T.o)) : '–') + '</td></tr>' : '';
+    return '<div class="gfact"><div class="gl">' + t('gFactT') + '</div><table class="gtab"><tr><th></th><th>' + t('gPlan') + '</th><th>' + t('gAct') + '</th><th>' + t('gMatch') + '</th><th>' + t('gOut') + '</th></tr>' + rows + tot + '</table></div>';
   }
   async function gpvEditor() {
     const box = $('gpv'), cfg = gpvCfg() || {r: '', g: ''};
@@ -1243,14 +1256,14 @@ footer a{color:inherit}
   }
   async function outForecast() {
     if (!ST) return;
-    const todayS = kyivDate(), now = Date.now(), N = 14;
+    const todayS = kyivDate(), now = Date.now(), N = 28;
     let iv;
-    try { iv = await alarmRange(dayStart(dayShift(todayS, -27)), now); } catch (e) { iv = null; }
+    try { iv = await alarmRange(dayStart(dayShift(todayS, -N)), now); } catch (e) { iv = null; }
     if (!iv) { FC = null; paintFc(); return; }
     FC_IV = iv;
     if (GPV) paintGpv();
     const longs = iv.filter(v => v[1] - v[0] >= 5 * 60000);
-    // у скількох з останніх 14 повних днів світла не було в цю годину
+    // у скількох з останніх 28 повних днів світла не було в цю годину
     const share = new Array(24).fill(0);
     for (let i = 1; i <= N; i++) {
       const d0 = dayStart(dayShift(todayS, -i));
@@ -1337,16 +1350,20 @@ footer a{color:inherit}
   function dayOutStat(hist) {
     const T = (hist && hist.title) || [], D = ((hist && hist.dataList) || []).slice().sort((a, b) => ts(a[0]) - ts(b[0]));
     const gi = T.indexOf('R-phase Grid Voltage'), iv = T.indexOf('Battery Voltage'), ii = T.indexOf('Battery Current');
-    if (gi < 0) return {m: 0, k: 0};
-    let m = 0, k = 0;
+    if (gi < 0) return {m: 0, k: 0, sw: 0, sn: 0};
+    const ip = ['R', 'S', 'T'].map(x => T.indexOf(x + '-phase Inverter Power')).filter(i => i >= 0);
+    let m = 0, k = 0, sw = 0, sn = 0;
     D.forEach((r, j) => {
       if ((Number(r[gi]) || 0) >= 50) return;
       const t0 = ts(r[0]), nx = D[j + 1], step = nx && ts(nx[0]) - t0 <= 10 * 60000 ? ts(nx[0]) - t0 : 5 * 60000;
       m += step / 60000;
       const p = iv >= 0 && ii >= 0 ? (Number(r[iv]) || 0) * (Number(r[ii]) || 0) : 0;
       if (p > 0) k += p * step / 3600e3 / 1000;
+      // власні потреби системи: DC з батареї мінус AC на виході інвертора
+      const own = p - ip.reduce((a, i) => a + (Number(r[i]) || 0), 0);
+      if ((Number(r[ii]) || 0) > 0.5 && own > 0 && own < 300) { sw += own; sn++; }
     });
-    return {m: Math.round(m), k: Math.round(k * 100) / 100};
+    return {m: Math.round(m), k: Math.round(k * 100) / 100, sw: Math.round(sw), sn};
   }
   async function loadSaved(histToday) {
     if (!ST || !ST.since) { SAVED = null; return; }
@@ -1355,7 +1372,7 @@ footer a{color:inherit}
     try { await loadSavedRun(histToday); } finally { loadSaved.busy = false; }
   }
   async function loadSavedRun(histToday) {
-    const key = 'kstarOut_' + ST.id, c = lsJson(key) || {};
+    const key = 'kstarOut2_' + ST.id, c = lsJson(key) || {};
     const S = tzParts(ST.since), first = S.year + '-' + S.month + '-' + S.day, today = kyivDate();
     const days = [];
     for (let d = first; d < today && days.length < 1000; d = dayShift(d, 1)) days.push(d);
@@ -1372,11 +1389,14 @@ footer a{color:inherit}
     const td = dayOutStat(histToday);
     let m = td.m, k = td.k, have = 0;
     days.forEach(d => { if (c[d]) { m += c[d].m; k += c[d].k; have++; } });
-    SAVED = {m, k, have, total: days.length, first};
+    // власні потреби: середнє за 28 днів (усі записи без мережі)
+    let sw = td.sw, sn = td.sn;
+    days.slice(-28).forEach(d => { if (c[d]) { sw += c[d].sw || 0; sn += c[d].sn || 0; } });
+    SAVED = {m, k, have, total: days.length, first, selfW: sn >= 3 ? sw / sn : null, selfN: sn};
   }
 
   // ---- статистика відключень за N днів ----
-  let oDays = 14;
+  let oDays = 28;
   async function loadOutStats() {
     if (!ST) return;
     const todayS = kyivDate(), today0 = dayStart(todayS);
@@ -1746,7 +1766,8 @@ footer a{color:inherit}
       .map(r => at(r, 'Battery Voltage') * at(r, 'Battery Current') - (psum(r, 'Inverter Power') || 0))
       .filter(x => x > 0 && x < 300);
     let selfW = isl.length >= 3 ? isl.reduce((a, x) => a + x, 0) / isl.length : null, selfSrc = t('selfToday', isl.length);
-    if (selfW != null) LS.set('kstarSelf_' + ST.id, JSON.stringify({w: selfW, d: kyivDate()}));
+    if (SAVED && SAVED.selfW != null && SAVED.have >= SAVED.total) { selfW = SAVED.selfW; selfSrc = t('self28', SAVED.selfN); }
+    else if (selfW != null) LS.set('kstarSelf_' + ST.id, JSON.stringify({w: selfW, d: kyivDate()}));
     else { const c = lsJson('kstarSelf_' + ST.id); if (c) { selfW = c.w; selfSrc = t('selfFrom', c.d.slice(8, 10) + '.' + c.d.slice(5, 7)); } }
     const selfNow = (island && H0 && (at(H0, 'Battery Current') || 0) > 0.5) ? at(H0, 'Battery Voltage') * at(H0, 'Battery Current') - (psum(H0, 'Inverter Power') || 0) : null;
     $('fLoadSub').textContent = island && selfW != null ? t('houseInv', nf(selfW)) : t('house');
