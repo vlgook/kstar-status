@@ -422,7 +422,7 @@ footer a{color:inherit}
       noFaults: 'Активних аварій немає', module: 'Модуль', pDis: 'розряд', pChg: 'заряд', pZero: 'струм 0 A',
       dSoc: 'Різниця SoC', dVolt: 'Різниця напруги', cellSpread: 'Розкид комірок до', bmsWarn: 'BMS: попередження', bmsOk: 'BMS: без попереджень', noPacks: 'Дані модулів недоступні',
       selfToday: n => 'сьогодні, ' + n + ' ' + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'записи' : n % 10 === 1 && n % 100 !== 11 ? 'запис' : 'записів') + ' без мережі',
-      self28: n => 'у середньому за 28 днів (' + n + ' записів без мережі)', selfFrom: d => 'за відключенням ' + d, house: 'будинок', houseInv: w => 'будинок + ~' + w + ' Вт інвертор',
+      self28: (n, d) => 'у середньому за ' + d + ' ' + (d % 10 === 1 && d % 100 !== 11 ? 'день' : d % 10 >= 2 && d % 10 <= 4 && (d % 100 < 10 || d % 100 >= 20) ? 'дні' : 'днів') + ' (' + n + ' записів без мережі)', selfFrom: d => 'за відключенням ' + d, house: 'будинок', houseInv: w => 'будинок + ~' + w + ' Вт інвертор',
       tq: 'Температура, °C', tBat: n => 'Батарея ' + n, tBatInv: 'Батарея', tCab: 'Інвертор (всередині)', tRad: 'Радіатор', tNo: 'Портал не дав температур за цей день', tMax: 'макс.',
       vMin: 'Найнижча', vMax: 'Найвища', vOut: 'Поза ±10%:', vOk: '0 хв', vLo: d => 'нижче 207 В – ' + d, vHi: d => 'вище 253 В – ' + d, vNoGrid: 'Мережі за добу не було',
       gridV: 'Напруга мережі', todayRange: (a, b) => 'сьогодні ' + a + '–' + b + ' В', noGridToday: 'сьогодні мережі не було',
@@ -524,7 +524,7 @@ footer a{color:inherit}
       noFaults: 'No active alarms', module: 'Module', pDis: 'discharge', pChg: 'charge', pZero: 'current 0 A',
       dSoc: 'SoC spread', dVolt: 'Voltage spread', cellSpread: 'Cell spread up to', bmsWarn: 'BMS: warnings', bmsOk: 'BMS: no warnings', noPacks: 'Module data unavailable',
       selfToday: n => 'today, ' + n + ' record' + (n === 1 ? '' : 's') + ' without grid',
-      self28: n => 'average over 28 days (' + n + ' records without grid)', selfFrom: d => 'from the outage on ' + d, house: 'house', houseInv: w => 'house + ~' + w + ' W inverter',
+      self28: (n, d) => 'average over ' + d + (d === 1 ? ' day' : ' days') + ' (' + n + ' records without grid)', selfFrom: d => 'from the outage on ' + d, house: 'house', houseInv: w => 'house + ~' + w + ' W inverter',
       tq: 'Temperature, °C', tBat: n => 'Battery ' + n, tBatInv: 'Battery', tCab: 'Inverter (internal)', tRad: 'Heatsink', tNo: 'No temperature data from the portal for this day', tMax: 'max',
       vMin: 'Lowest', vMax: 'Highest', vOut: 'Outside ±10%:', vOk: '0 min', vLo: d => 'below 207 V: ' + d, vHi: d => 'above 253 V: ' + d, vNoGrid: 'No grid this day',
       gridV: 'Grid voltage', todayRange: (a, b) => 'today ' + a + '–' + b + ' V', noGridToday: 'no grid today',
@@ -1443,8 +1443,8 @@ footer a{color:inherit}
     days.forEach(d => { if (c[d]) { m += c[d].m; k += c[d].k; have++; } });
     // власні потреби: середнє за 28 днів (усі записи без мережі)
     let sw = td.sw, sn = td.sn;
-    days.slice(-28).forEach(d => { if (c[d]) { sw += c[d].sw || 0; sn += c[d].sn || 0; } });
-    SAVED = {m, k, have, total: days.length, first, selfW: sn >= 3 ? sw / sn : null, selfN: sn};
+    days.slice(-27).forEach(d => { if (c[d]) { sw += c[d].sw || 0; sn += c[d].sn || 0; } });
+    SAVED = {m, k, have, total: days.length, first, selfW: sn >= 3 ? sw / sn : null, selfN: sn, selfD: Math.min(27, days.length) + 1};
   }
 
   // ---- статистика відключень за N днів ----
@@ -1669,7 +1669,8 @@ footer a{color:inherit}
     // онлайн = даталогер прислав дані не пізніше 10 хв тому; прапорець порталу communStatus буває застарілим
     const online = age <= 10;
     const soc = Number(logic.battery_soc), load = Number(logic.load_power) || 0, batt = Number(logic.battery_power) || 0;
-    const FL = (faults && faults.list) || [];
+    // активні аварії портал віддає по всьому акаунту (у інсталятора – по всіх станціях): лишаємо тільки цю
+    const FL = ((faults && faults.list) || []).filter(f => (!f.deviceId || String(f.deviceId) === String(ST.cid)) && (!f.stationId || String(f.stationId) === ST.id));
     ACTIVE = FL;
 
     document.title = (island ? '🔴 ' : '🟢 ') + nf(soc) + '% · KSTAR';
@@ -1819,7 +1820,7 @@ footer a{color:inherit}
       .map(r => at(r, 'Battery Voltage') * at(r, 'Battery Current') - (psum(r, 'Inverter Power') || 0))
       .filter(x => x > 0 && x < 300);
     let selfW = isl.length >= 3 ? isl.reduce((a, x) => a + x, 0) / isl.length : null, selfSrc = t('selfToday', isl.length);
-    if (SAVED && SAVED.selfW != null && SAVED.have >= SAVED.total) { selfW = SAVED.selfW; selfSrc = t('self28', SAVED.selfN); }
+    if (SAVED && SAVED.selfW != null && SAVED.have >= SAVED.total) { selfW = SAVED.selfW; selfSrc = t('self28', SAVED.selfN, SAVED.selfD || 28); }
     else if (selfW != null) LS.set('kstarSelf_' + ST.id, JSON.stringify({w: selfW, d: kyivDate()}));
     else { const c = lsJson('kstarSelf_' + ST.id); if (c) { selfW = c.w; selfSrc = t('selfFrom', c.d.slice(8, 10) + '.' + c.d.slice(5, 7)); } }
     const selfNow = (island && H0 && (at(H0, 'Battery Current') || 0) > 0.5) ? at(H0, 'Battery Voltage') * at(H0, 'Battery Current') - (psum(H0, 'Inverter Power') || 0) : null;
