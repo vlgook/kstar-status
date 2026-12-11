@@ -1064,7 +1064,7 @@ footer a{color:inherit}
   const GPV_SRC = {
     pg: {name: 'outage-data-ua', url: 'https://github.com/uapowerguardkit/outage-data-ua', raw: f => 'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/' + f + '.json'},
     oe: {name: 'OE_OUTAGE_DATA', url: 'https://github.com/yaroslav2901/OE_OUTAGE_DATA', raw: f => 'https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/' + f + '.json', chat: 'https://t.me/OUTAGE_CHAT'},
-    // Svitlo.live: запасне джерело для всіх областей (дозвіл автора отримано 08.12.2026)
+    // Svitlo.live: запасне джерело для всіх областей (дозвіл автора отримано 07.12.2026: лише читання, не частіше разу на 30 хв)
     sl: {name: 'Svitlo.live', url: 'https://github.com/chaichuk/svitlo_live', api: 'https://dtek-api.svitlo-proxy.workers.dev/', jar: 'https://send.monobank.ua/jar/2Eg6Sgi3JQ'}
   };
   const GPV_REG = [
@@ -1093,20 +1093,23 @@ footer a{color:inherit}
   const SLOT = {yes: [0, 0], no: [2, 2], first: [2, 0], second: [0, 2], mfirst: [1, 0], msecond: [0, 1], maybe: [1, 1]};
   const ymd = ms => { const o = tzParts(ms); return o.year + '-' + o.month + '-' + o.day; };
 
-  // Svitlo.live віддає всі області одним JSON (~4 КБ у gzip); тримаємо в пам'яті 30 хв
+  // Svitlo.live віддає всі області одним JSON (~4 КБ у gzip); за умовою автора – не частіше разу на 30 хв.
+  // Кеш у localStorage, щоб нова вкладка, перезапуск букмарклета чи WebView не робили новий запит.
+  const SL_KEY = 'kstarSlCache', SL_TTL = 30 * 60000;
   let SLC = null;
   async function slFetch() {
-    if (SLC && Date.now() - SLC.at < 30 * 60000) return SLC.b;
-    const res = await fetch(GPV_SRC.sl.api);
+    if (!SLC) SLC = lsJson(SL_KEY);
+    if (SLC && SLC.b && Date.now() - SLC.at < SL_TTL) return SLC.b;
+    const res = await fetch(GPV_SRC.sl.api); // без власних заголовків: без preflight, gzip браузер додає сам
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const j = await res.json(), b = typeof j.body === 'string' ? JSON.parse(j.body) : (j.body || j);
-    SLC = {at: Date.now(), b}; return b;
+    SLC = {at: Date.now(), b}; LS.set(SL_KEY, JSON.stringify(SLC)); return b;
   }
-  // графік черги з відповіді Svitlo.live: {'YYYY-MM-DD': {'HH:MM': 1 є / 2 немає}}
+  // графік черги з відповіді Svitlo.live: {'YYYY-MM-DD': {'HH:MM': 1 є / 2 немає}}; невідоме значення – «можливо» (1)
   function slDays(b, cpu, g) {
     const reg = ((b && b.regions) || []).find(x => x.cpu === cpu), q = reg && reg.schedule && reg.schedule[g.replace(/^GPV/, '')], days = {};
     if (!q) return null;
-    Object.keys(q).forEach(d => { const sl = []; for (let i = 0; i < 48; i++) { const k = String(Math.floor(i / 2)).padStart(2, '0') + ':' + (i % 2 ? '30' : '00'); sl.push(q[d][k] === 2 ? 2 : 0); } days[d] = sl; });
+    Object.keys(q).forEach(d => { const sl = []; for (let i = 0; i < 48; i++) { const k = String(Math.floor(i / 2)).padStart(2, '0') + ':' + (i % 2 ? '30' : '00'); const v = q[d][k]; sl.push(v === 2 ? 2 : v === 1 || v == null ? 0 : 1); } days[d] = sl; });
     return {days, emergency: !!reg.emergency};
   }
   async function gpvGroups(reg) {

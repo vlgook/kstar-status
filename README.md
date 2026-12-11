@@ -35,7 +35,7 @@ The password and token never leave the browser; requests go only to sync.ksdatac
 | Energy | Today / month / year / total: import, house load, battery charge and discharge, export, self-consumption balance |
 | Battery wear | Capacity from BMS, battery heat losses (I²·R per module with internal resistance estimated from voltage steps, ~1% of throughput on the test system), BMS cycle counter vs. a nominal cycle life, lifetime charged and discharged energy |
 | Outage statistics | 7/14/28 days: count, total and longest outage, short drops, a 24-hour timeline per day, share of days without grid for each hour |
-| Official schedule | Your queue’s schedule for today and tomorrow (Kyiv, Kyiv region, Dnipro, Odesa via the [outage-data-ua](https://github.com/uapowerguardkit/outage-data-ua) mirror; 12 more regions via [OE_OUTAGE_DATA](https://github.com/yaroslav2901/OE_OUTAGE_DATA), report schedule errors in [OUTAGE_CHAT](https://t.me/OUTAGE_CHAT)); refreshed hourly; under the grid state – the next outage or when power returns by the schedule; plan vs actual for past days from the inverter log. Region and queue are chosen in the Outages block |
+| Official schedule | Your queue’s schedule for today and tomorrow (Kyiv, Kyiv region, Dnipro, Odesa via the [outage-data-ua](https://github.com/uapowerguardkit/outage-data-ua) mirror; 12 more regions via [OE_OUTAGE_DATA](https://github.com/yaroslav2901/OE_OUTAGE_DATA), report schedule errors in [OUTAGE_CHAT](https://t.me/OUTAGE_CHAT); Dnipropetrovsk region (CEK) and backup for all regions via [Svitlo.live](https://svitlo.live) API, used with the author’s permission); mirrors refreshed hourly, Svitlo.live at most once per 30 min; under the grid state – the next outage or when power returns by the schedule; plan vs actual for past days from the inverter log. Region and queue are chosen in the Outages block |
 | Forecasts | Next likely outage based on the last 28 days of outages (with a note that it is not the utility schedule); during an outage, its usual length and whether the battery will last; grid energy and cost by the end of the month at an editable tariff (default 4.32 UAH/kWh); hours off-grid and energy delivered by the battery since commissioning |
 | Daily chart | SoC, load and grid import with exact outage intervals and short drops marked; grid and inverter voltage with ±10% limits, lowest and highest voltage and time out of range; battery pack, inverter internal and heatsink temperatures; day navigation |
 
@@ -127,6 +127,8 @@ Observations from working with the API that may help the portal team:
 | Quick Update | `GET /api/residential/device/detail/start/refresh?collectId=…` / `stop/refresh`, then `logic?refreshFlag=true` |
 
 All requests use `Authorization: Bearer <token>` from the portal session.
+
+Outage schedules come from public JSON files of the mirrors and from the [Svitlo.live](https://github.com/chaichuk/svitlo_live) API (`GET https://dtek-api.svitlo-proxy.workers.dev/`, all regions in one response, filtered locally). The Svitlo.live API is used read-only with the author’s permission, no more than once per 30 min per device (cached in `localStorage` in the page and in the Android app).
 
 ## Settings
 
