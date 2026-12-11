@@ -754,13 +754,24 @@ footer a{color:inherit}
   async function alarmIntervals(day) {
     return alarmRange(dayStart(day), dayStart(dayShift(day, 1)));
   }
-  async function alarmRange(start, end) {
+  // журнал читаємо сторінками по 200; графік доби і статистика просять його одночасно,
+  // тому завантаження йде строго по черзі (інакше обидва брали сторінку 1, а сторінка 2 пропускалась)
+  let almQ = Promise.resolve();
+  function alarmRange(start, end) {
+    const run = almQ.then(() => alarmRangeRun(start, end));
+    almQ = run.catch(() => {});
+    return run;
+  }
+  async function alarmRangeRun(start, end) {
     if (Date.now() - ALM.at > 5 * 60000) ALM = {list: [], pages: 0, done: false, at: Date.now()};
-    while (!ALM.done && ALM.pages < 10 && (!ALM.list.length || ts(ALM.list[ALM.list.length - 1].saveTime) > start)) {
-      const h = await api('/web/residential/station/detail/history/fault', {stationId: ST.id, pageNumber: ALM.pages + 1, pageSize: 200});
+    const A = ALM;
+    while (!A.done && A.pages < 10 && (!A.list.length || ts(A.list[A.list.length - 1].saveTime) > start)) {
+      const h = await api('/web/residential/station/detail/history/fault', {stationId: ST.id, pageNumber: A.pages + 1, pageSize: 200});
       const l = (h && h.list) || [];
-      ALM.list = ALM.list.concat(l); ALM.pages++;
-      if (l.length < 200) ALM.done = true;
+      // за час між сторінками могли з'явитися нові тривоги й зсунути сторінки: дублікати відкидаємо
+      const seen = new Set(A.list.map(f => f.saveTime + '|' + f.faultMessage));
+      A.list = A.list.concat(l.filter(f => !seen.has(f.saveTime + '|' + f.faultMessage))); A.pages++;
+      if (l.length < 200) A.done = true;
     }
     const covered = ALM.done || (ALM.list.length && ts(ALM.list[ALM.list.length - 1].saveTime) <= start);
     if (!covered) return null;
