@@ -169,8 +169,8 @@ object GpvAlarms {
         if (url.isEmpty() || g.isEmpty()) { cancelAll(ctx); return }
         var json = p.getString("json", "") ?: ""
         val fmt = p.getString("fmt", "dtek") ?: "dtek"
-        // перевіряємо зміни графіка: дзеркала GitHub – кожні 15 хв (з фоновим оновленням), Svitlo.live – не частіше 30 хв (прохання автора)
-        val every = if (fmt == "sl") 30 * 60_000L else 14 * 60_000L
+        // перевіряємо зміни графіка раз на 30 хв (фонове оновлення йде кожні 15 хв, тож через раз)
+        val every = 29 * 60_000L
         var fresh = false
         if (force || json.isEmpty() || System.currentTimeMillis() - p.getLong("at", 0) > every) {
             try {
