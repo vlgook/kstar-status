@@ -1231,7 +1231,9 @@ footer a{color:inherit}
     const sl = GPV_SRC.sl, oe = GPV_SRC.oe;
     if (src) h += '<div class="gsrc">' + t('gSrc') + ' ' + (src !== sl ? '<a href="' + src.url + '" target="_blank" rel="noopener">' + src.name + '</a>' + (GPV && GPV.via === 'sl' ? ' + ' : ', ' + t('gSpare') + ' ') : '') +
       '<a href="https://svitlo.live" target="_blank" rel="noopener">Svitlo.live</a> (<a href="' + sl.jar + '" target="_blank" rel="noopener">' + t('gJar') + '</a>)' +
-      ' · ' + t('gChat') + ' <a href="' + oe.chat + '" target="_blank" rel="noopener">OUTAGE_CHAT</a>. ' + t('gDisc') + '</div>';
+      ' · ' + t('gChat') + ' ' + (src === oe ? '<a href="' + oe.chat + '" target="_blank" rel="noopener">OUTAGE_CHAT</a>'
+        : src === sl ? '<a href="https://github.com/chaichuk/svitlo_live/issues" target="_blank" rel="noopener">Svitlo.live · GitHub</a>'
+        : '<a href="' + src.url + '/issues" target="_blank" rel="noopener">' + src.name + ' · GitHub</a>') + '. ' + t('gDisc') + '</div>';
     box.innerHTML = h;
     $('gEdit').onclick = gpvEditor;
   }
