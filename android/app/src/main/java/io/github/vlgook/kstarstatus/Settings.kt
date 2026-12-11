@@ -15,6 +15,7 @@ data class Settings(
     val full: Boolean = true, val fullPct: Int = 95,
     val quiet: Boolean = false, val quietFrom: String = "23:00", val quietTo: String = "07:00",
     val schedOff: Boolean = true, val schedOn: Boolean = true, val schedLead: Int = 30,
+    val schedChg: Boolean = true,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("theme", theme).put("opacity", opacity).put("accent", accent)
@@ -22,7 +23,7 @@ data class Settings(
         .put("low1", low1).put("low1Pct", low1Pct).put("low2", low2).put("low2Pct", low2Pct)
         .put("full", full).put("fullPct", fullPct)
         .put("quiet", quiet).put("quietFrom", quietFrom).put("quietTo", quietTo)
-        .put("schedOff", schedOff).put("schedOn", schedOn).put("schedLead", schedLead)
+        .put("schedOff", schedOff).put("schedOn", schedOn).put("schedLead", schedLead).put("schedChg", schedChg)
 
     /** Чи зараз тихі години (за часом телефона). */
     fun isQuietNow(): Boolean {
@@ -55,6 +56,7 @@ data class Settings(
                 quietTo = j.optString("quietTo", d.quietTo).takeIf { hm.matches(it) } ?: d.quietTo,
                 schedOff = j.optBoolean("schedOff", d.schedOff), schedOn = j.optBoolean("schedOn", d.schedOn),
                 schedLead = i("schedLead", d.schedLead, 5, 120),
+                schedChg = j.optBoolean("schedChg", d.schedChg),
             )
         }
 

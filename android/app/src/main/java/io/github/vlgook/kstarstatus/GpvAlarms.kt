@@ -29,7 +29,7 @@ object GpvAlarms {
         val p = prefs(ctx)
         if (p.getString("url", "") == url && p.getString("g", "") == group && p.getString("cpu", "") == cpu) return
         p.edit().putString("url", url).putString("g", group).putString("name", name).putString("fmt", fmt).putString("cpu", cpu)
-            .putString("json", "").putLong("at", 0).apply()
+            .putString("json", "").putLong("at", 0).putString("sig", "").putString("log", "[]").apply()
         if (url.isEmpty()) cancelAll(ctx)
     }
 
@@ -55,6 +55,84 @@ object GpvAlarms {
         }
         return merge(out)
     }
+
+    /** Дні (YYYY-MM-DD), на які в джерелі є графік для черги [g] – зокрема й без жодного відключення. */
+    private fun days(json: String, fmt: String, g: String, cpu: String): Set<String> {
+        val out = mutableSetOf<String>()
+        if (fmt == "sl") {
+            val root = JSONObject(json)
+            val b = root.opt("body").let { if (it is String) JSONObject(it) else it as? JSONObject } ?: root
+            val regs = b.optJSONArray("regions") ?: return out
+            for (i in 0 until regs.length()) {
+                val r = regs.optJSONObject(i) ?: continue
+                if (r.optString("cpu") != cpu) continue
+                r.optJSONObject("schedule")?.optJSONObject(g.removePrefix("GPV"))?.keys()?.forEach { out.add(it) }
+            }
+        } else {
+            val data = JSONObject(json).optJSONObject("fact")?.optJSONObject("data") ?: return out
+            for (k in data.keys()) {
+                val sec = k.toLongOrNull() ?: continue
+                if (data.optJSONObject(k)?.optJSONObject(g) != null) out.add(Instant.ofEpochSecond(sec).atZone(KYIV).toLocalDate().toString())
+            }
+        }
+        return out
+    }
+
+    /** Відключення дня текстом: «07:00–13:30, 16:30–21:00» – так само, як на сторінці статусів. */
+    private fun dayText(day: String, outages: List<LongArray>): String {
+        val d0 = java.time.LocalDate.parse(day).atStartOfDay(KYIV).toInstant().toEpochMilli()
+        val d1 = java.time.LocalDate.parse(day).plusDays(1).atStartOfDay(KYIV).toInstant().toEpochMilli()
+        val hm = DateTimeFormatter.ofPattern("HH:mm").withZone(KYIV)
+        return outages.filter { it[1] > d0 && it[0] < d1 }.joinToString(", ") {
+            val a = maxOf(it[0], d0); val b = minOf(it[1], d1)
+            hm.format(Instant.ofEpochMilli(a)) + "–" + (if (b >= d1) "24:00" else hm.format(Instant.ofEpochMilli(b)))
+        }
+    }
+
+    /**
+     * Порівнює графік на сьогодні й завтра з тим, що бачили минулого разу: зміна або перша публікація «на завтра»
+     * пишеться в журнал (його показує сторінка) і, якщо ввімкнено, дає сповіщення без подробиць.
+     */
+    private fun trackChanges(ctx: Context, present: Set<String>, outages: List<LongArray>) {
+        val p = prefs(ctx)
+        val today = java.time.LocalDate.now(KYIV).toString()
+        val tom = java.time.LocalDate.now(KYIV).plusDays(1).toString()
+        val old = try { JSONObject(p.getString("sig", "") ?: "") } catch (e: Exception) { null }
+        val now = JSONObject()
+        listOf(today, tom).filter { it in present }.forEach { now.put(it, dayText(it, outages)) }
+        val log = try { org.json.JSONArray(p.getString("log", "[]")) } catch (e: Exception) { org.json.JSONArray() }
+        var chg = false; var pub = false
+        if (old != null) {
+            for (d in listOf(today, tom)) {
+                if (!now.has(d)) continue
+                val b = now.getString(d)
+                if (old.has(d)) {
+                    val a = old.getString(d)
+                    if (a != b) { chg = true; log.put(JSONObject().put("at", System.currentTimeMillis()).put("d", d).put("k", "chg").put("a", a).put("b", b)) }
+                } else if (d == tom && old.has(today)) {
+                    pub = true; log.put(JSONObject().put("at", System.currentTimeMillis()).put("d", d).put("k", "pub").put("a", "").put("b", b))
+                }
+            }
+        }
+        // журнал: лише вчора-сьогодні-завтра, не більше 30 записів
+        val keep = org.json.JSONArray(); val from = java.time.LocalDate.now(KYIV).minusDays(1).toString()
+        val items = (0 until log.length()).mapNotNull { log.optJSONObject(it) }.filter { it.optString("d") >= from }.takeLast(30)
+        items.forEach { keep.put(it) }
+        // старі дні не тримаємо: інакше «сьогодні» після півночі порівнювалося б із позавчора
+        p.edit().putString("sig", now.toString()).putString("log", keep.toString()).apply()
+        if ((chg || pub) && Settings.load(ctx).schedChg) {
+            val uk = Updater.isUk(ctx)
+            Notifier.postGpvChange(ctx,
+                if (chg) (if (uk) "Графік відключень змінено" else "Outage schedule changed")
+                else (if (uk) "Опубліковано графік на завтра" else "Tomorrow’s schedule published"),
+                (if (uk) "Відкрийте застосунок, щоб переглянути" else "Open the app to see it") +
+                    (p.getString("name", "")?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: ""),
+                Settings.load(ctx).isQuietNow())
+        }
+    }
+
+    /** Журнал змін для сторінки статусів. */
+    fun log(ctx: Context): org.json.JSONArray = try { org.json.JSONArray(prefs(ctx).getString("log", "[]")) } catch (e: Exception) { org.json.JSONArray() }
 
     private fun merge(out: List<LongArray>): List<LongArray> {
         val m = mutableListOf<LongArray>()
@@ -90,17 +168,24 @@ object GpvAlarms {
         val g = p.getString("g", "") ?: ""
         if (url.isEmpty() || g.isEmpty()) { cancelAll(ctx); return }
         var json = p.getString("json", "") ?: ""
-        if (force || json.isEmpty() || System.currentTimeMillis() - p.getLong("at", 0) > 60 * 60_000L) {
+        val fmt = p.getString("fmt", "dtek") ?: "dtek"
+        // перевіряємо зміни графіка: дзеркала GitHub – кожні 15 хв (з фоновим оновленням), Svitlo.live – не частіше 30 хв (прохання автора)
+        val every = if (fmt == "sl") 30 * 60_000L else 14 * 60_000L
+        var fresh = false
+        if (force || json.isEmpty() || System.currentTimeMillis() - p.getLong("at", 0) > every) {
             try {
                 val c = URL(url + "?t=" + System.currentTimeMillis() / 600_000).openConnection() as HttpURLConnection
                 c.connectTimeout = 15000; c.readTimeout = 20000
                 json = c.inputStream.bufferedReader().use { it.readText() }
                 c.disconnect()
                 p.edit().putString("json", json).putLong("at", System.currentTimeMillis()).apply()
+                fresh = true
             } catch (e: Exception) { if (json.isEmpty()) return }
         }
-        val fmt = p.getString("fmt", "dtek") ?: "dtek"
-        schedule(ctx, try { if (fmt == "sl") parseSl(json, p.getString("cpu", "") ?: "", g) else parse(json, g) } catch (e: Exception) { emptyList() })
+        val cpu = p.getString("cpu", "") ?: ""
+        val outages = try { if (fmt == "sl") parseSl(json, cpu, g) else parse(json, g) } catch (e: Exception) { emptyList() }
+        if (fresh) try { trackChanges(ctx, days(json, fmt, g, cpu), outages) } catch (e: Exception) {}
+        schedule(ctx, outages)
     }
 
     private fun schedule(ctx: Context, outages: List<LongArray>) {

@@ -130,6 +130,11 @@ class MainActivity : ComponentActivity() {
                 // запасний шлях: напряму викликаємо обробник на сторінці
                 web.evaluateJavascript("window.__kstarApp && window.__kstarApp(" + JSONObject.quote(out) + ")", null)
             }
+            "getGpvLog" -> {
+                val out = JSONObject().put("t", "gpvLog").put("d", GpvAlarms.log(applicationContext)).toString()
+                try { reply.postMessage(out) } catch (e: Exception) {}
+                web.evaluateJavascript("window.__kstarApp && window.__kstarApp(" + JSONObject.quote(out) + ")", null)
+            }
             "gpv" -> {
                 val d = m.optJSONObject("d") ?: JSONObject()
                 GpvAlarms.setSource(applicationContext, d.optString("url"), d.optString("g"), d.optString("name"), d.optString("fmt", "dtek"), d.optString("cpu"))

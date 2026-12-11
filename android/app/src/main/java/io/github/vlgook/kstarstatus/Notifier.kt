@@ -147,6 +147,8 @@ object Notifier {
     /** Сповіщення за графіком (з будильника GpvAlarms). */
     fun postSchedule(ctx: Context, title: String, text: String, silent: Boolean) = post(ctx, 30 + (title.hashCode() and 7), title, text, silent)
 
+    fun postGpvChange(ctx: Context, title: String, text: String, silent: Boolean) = post(ctx, 40, title, text, silent)
+
     fun permitted(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
         ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
