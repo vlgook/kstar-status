@@ -1207,6 +1207,7 @@ footer a{color:inherit}
   }
   function paintGpv() {
     const box = $('gpv'); if (!box || !ST) return;
+    if (box.querySelector('#gR')) return; // відкрито вибір області: фонове оновлення не повинно його закривати
     const cfg = gpvCfg();
     if (!cfg) { box.innerHTML = '<div class="gnone">' + t('gNone') + ' <button class="glink" id="gEdit">' + t('gChoose') + '</button></div>'; $('gEdit').onclick = gpvEditor; return; }
     const r = gpvReg(cfg.r), src = r ? GPV_SRC[r[1]] : null, today = kyivDate(), tom = dayShift(today, 1);
@@ -1284,9 +1285,10 @@ footer a{color:inherit}
       } catch (e) { sel.innerHTML = '<option>' + t('gErr', e.message) + '</option>'; }
     };
     $('gR').onchange = fillG; if (cfg.r) fillG();
-    $('gCan').onclick = paintGpv;
-    if ($('gOff')) $('gOff').onclick = () => { LS.set('kstarGpv_' + ST.id, ''); try { localStorage.removeItem('kstarGpv_' + ST.id); } catch (e) {} GPV = null; gpvToApp(null); paintGpv(); paintFc(); };
-    $('gOk').onclick = () => { LS.set('kstarGpv_' + ST.id, JSON.stringify({r: $('gR').value, g: $('gG').value})); GPV = null; paintGpv(); loadGpv(true); };
+    const close = () => { box.innerHTML = ''; };
+    $('gCan').onclick = () => { close(); paintGpv(); };
+    if ($('gOff')) $('gOff').onclick = () => { close(); LS.set('kstarGpv_' + ST.id, ''); try { localStorage.removeItem('kstarGpv_' + ST.id); } catch (e) {} GPV = null; gpvToApp(null); paintGpv(); paintFc(); };
+    $('gOk').onclick = () => { const v = {r: $('gR').value, g: $('gG').value}; close(); LS.set('kstarGpv_' + ST.id, JSON.stringify(v)); GPV = null; paintGpv(); loadGpv(true); };
   }
 
   // ---- прогнози: наступне відключення, чи вистачить батареї, рахунок за місяць, робота без мережі ----
@@ -1294,8 +1296,10 @@ footer a{color:inherit}
   const esc = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   // тариф на електроенергію (грн/кВт·год): вводиться на сторінці, зберігається в браузері / застосунку
   const tariff = () => { const v = Number(LS.get('kstarTariff')); return v > 0 && v < 100 ? v : 4.32; };
-  function paintBill() {
+  function paintBill(force) {
     const box = $('bill');
+    if (!force && $('tarIn')) return; // тариф саме редагують: не перемальовувати
+
     if (BILL == null) { box.innerHTML = ''; return; }
     const P = tzParts(Date.now()), dim = new Date(Date.UTC(+P.year, +P.month, 0)).getUTCDate();
     const elapsed = (+P.day - 1) + (+P.hour * 60 + +P.minute) / 1440, tar = tariff();
@@ -1307,7 +1311,7 @@ footer a{color:inherit}
     $('tarBtn').onclick = () => {
       const b = $('tarBtn');
       b.outerHTML = '<input id="tarIn" type="number" inputmode="decimal" step="0.01" min="0.01" value="' + tar + '"> ' + t('uahKwh') + ' <button id="tarOk">OK</button>';
-      const ok = () => { const v = Number(String($('tarIn').value).replace(',', '.')); if (v > 0 && v < 100) LS.set('kstarTariff', String(v)); paintBill(); };
+      const ok = () => { const v = Number(String($('tarIn').value).replace(',', '.')); if (v > 0 && v < 100) LS.set('kstarTariff', String(v)); paintBill(true); };
       $('tarOk').onclick = ok; $('tarIn').onkeydown = e => { if (e.key === 'Enter') ok(); }; $('tarIn').focus();
     };
   }
