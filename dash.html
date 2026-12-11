@@ -356,7 +356,7 @@ footer a{color:inherit}
     'Island Mode': 'Острівний режим', 'Island Running': 'Робота в острові',
     'Grid Mode': 'Робота з мережею', 'Hybrid Mode': 'Гібридний режим', 'Grid-connected': 'Паралельно з мережею',
     'Bypass Mode': 'Байпас', 'Bypass Running': 'Байпас', 'Standby Mode': 'Очікування', 'Fault Mode': 'Аварія', 'On-Grid Mode': 'Робота з мережею', 'Grid Running': 'Робота з мережею',
-    'Discharging': 'Розряд', 'Charging': 'Заряд', 'Standby': 'Очікування', 'Stop': 'Зупинено',
+    'Discharging': 'Розряд', 'Charging': 'Заряд', 'Grid Charging': 'Заряд від мережі', 'Grid Discharging': 'Віддача в мережу', 'PV Charging': 'Заряд від сонця', 'Standby': 'Очікування', 'Stop': 'Зупинено',
     'Battery-first Mode': 'Пріоритет батареї', 'Self-consumption Mode': 'Самоспоживання',
     'Backup Mode': 'Резервний', 'Normal': 'Норма', 'Fault': 'Аварія'
   };
@@ -416,7 +416,7 @@ footer a{color:inherit}
       chgTxt: (g, w, p, k, a) => 'до ' + g + '% о ' + w + ' при заряді ' + p + ' Вт' + (a ? ' у середньому за 10 хв' : ' зараз') + ' (ще ' + k + ' кВт·год)',
       gridOff: 'Мережі немає', gridOn: 'Мережа є', reserve: 'запас',
       autoTxt: (m, inv, l, k, a) => 'запас до ' + m + '%' + (inv ? ' (межа з інвертора)' : '') + ': ' + k + ' кВт·год при ' + l + ' Вт' + (a ? ' у середньому за 10 хв' : ' зараз'),
-      dis: 'розряд', chg: 'заряд', island: 'острівний режим', importing: 'імпорт', connected: 'підключено', pvToday: k => 'сьогодні ' + k + ' кВт·год',
+      dis: 'розряд', chg: 'заряд', idle: 'очікування', gImport: 'з мережі', gExport: 'у мережу', island: 'острівний режим', importing: 'імпорт', connected: 'підключено', pvToday: k => 'сьогодні ' + k + ' кВт·год',
       rSys: 'Система', rInv: 'Інвертор', rMode: 'Режим роботи', rConn: 'Зв\'язок', rFw: 'Прошивка',
       online: 'онлайн', offline: 'офлайн', dataFlow: 'дані надходять', noData10: 'даних немає понад 10 хв', portalWrong: '; портал помилково показує «офлайн»',
       noFaults: 'Активних аварій немає', module: 'Модуль', pDis: 'розряд', pChg: 'заряд', pZero: 'струм 0 A',
@@ -518,7 +518,7 @@ footer a{color:inherit}
       chgTxt: (g, w, p, k, a) => 'to ' + g + '% at ' + w + ', charging at ' + p + ' W' + (a ? ' (10-min average)' : ' (now)') + ', ' + k + ' kWh to go',
       gridOff: 'Grid down', gridOn: 'Grid on', reserve: 'runtime',
       autoTxt: (m, inv, l, k, a) => 'runtime down to ' + m + '%' + (inv ? ' (inverter setting)' : '') + ': ' + k + ' kWh at ' + l + ' W' + (a ? ' (10-min average)' : ' (now)'),
-      dis: 'discharging', chg: 'charging', island: 'island mode', importing: 'importing', connected: 'connected', pvToday: k => 'today ' + k + ' kWh',
+      dis: 'discharging', chg: 'charging', idle: 'idle', gImport: 'import', gExport: 'export', island: 'island mode', importing: 'importing', connected: 'connected', pvToday: k => 'today ' + k + ' kWh',
       rSys: 'System', rInv: 'Inverter', rMode: 'Operating mode', rConn: 'Connection', rFw: 'Firmware',
       online: 'online', offline: 'offline', dataFlow: 'data is coming in', noData10: 'no data for over 10 min', portalWrong: '; the portal wrongly shows "offline"',
       noFaults: 'No active alarms', module: 'Module', pDis: 'discharge', pChg: 'charge', pZero: 'current 0 A',
@@ -1744,7 +1744,8 @@ footer a{color:inherit}
     $('fLoad').innerHTML = W(load);
     $('fBatt').innerHTML = W(batt);
     const bs = $('fBattSub');
-    if (/dis/i.test(dcdc)) { bs.textContent = t('dis'); bs.className = 'sub dis'; }
+    if (Math.abs(batt) < 15) { bs.textContent = t('idle'); bs.className = 'sub'; }
+    else if (/dis/i.test(dcdc)) { bs.textContent = t('dis'); bs.className = 'sub dis'; }
     else if (/charg/i.test(dcdc)) { bs.textContent = t('chg'); bs.className = 'sub chg'; }
     else { bs.textContent = LANG === 'uk' && TR[dcdc] ? TR[dcdc].toLowerCase() : (dcdc ? dcdc.toLowerCase() : ' '); bs.className = 'sub'; }
     $('fGrid').innerHTML = island ? '<span style="color:var(--off)">0</span><small>' + t('W') + '</small>' : W(logic.grid_power);
@@ -1827,7 +1828,7 @@ footer a{color:inherit}
       [t('gridV'), island ? '<span class="pill off">0 ' + t('V') + '</span>' : plist(H0, 'Grid Voltage', t('V'), 1),
         gv.length ? t('todayRange', nf(Math.min(...gv), 0), nf(Math.max(...gv), 0)) : t('noGridToday')],
       [t('gridF'), island ? '–' : unit(at(H0, 'R-phase Grid Frequency'), t('Hz'), 2), ''],
-      [t('gridP'), unit(psum(H0, 'Grid Meter Power'), t('W')), ''],
+      (() => { const g = psum(H0, 'Grid Meter Power'); return [t('gridP'), g == null ? '–' : unit(Math.abs(g), t('W')), g == null || Math.abs(g) < 5 ? '' : t(g < 0 ? 'gImport' : 'gExport')]; })(),
       [t('invOut'), plist(H0, 'Inverter Voltage', t('V'), 1) + ' · ' + unit(at(H0, 'R-phase Inverter Frequency'), t('Hz'), 2),
         unit(psum(H0, 'Inverter Power'), t('W')) + ', ' + plist(H0, 'Inverter Current', t('A'), 2)],
       [t('backup'), plist(H0, 'Backup Voltage', t('V'), 1), plist(H0, 'Backup Current', t('A'), 2)],
@@ -2074,7 +2075,8 @@ footer a{color:inherit}
     try { localStorage.setItem('kstarLang', LANG); } catch (e) {}
     applyStatic(); paintNt(); $('stSub').textContent = '';
     if (LAST) { const rs = render.apply(null, LAST); updateSince(rs.island, LAST[5], rs.tData, rs.alarmStart); }
-    loadChart(chartDay ? null : LAST && LAST[5]); loadOutStats();
+    loadTemps.at = 0; loadChart(chartDay ? null : LAST && LAST[5]); loadOutStats();
+    try { paintGpv(); paintFc(); paintBill(); } catch (e) {}
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   refresh();
