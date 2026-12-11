@@ -36,8 +36,26 @@ html[lang="en"] [data-l="en"],html[lang="uk"] [data-l="uk"]{display:revert}
   <button id="lang" title="English / Українська">UA</button>
 </div>
 
-<p data-l="en">A bookmarklet that opens a compact status page for a KSTAR hybrid inverter on top of the KSTAR Sync portal: grid state and outage history, battery runtime, BMS data, energy balance and browser alerts. Works while you are logged in to sync.ksdatacloud.com.</p>
-<p data-l="uk">Закладка відкриває компактну сторінку статусів гібридного інвертора KSTAR поверх порталу KSTAR Sync: стан мережі й історія відключень, запас батареї, дані BMS, енергобаланс і сповіщення в браузері. Працює, коли ви залогінені на sync.ksdatacloud.com.</p>
+<p data-l="en">A compact status page for KSTAR hybrid inverters on top of the KSTAR Sync portal: is the grid on and since when, how long the battery will last, the official outage schedule of your queue, outage statistics and forecasts, BMS data and the month's bill. Free and open source; works with any KSTAR station connected to KSTAR Sync. Android has an app with a home-screen widget and notifications; on a computer and on iPhone it runs as a bookmark.</p>
+<p data-l="uk">Компактна сторінка статусів гібридних інверторів KSTAR поверх порталу KSTAR Sync: чи є світло і з якого часу, на скільки вистачить батареї, офіційний графік відключень вашої черги, статистика й прогнози відключень, дані BMS і рахунок за місяць. Безкоштовно, з відкритим кодом, працює з будь-якою станцією KSTAR, підключеною до KSTAR Sync. Для Android є застосунок з віджетом і сповіщеннями, на комп'ютері та iPhone сторінка працює як закладка.</p>
+
+<div class="c">
+  <h2 data-l="en">Android app: widget and notifications</h2>
+  <h2 data-l="uk">Застосунок для Android: віджет і сповіщення</h2>
+  <a class="bm" style="cursor:pointer" href="https://github.com/vlgook/kstar-status/releases/latest/download/KSTAR-Status.apk"><span data-l="en">⬇ Download KSTAR-Status.apk</span><span data-l="uk">⬇ Завантажити KSTAR-Status.apk</span></a>
+  <ol data-l="en">
+    <li>Open the link above on your phone and install the APK. Android will ask to allow installing apps from the browser: allow it for this browser.</li>
+    <li>Open the app and sign in to KSTAR Sync with your usual login. The status page opens by itself.</li>
+    <li>Add the widget: long-press the home screen → Widgets → KSTAR Status. Notifications and their thresholds are in ⚙ on the status page.</li>
+  </ol>
+  <ol data-l="uk">
+    <li>Відкрийте посилання вище на телефоні й установіть APK. Android попросить дозволити браузеру встановлювати застосунки: дозвольте для цього браузера.</li>
+    <li>Відкрийте застосунок і увійдіть у KSTAR Sync зі своїм звичайним логіном. Сторінка статусів відкриється сама.</li>
+    <li>Додайте віджет: довге натискання на головному екрані → Віджети → KSTAR Статус. Сповіщення та їхні пороги налаштовуються кнопкою ⚙ на сторінці статусів.</li>
+  </ol>
+  <p data-l="en" class="m">Notifications: grid down for over 5 minutes, grid back, battery at 30% and 15%, charged to 95%, 30 minutes before a scheduled outage and before power returns. The app checks GitHub for new versions and offers the update itself.</p>
+  <p data-l="uk" class="m">Сповіщення: мережі немає понад 5 хвилин, мережа повернулась, заряд 30% і 15%, заряджено до 95%, за 30 хвилин до відключення за графіком і до ввімкнення. Застосунок сам перевіряє нові версії на GitHub і пропонує оновитися.</p>
+</div>
 
 <div class="c">
   <h2 data-l="en">Desktop (Chrome, Edge)</h2>
@@ -52,10 +70,13 @@ html[lang="en"] [data-l="en"],html[lang="uk"] [data-l="uk"]{display:revert}
     <li>Перетягніть цю кнопку на панель закладок:<br><a class="bm" href="javascript:(function(){if(!/(^|\.)ksdatacloud\.com$/.test(location.hostname)){location.href='https://sync.ksdatacloud.com/';return}try{window.name='kstar-portal'}catch(e){}var w=window.open('','_blank')||window;fetch('https://vlgook.github.io/kstar-status/dash.html?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(h){w.document.open();w.document.write(h);w.document.close()}).catch(function(e){w.document.body.innerHTML='&lt;p style=&quot;font:16px sans-serif;padding:20px&quot;>Could not load the page from GitHub / Не вдалося завантажити сторінку з GitHub ('+e+').&lt;/p>'})})()" onclick="alert('Перетягніть кнопку на панель закладок, а не натискайте тут.');return false">⚡ KSTAR статус</a></li>
     <li>Відкрийте <a href="https://sync.ksdatacloud.com/" target="_blank">sync.ksdatacloud.com</a>, увійдіть і натисніть закладку. Статуси відкриються в новій вкладці. Щоб відкрити конкретну станцію, натисніть закладку на сторінці цієї станції.</li>
   </ol>
+  <p data-l="en" class="m">Prefer a separate status window and a ⚡ button on every portal page? There is a small Chrome/Edge extension with a desktop shortcut for Windows: see <a href="https://github.com/vlgook/kstar-status#chrome-extension-and-desktop-shortcut-optional">README</a>.</p>
+  <p data-l="uk" class="m">Хочете окреме вікно статусів і кнопку ⚡ на кожній сторінці порталу? Є маленьке розширення для Chrome/Edge з ярликом для Windows: див. <a href="https://github.com/vlgook/kstar-status/blob/main/README.uk.md#розширення-chrome-і-ярлик-на-робочому-столі-необовязково">README</a>.</p>
 </div>
 
 <div class="c">
-  <h2>Android (Chrome)</h2>
+  <h2 data-l="en">Android without the app (Chrome bookmark)</h2>
+  <h2 data-l="uk">Android без застосунку (закладка в Chrome)</h2>
   <ol data-l="en">
     <li>Copy the code below.</li>
     <li>Bookmark any page (☆), then edit the bookmark: name it <code>kstar</code> and paste the code into the URL field.</li>
@@ -101,6 +122,9 @@ html[lang="en"] [data-l="en"],html[lang="uk"] [data-l="uk"]{display:revert}
     <li>Per-module BMS data: SOH, cycles, capacity, cell voltage spread and temperatures</li>
     <li>System self-consumption: battery DC minus inverter AC during outages, plus daily energy balance</li>
     <li>Live mode (portal Quick Update, ~10 s), firmware update check, browser alerts with sound</li>
+    <li>Official outage schedule of your region and queue, plan vs actual by the inverter log</li>
+    <li>Forecasts: the next outage from the last 28 days, whether the battery will last until power returns, the month's bill at your tariff</li>
+    <li>Time off-grid since commissioning and the estimated date the battery reaches its rated cycles</li>
   </ul>
   <ul data-l="uk">
     <li>Є чи немає мережі і точний час останньої зміни, за журналом тривог інвертора</li>
@@ -110,9 +134,14 @@ html[lang="en"] [data-l="en"],html[lang="uk"] [data-l="uk"]{display:revert}
     <li>Дані BMS по модулях: SOH, цикли, ємність, розкид напруги комірок, температури</li>
     <li>Власні потреби системи: DC батареї мінус AC інвертора під час відключень і добовий енергобаланс</li>
     <li>Живий режим (Quick Update порталу, ~10 с), перевірка оновлень прошивки, сповіщення зі звуком</li>
+    <li>Офіційний графік відключень вашої області й черги, план і факт за журналом інвертора</li>
+    <li>Прогнози: наступне відключення за останні 28 днів, чи вистачить батареї до ввімкнення, рахунок за місяць за вашим тарифом</li>
+    <li>Час без мережі від введення станції та орієнтовна дата, коли батарея набере гарантійні цикли</li>
   </ul>
 </div>
 
+<p class="small" data-l="en">Author: <a href="https://www.linkedin.com/in/vladimirguk/">Volodymyr Huk</a>, a KSTAR owner. A private project, not an official KSTAR product.</p>
+<p class="small" data-l="uk">Автор: <a href="https://www.linkedin.com/in/vladimirguk/">Володимир Гук</a>, власник станції KSTAR. Приватний проєкт, не офіційний продукт KSTAR.</p>
 <p class="small" data-l="en">The bookmarklet only loads the latest version of the page from this repository, so there is no need to reinstall it after updates. It does not store or send your password or token: the page uses the portal session already open in your browser, and data flows only between your browser and sync.ksdatacloud.com. Source code and API notes: <a href="https://github.com/vlgook/kstar-status">github.com/vlgook/kstar-status</a>.</p>
 <p class="small" data-l="uk">Закладка лише підтягує свіжу версію сторінки з цього репозиторію, тож після оновлень коду перевстановлювати її не треба. Вона не зберігає і не передає пароль чи токен: сторінка використовує сесію порталу, відкриту у вашому браузері, і дані йдуть лише між браузером і sync.ksdatacloud.com. Код і опис API: <a href="https://github.com/vlgook/kstar-status">github.com/vlgook/kstar-status</a>.</p>
 
