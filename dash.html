@@ -26,6 +26,7 @@ body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-var
   .tabs::-webkit-scrollbar{display:none}
   .tabs button{all:unset;cursor:pointer;flex:1 1 auto;text-align:center;padding:8px 5px;font-size:12.5px;border-radius:9px;color:var(--mute);white-space:nowrap;border:1px solid transparent}
   .tabs button.on{background:var(--card);color:var(--ink);font-weight:600;border-color:var(--line)}
+  @media (max-width:345px){.tabs{gap:0}.tabs button{padding:8px 3px;font-size:11.5px}}
   body[data-tab="now"] [data-t]:not([data-t~="now"]),body[data-tab="out"] [data-t]:not([data-t~="out"]),body[data-tab="en"] [data-t]:not([data-t~="en"]),
   body[data-tab="bat"] [data-t]:not([data-t~="bat"]),body[data-tab="ch"] [data-t]:not([data-t~="ch"]){display:none!important}
   body[data-tab] .grid > section,body[data-tab] [data-t]{margin-top:0}
@@ -41,8 +42,9 @@ header h1{font-size:18px;margin:0;font-weight:700}
 .note{border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;background:var(--warn-bg);color:var(--warn);display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .card h2{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;margin:0 0 12px}
-.grid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:12px}
-@media (min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+.grid>*{min-width:0}
+@media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
 .hero{padding:0;overflow:hidden}
 .state{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:16px 18px;font-weight:700;font-size:20px}
@@ -115,6 +117,7 @@ table.en th:first-child,table.en td:first-child{text-align:left;padding-left:0}
 table.en td{text-align:right;padding:8px 0 8px 8px;border-top:1px solid var(--line);font-weight:600;white-space:nowrap}
 table.en td:first-child{font-weight:500;color:var(--mute);white-space:normal}
 table.en td small{color:var(--mute);font-weight:500;font-size:11px;margin-left:2px}
+@media (max-width:360px){table.en{font-size:12.5px}table.en th{letter-spacing:0;font-size:10px}table.en td{padding-left:5px}}
 .res{display:grid;grid-template-columns:1fr;gap:16px}
 @media (min-width:760px){.res{grid-template-columns:1.2fr 1fr}}
 .cyc b{font-size:34px;font-weight:800;letter-spacing:-.02em}
@@ -448,7 +451,7 @@ footer a{color:inherit}
       today: 'сьогодні', tomorrow: 'завтра',
       fcNext: w => 'Наступне відключення, ймовірно: ' + w + '.', fcNextWeak: w => 'Можливе відключення: ' + w + '.',
       fcCnt: (c, n) => 'Так було в ' + c + ' з ' + n + ' останніх днів.', fcNone: 'Закономірності у відключеннях за останні 28 днів не видно.',
-      fcTyp: (d, n, near) => 'Зазвичай ' + (near ? 'відключення, що почались о цій порі, тривають' : 'відключення тривають') + ' ~' + d + ' (медіана ' + n + ').',
+      fcTyp: (d, n, near) => 'Зазвичай ' + (near ? 'відключення, що почались о цій порі, тривають' : 'відключення тривають') + ' ~' + d + ' (медіана за ' + n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'відключенням' : 'відключеннями') + ').',
       fcLeft: l => 'Якщо й це таке, лишилось ≈ ' + l + '.', fcOk: 'Запасу батареї вистачить із запасом.', fcTight: 'Запасу має вистачити впритул, краще зменшити навантаження.',
       fcShort: 'Запасу може не вистачити – зменшіть навантаження.', fcLonger: 'Це відключення вже довше за звичайне.', fcNoTyp: 'Для оцінки тривалості відключення поки замало історії.',
       fcMore: 'докладніше ↓', fcDisc: 'Прогноз зроблено за відключеннями попередніх днів, це не графік енергокомпанії. Актуальні графіки дивіться на сайті свого обленерго.',
@@ -550,7 +553,7 @@ footer a{color:inherit}
       today: 'today', tomorrow: 'tomorrow',
       fcNext: w => 'Next outage, likely: ' + w + '.', fcNextWeak: w => 'Possible outage: ' + w + '.',
       fcCnt: (c, n) => 'It happened on ' + c + ' of the last ' + n + ' days.', fcNone: 'No pattern in outages over the last 28 days.',
-      fcTyp: (d, n, near) => (near ? 'Outages starting around this time usually last' : 'Outages usually last') + ' ~' + d + ' (median of ' + n + ').',
+      fcTyp: (d, n, near) => (near ? 'Outages starting around this time usually last' : 'Outages usually last') + ' ~' + d + ' (median of ' + n + ' outage' + (n === 1 ? '' : 's') + ').',
       fcLeft: l => 'If this one is typical, ≈ ' + l + ' to go.', fcOk: 'The battery will last with room to spare.', fcTight: 'The battery should just about last; better reduce the load.',
       fcShort: 'The battery may run out; reduce the load.', fcLonger: 'This outage is already longer than usual.', fcNoTyp: 'Not enough history yet to estimate the outage length.',
       fcMore: 'details ↓', fcDisc: 'This forecast is based on previous outages, not on the utility schedule. Check your utility website for the current schedule.',
@@ -1213,6 +1216,7 @@ footer a{color:inherit}
       h += '<div class="gsub">' + (GPV.update ? t('gUpd', GPV.update) : '') + (GPV.err ? ' · ' + t('gErr', GPV.err) : '') + '</div>';
       [[today, t('today')], [tom, t('tomorrow')]].forEach(([d, lbl]) => {
         const sl = GPV.days && GPV.days[d];
+        if (!sl && GPV.err && !Object.keys(GPV.days || {}).length) return; // джерело недоступне: «графіка немає» було б неправдою
         if (!sl) { h += '<div class="gday"><div class="gl">' + lbl + ', ' + dmy(dayStart(d) + 36e5) + '</div><div class="gsub">' + t(d === tom ? 'gNoTom' : 'gNoDay') + '</div></div>'; return; }
         const off = gpvRuns(d, sl, 2), may = gpvRuns(d, sl, 1), min = off.reduce((a, v) => a + (v[1] - v[0]) / 60000, 0);
         h += '<div class="gday"><div class="gl">' + lbl + ', ' + dmy(dayStart(d) + 36e5) + ' · ' + (off.length ? t('gOffTot', dur(min)) : t('gNoOff')) + '</div>' + gpvBar(d, sl) +
