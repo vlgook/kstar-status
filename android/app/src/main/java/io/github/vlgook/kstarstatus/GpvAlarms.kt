@@ -131,6 +131,40 @@ object GpvAlarms {
         }
     }
 
+    /** Повідомлення оператора з джерела: текст DTEK-дзеркала або позначка «екстрені відключення» Svitlo.live. */
+    private fun attention(json: String, fmt: String, cpu: String): String {
+        val root = JSONObject(json)
+        if (fmt == "sl") {
+            val b = root.opt("body").let { if (it is String) JSONObject(it) else it as? JSONObject } ?: root
+            val regs = b.optJSONArray("regions") ?: return ""
+            for (i in 0 until regs.length()) {
+                val r = regs.optJSONObject(i) ?: continue
+                if (r.optString("cpu") == cpu) {
+                    val em = r.opt("emergency")
+                    return if (em == null || em == JSONObject.NULL || em == false || em == "" || em == 0) "" else "EMERGENCY"
+                }
+            }
+            return ""
+        }
+        val a = root.opt("attention")
+        return (if (a is JSONObject) a.optString("text") else if (a is String) a else "").trim()
+    }
+
+    /**
+     * Графік для перевірки мережі: відключення, повідомлення оператора. null – графік не вибрано,
+     * дані старші за 6 год або на сьогодні графіка немає (тоді не можна сказати, «поза графіком» чи ні).
+     */
+    fun plan(ctx: Context): Pair<List<LongArray>, String>? {
+        val p = prefs(ctx)
+        if ((p.getString("url", "") ?: "").isEmpty()) return null
+        if (System.currentTimeMillis() - p.getLong("at", 0) > 6 * 3600_000L) return null
+        val today = java.time.LocalDate.now(KYIV).toString()
+        if (today !in (p.getString("planDays", "") ?: "").split(",")) return null
+        val arr = try { org.json.JSONArray(p.getString("planned", "[]")) } catch (e: Exception) { return null }
+        val out = (0 until arr.length()).mapNotNull { arr.optJSONArray(it) }.map { longArrayOf(it.optLong(0), it.optLong(1)) }
+        return out to (p.getString("att", "") ?: "")
+    }
+
     /** Журнал змін для сторінки статусів. */
     fun log(ctx: Context): org.json.JSONArray = try { org.json.JSONArray(prefs(ctx).getString("log", "[]")) } catch (e: Exception) { org.json.JSONArray() }
 
@@ -184,7 +218,13 @@ object GpvAlarms {
         }
         val cpu = p.getString("cpu", "") ?: ""
         val outages = try { if (fmt == "sl") parseSl(json, cpu, g) else parse(json, g) } catch (e: Exception) { emptyList() }
-        if (fresh) try { trackChanges(ctx, days(json, fmt, g, cpu), outages) } catch (e: Exception) {}
+        val present = try { days(json, fmt, g, cpu) } catch (e: Exception) { emptySet() }
+        if (fresh) try { trackChanges(ctx, present, outages) } catch (e: Exception) {}
+        // для перевірки «мережі немає поза графіком»: відключення, чи є графік на сьогодні, повідомлення оператора
+        val arr = org.json.JSONArray(); outages.forEach { arr.put(org.json.JSONArray().put(it[0]).put(it[1])) }
+        p.edit().putString("planned", arr.toString())
+            .putString("planDays", present.joinToString(","))
+            .putString("att", try { attention(json, fmt, cpu) } catch (e: Exception) { "" }).apply()
         schedule(ctx, outages)
     }
 

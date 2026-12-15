@@ -77,6 +77,35 @@ object Notifier {
             e.putBoolean("offNotified", false).remove("offStart")
         }
 
+        // мережі немає, хоча за графіком має бути: 60 хв після планового ввімкнення або 30 хв від початку позапланового відключення
+        if (island && cfg.unpl) try {
+            val plan = GpvAlarms.plan(ctx)
+            val begin = since ?: p.getLong("offStart", 0).takeIf { it > 0 }
+            if (plan != null && begin != null && p.getLong("planN", 0) != begin) {
+                val (outs, att) = plan
+                val inPlanNow = outs.any { now >= it[0] && now < it[1] }
+                val endP = outs.filter { it[1] > begin && it[1] <= now }.maxOfOrNull { it[1] }
+                val startedPlanned = outs.any { begin >= it[0] - 15 * 60_000L && begin < it[1] }
+                var title: String? = null; var body = ""
+                if (!inPlanNow && endP != null && now - endP >= 60 * 60_000L) {
+                    title = t("Світло мало повернутися о ", "Power was due back at ") + hm.format(Instant.ofEpochMilli(endP))
+                    body = t("Мережі немає з ", "Grid down since ") + hm.format(Instant.ofEpochMilli(begin)) +
+                        t(", графік уже порушено на ", ", the schedule is off by ") + dur(((now - endP) / 60_000L).toInt(), uk) + ". "
+                } else if (!inPlanNow && endP == null && !startedPlanned && now - begin >= 30 * 60_000L) {
+                    title = t("Відключення поза графіком", "Outage outside the schedule")
+                    body = t("Мережі немає з ", "Grid down since ") + hm.format(Instant.ofEpochMilli(begin)) +
+                        t(", хоча за графіком світло має бути. ", ", although the schedule says power should be on. ")
+                }
+                if (title != null) {
+                    if (att == "EMERGENCY") body += t("Оператор повідомляє про екстрені відключення: графіки зараз можуть не діяти. ", "The operator reports emergency outages: schedules may not apply now. ")
+                    else if (att.isNotEmpty()) body += t("Оператор: ", "Operator: ") + att.take(240).let { if (att.length > 240) "$it…" else it } + " "
+                    body += t("Перевірте причину в енергокомпанії: на сайті, у чат-боті чи на гарячій лінії.", "Check the reason with your utility: website, chatbot or hotline.")
+                    post(ctx, 5, title, body, quiet)
+                    e.putLong("planN", begin)
+                }
+            }
+        } catch (x: Exception) {}
+
         // батарея (з запасом, щоб коливання біля порогу не давали повторів)
         val v = s.optDouble("soc", Double.NaN)
         if (!v.isNaN()) {
