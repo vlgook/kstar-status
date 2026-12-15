@@ -1172,9 +1172,14 @@ footer a{color:inherit}
     return gpvRuns(d, sl.map(Number), 2).map(v => hm(v[0]) + '–' + (v[1] >= dayStart(dayShift(d, 1)) ? '24:00' : hm(v[1]))).join(', ');
   }
   function gpvLogGet() { return (lsJson('kstarGpvLog_' + ST.id) || []).filter(e => e && e.d >= dayShift(kyivDate(), -1)); }
+  // у застосунку Android журнал веде лише застосунок (він перевіряє графік і у фоні), сторінка його тільки показує:
+  // два журнали з різною «точкою відліку» поруч давали заплутані записи
+  let APPLOG = null;
   function gpvLogAdd(e, notifyNow) {
+    if (window.KstarAndroid) return;
     const L = gpvLogGet();
-    if (L.some(x => x.d === e.d && x.b === e.b && x.k === e.k)) return; // ту саму зміну вже записано (наприклад, застосунком)
+    // той самий запис (та сама зміна з того самого стану) протягом 2 год – дублікат; повернення до попереднього графіка – ні
+    if (L.some(x => x.d === e.d && x.a === e.a && x.b === e.b && x.k === e.k && Math.abs(x.at - e.at) < 2 * 3600e3)) return;
     L.push(e); L.sort((x, y) => x.at - y.at);
     LS.set('kstarGpvLog_' + ST.id, JSON.stringify(L.slice(-30)));
     if (notifyNow && !window.KstarAndroid) notify(e.k === 'pub' ? t('gPubN') : t('gChgN'), t('gChgBody'), true);
@@ -1183,7 +1188,7 @@ footer a{color:inherit}
   function gpvLogFromApp() {
     if (!window.KstarAndroid || !ST) return;
     appAsk({t: 'getGpvLog'}, 'gpvLog', 3000).then(arr => {
-      (arr || []).forEach(e => { if (e && e.d && e.at) gpvLogAdd({at: +e.at, d: e.d, k: e.k === 'pub' ? 'pub' : 'chg', a: e.a || '', b: e.b || ''}, false); });
+      APPLOG = (arr || []).filter(e => e && e.d && e.at).map(e => ({at: +e.at, d: e.d, k: e.k === 'pub' ? 'pub' : 'chg', a: e.a || '', b: e.b || ''}));
       paintGpv();
     }).catch(() => {});
   }
@@ -1210,7 +1215,7 @@ footer a{color:inherit}
   }
   function gpvLogHtml() {
     const today = kyivDate(), tom = dayShift(today, 1);
-    const L = gpvLogGet().filter(e => e.d === today || e.d === tom).sort((x, y) => y.at - x.at).slice(0, 8);
+    const L = (window.KstarAndroid ? APPLOG || [] : gpvLogGet()).filter(e => e.d === today || e.d === tom).sort((x, y) => y.at - x.at).slice(0, 8);
     if (!L.length) return '';
     return '<div class="glog"><div class="gl">' + t('gLogT') + '</div>' + L.map(e => {
       const when = (new Intl.DateTimeFormat('sv-SE', {timeZone: stTz()}).format(new Date(e.at)) === today ? '' : dmy(e.at) + ' ') + hm(e.at);
@@ -1223,7 +1228,7 @@ footer a{color:inherit}
   async function loadGpv(force) {
     const cfg = gpvCfg();
     gpvToApp(cfg);
-    if (!gpvLogFromApp.done && cfg) { gpvLogFromApp.done = 1; setTimeout(gpvLogFromApp, 1500); }
+    if (cfg) setTimeout(gpvLogFromApp, 1500); // журнал застосунку – при кожному оновленні графіка
     if (!cfg) { GPV = null; paintGpv(); return; }
     const key = 'kstarGpvData_' + ST.id, c = lsJson(key);
     if (!force && c && c.r === cfg.r && c.g === cfg.g && Date.now() - c.at < 30 * 60000) { GPV = c; paintGpv(); return; }
