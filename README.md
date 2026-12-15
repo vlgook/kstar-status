@@ -86,6 +86,8 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 
 **No power against the schedule** (since 2.2.0): if power should already be back by the schedule but has been missing for 60 minutes, or the grid went down outside the schedule for 30 minutes, you get a notification suggesting to check the reason with your utility; an operator notice about emergency outages is included. Requires a chosen region and queue.
 
+**Schedule on the widget** (since 2.3.0): under the grid state the widget shows the next change by the schedule: “outage at 18:00”, “power at 13:00” or “unscheduled”.
+
 **Settings** (since 1.2.0, the ⚙ button in the status page header): widget theme (system, light, dark), background opacity and accent colour; each notification can be turned on or off, charge thresholds and the «grid down» delay are adjustable; quiet hours make notifications silent except low charge. The «Test notification» button checks that notifications are allowed.
 
 **Updates** (since 1.3.0): the app checks GitHub itself, shows what is new and offers to download the fresh APK; it installs over the old one, keeping sign-in and settings.

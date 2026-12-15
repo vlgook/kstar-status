@@ -103,11 +103,14 @@ class StatusWidget : AppWidgetProvider() {
             }
 
             val since = s.optLong("since", 0)
-            v.setTextViewText(R.id.since, when {
+            val sinceTxt = when {
                 !online && tData > 0 -> t("останні дані ", "last data ") + clock(tData)
                 since > 0 -> (if (s.optBoolean("sinceExact", true)) t("з ", "since ") else t("≈ з ", "≈ since ")) + clock(since)
                 else -> ""
-            })
+            }
+            // наступна зміна за графіком відключень (якщо вибрано область і чергу)
+            val next = if (online) try { GpvAlarms.nextChange(ctx, island, uk) } catch (e: Exception) { null } else null
+            v.setTextViewText(R.id.since, listOf(sinceTxt, next ?: "").filter { it.isNotEmpty() }.joinToString(" · "))
 
             val soc = s.optDouble("soc", Double.NaN)
             if (soc.isNaN()) {

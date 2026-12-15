@@ -165,6 +165,47 @@ object GpvAlarms {
         return out to (p.getString("att", "") ?: "")
     }
 
+    /**
+     * Наступна зміна за графіком для віджета: «світло о 13:00», «відкл. о 18:00», «відкл. завтра 08:00»,
+     * «поза графіком». null – графік не вибрано, застарів або подій попереду немає.
+     */
+    fun nextChange(ctx: Context, island: Boolean, uk: Boolean): String? {
+        val p = prefs(ctx)
+        if ((p.getString("url", "") ?: "").isEmpty()) return null
+        if (System.currentTimeMillis() - p.getLong("at", 0) > 6 * 3600_000L) return null
+        val days = (p.getString("planDays", "") ?: "").split(",")
+        val today = java.time.LocalDate.now(KYIV)
+        if (today.toString() !in days) return null
+        val arr = try { org.json.JSONArray(p.getString("planned", "[]")) } catch (e: Exception) { return null }
+        val outs = (0 until arr.length()).mapNotNull { arr.optJSONArray(it) }.map { longArrayOf(it.optLong(0), it.optLong(1)) }.sortedBy { it[0] }
+        val now = System.currentTimeMillis()
+        val hm = DateTimeFormatter.ofPattern("HH:mm").withZone(KYIV)
+        fun at(ms: Long): String {
+            val d = Instant.ofEpochMilli(ms).atZone(KYIV).toLocalDate()
+            val time = hm.format(Instant.ofEpochMilli(ms))
+            return when (d) {
+                today -> time
+                today.plusDays(1) -> (if (uk) "завтра " else "tomorrow ") + time
+                else -> Instant.ofEpochMilli(ms).atZone(KYIV).format(DateTimeFormatter.ofPattern("dd.MM HH:mm"))
+            }
+        }
+        val cur = outs.firstOrNull { now >= it[0] && now < it[1] }
+        // кінець відомого графіка: якщо завтра ще не опубліковано, «світло о 24:00» може бути неправдою
+        val known = (if (today.plusDays(1).toString() in days) today.plusDays(2) else today.plusDays(1)).atStartOfDay(KYIV).toInstant().toEpochMilli()
+        return if (island) {
+            when {
+                cur != null && cur[1] < known -> (if (uk) "світло о " else "power at ") + at(cur[1])
+                cur != null -> null
+                else -> if (uk) "поза графіком" else "unscheduled"
+            }
+        } else {
+            when {
+                cur != null -> (if (uk) "за графіком відкл. до " else "scheduled off till ") + at(cur[1])
+                else -> outs.firstOrNull { it[0] > now }?.let { (if (uk) "відкл. о " else "outage at ") + at(it[0]) }
+            }
+        }
+    }
+
     /** Журнал змін для сторінки статусів. */
     fun log(ctx: Context): org.json.JSONArray = try { org.json.JSONArray(prefs(ctx).getString("log", "[]")) } catch (e: Exception) { org.json.JSONArray() }
 
