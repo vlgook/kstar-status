@@ -152,11 +152,15 @@ class MainActivity : ComponentActivity() {
             }
             "auth" -> {
                 val tok = m.optString("token")
-                val changed = tok != st.token
+                val lang = m.optString("lang")
+                val changed = tok != st.token || lang != st.lang
+                val langChanged = lang != st.lang
                 st.token = tok
-                st.lang = m.optString("lang")
+                st.lang = lang
                 if (tok.isNotEmpty()) st.authError = false
                 if (changed) StatusWidget.refreshAll(applicationContext)
+                // тексти запланованих сповіщень за графіком – новою мовою
+                if (langChanged) Thread { try { GpvAlarms.refresh(applicationContext) } catch (e: Exception) {} }.start()
             }
             "summary" -> {
                 val d = m.optJSONObject("d") ?: return

@@ -2167,9 +2167,17 @@ footer a{color:inherit}
   $('toPortal').addEventListener('click', goPortal);
   $('portalLink').addEventListener('click', goPortal);
   $('rf').addEventListener('click', refresh);
+  // мова сторінки = мова застосунку Android (віджет, сповіщення)
+  function langToApp() {
+    if (!window.KstarAndroid) return;
+    let tok = ''; try { tok = JSON.parse(localStorage.getItem('kstar-account-storage')).state.accessToken || ''; } catch (e) {}
+    try { KstarAndroid.postMessage(JSON.stringify({t: 'auth', token: tok, lang: LANG})); } catch (e) {}
+  }
+  setTimeout(langToApp, 2000);
   $('lang').addEventListener('click', () => {
     LANG = LANG === 'uk' ? 'en' : 'uk';
     try { localStorage.setItem('kstarLang', LANG); } catch (e) {}
+    langToApp();
     applyStatic(); paintNt(); $('stSub').textContent = '';
     if (LAST) { const rs = render.apply(null, LAST); updateSince(rs.island, LAST[5], rs.tData, rs.alarmStart); }
     loadTemps.at = 0; loadChart(chartDay ? null : LAST && LAST[5]); loadOutStats();
