@@ -193,6 +193,9 @@ header > div:first-child{min-width:0}
 .ostats b{font-size:20px;font-weight:800}
 .ostats small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 @media (min-width:640px){.ostats.life{grid-template-columns:repeat(4,1fr)}}
+.ostats.life>div:first-child{grid-column:1/-1}
+@media (min-width:640px){.ostats.life>div:first-child{grid-column:auto}}
+.lnote{color:var(--mute);font-size:12px;line-height:1.45}
 .tl{display:grid;grid-template-columns:62px 1fr;gap:3px 10px;align-items:center;font-size:12px}
 .tl .dl{color:var(--mute);white-space:nowrap}
 .tl .dl.we{color:var(--ink)}
@@ -311,7 +314,7 @@ footer a{color:inherit}
   <section class="card" style="margin-top:12px" data-t="out" id="lifeCard" hidden>
     <h2 id="lifeH"></h2>
     <div class="ostats life" id="lifeStats"></div>
-    <div class="note" id="lifeNote"></div>
+    <div class="lnote" id="lifeNote"></div>
   </section>
   <section class="card" style="margin-top:12px" data-t="out">
     <div class="chhead">
