@@ -191,6 +191,8 @@ header > div:first-child{min-width:0}
 @media (min-width:640px){.ostats{grid-template-columns:repeat(5,1fr)}}
 .ostats label{display:block;color:var(--mute);font-size:12px}
 .ostats b{font-size:20px;font-weight:800}
+.ostats small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+@media (min-width:640px){.ostats.life{grid-template-columns:repeat(4,1fr)}}
 .tl{display:grid;grid-template-columns:62px 1fr;gap:3px 10px;align-items:center;font-size:12px}
 .tl .dl{color:var(--mute);white-space:nowrap}
 .tl .dl.we{color:var(--ink)}
@@ -306,6 +308,11 @@ footer a{color:inherit}
       </div>
     </section>
   </div>
+  <section class="card" style="margin-top:12px" data-t="out" id="lifeCard" hidden>
+    <h2 id="lifeH"></h2>
+    <div class="ostats life" id="lifeStats"></div>
+    <div class="note" id="lifeNote"></div>
+  </section>
   <section class="card" style="margin-top:12px" data-t="out">
     <div class="chhead">
       <h2 data-i="hOut">Відключення: статистика</h2>
@@ -468,6 +475,13 @@ footer a{color:inherit}
       effRow: 'ККД мережа → батарея → будинок', effInv: (c, d) => 'за лічильниками інвертора: взято на заряд ' + c + ', видано в будинок ' + d + ' кВт·год', effBms: (p, c, d) => 'сама батарея ' + p + '% (BMS: ' + c + ' → ' + d + ' кВт·год), решта – втрати на перетвореннях в інверторі',
       savedRow: d => 'Без мережі від ' + d, savedPct: p => '(' + p + '% часу)', savedSub: 'час без мережі · енергія з батареї (оцінка за 5-хвилинними записами, може на кілька % відрізнятися від лічильника розряду)',
       savedPart: (a, b) => '(рахуємо історію: ' + a + ' з ' + b + ' днів)',
+      lifeH: d => 'З моменту встановлення · ' + d, lifeOff: 'Без світла', lifePct: p => p + '% часу',
+      lifeN: 'Відключень', lifeNSub: 'довших за 10 хв', lifeLong: 'Найдовше', lifeLongSub: d => 'почалось ' + d,
+      lifeDays: 'Дні з відключеннями', lifeDaysV: (a, b) => a + ' з ' + b, lifeDaysSub: n => 'зовсім без відключень: ' + n,
+      lifeKwh: 'З батареї під час відключень', lifeKwhSub: n => '≈ ' + n + ' повних зарядів', lifeWeek: 'Найгірші 7 днів', lifeMonth: 'Найгірший місяць',
+      lifeNote: 'За 5-хвилинними записами інвертора: провали коротші за 10 хв не враховано, точність до 5 хв. Статистика за 7–28 днів нижче йде за журналом тривог і точніша, але портал зберігає його лише ~30 днів.',
+      lifeLoad: (a, b) => 'Рахуємо історію: ' + a + ' з ' + b + ' днів…',
+      MNOM: ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'],
       cycBms: 'циклів за лічильником BMS', cycEq: 'еквівалентних повних циклів',
       cycTxt: (p, life) => p + '% від умовних ' + life + ' циклів', cycEnergy: (e, d, k) => ' · за енергією ' + e + ' екв. циклу (' + d + ' / ' + k + ' кВт·год)',
       charged: 'Заряджено за весь час', discharged: 'Розряджено за весь час', soh: 'Стан (SOH)', sohSrc: 'за BMS модулів',
@@ -574,6 +588,13 @@ footer a{color:inherit}
       effRow: 'Efficiency grid → battery → home', effInv: (c, d) => 'by the inverter counters: taken to charge ' + c + ', delivered to the home ' + d + ' kWh', effBms: (p, c, d) => 'the battery itself ' + p + '% (BMS: ' + c + ' → ' + d + ' kWh); the rest is inverter conversion loss',
       savedRow: d => 'Off-grid since ' + d, savedPct: p => '(' + p + '% of the time)', savedSub: 'time off-grid · energy from the battery (estimated from 5-minute records, may differ from the discharge counter by a few %)',
       savedPart: (a, b) => '(reading history: ' + a + ' of ' + b + ' days)',
+      lifeH: d => 'Since commissioning · ' + d, lifeOff: 'Without power', lifePct: p => p + '% of the time',
+      lifeN: 'Outages', lifeNSub: 'longer than 10 min', lifeLong: 'Longest', lifeLongSub: d => 'started ' + d,
+      lifeDays: 'Days with outages', lifeDaysV: (a, b) => a + ' of ' + b, lifeDaysSub: n => 'with none at all: ' + n,
+      lifeKwh: 'From the battery during outages', lifeKwhSub: n => '≈ ' + n + ' full charges', lifeWeek: 'Worst 7 days', lifeMonth: 'Worst month',
+      lifeNote: 'From the inverter’s 5-minute records: drops shorter than 10 min are not counted, accuracy is 5 min. The 7–28 day statistics below use the alarm log and are more precise, but the portal keeps it only for ~30 days.',
+      lifeLoad: (a, b) => 'Reading history: ' + a + ' of ' + b + ' days…',
+      MNOM: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       cycBms: 'cycles (BMS counter)', cycEq: 'equivalent full cycles',
       cycTxt: (p, life) => p + '% of a nominal ' + life + ' cycles', cycEnergy: (e, d, k) => ' · by energy ' + e + ' equivalent cycles (' + d + ' / ' + k + ' kWh)',
       charged: 'Charged, lifetime', discharged: 'Discharged, lifetime', soh: 'State of health (SOH)', sohSrc: 'from module BMS',
@@ -1501,20 +1522,24 @@ footer a{color:inherit}
   function dayOutStat(hist) {
     const T = (hist && hist.title) || [], D = ((hist && hist.dataList) || []).slice().sort((a, b) => ts(a[0]) - ts(b[0]));
     const gi = T.indexOf('R-phase Grid Voltage'), iv = T.indexOf('Battery Voltage'), ii = T.indexOf('Battery Current');
-    if (gi < 0) return {m: 0, k: 0, sw: 0, sn: 0};
+    if (gi < 0) return {m: 0, k: 0, sw: 0, sn: 0, r: []};
     const ip = ['R', 'S', 'T'].map(x => T.indexOf(x + '-phase Inverter Power')).filter(i => i >= 0);
-    let m = 0, k = 0, sw = 0, sn = 0;
+    let m = 0, k = 0, sw = 0, sn = 0, last = -1e15;
+    const runs = []; // відрізки без мережі: [хвилина доби початку, тривалість, хв]
     D.forEach((r, j) => {
       if ((Number(r[gi]) || 0) >= 50) return;
       const t0 = ts(r[0]), nx = D[j + 1], step = nx && ts(nx[0]) - t0 <= 10 * 60000 ? ts(nx[0]) - t0 : 5 * 60000;
       m += step / 60000;
+      if (t0 - last <= 10 * 60000 && runs.length) runs[runs.length - 1][1] += step / 60000;
+      else runs.push([(t0 - dayStart(ymd(t0))) / 60000, step / 60000]);
+      last = t0 + step;
       const p = iv >= 0 && ii >= 0 ? (Number(r[iv]) || 0) * (Number(r[ii]) || 0) : 0;
       if (p > 0) k += p * step / 3600e3 / 1000;
       // власні потреби системи: DC з батареї мінус AC на виході інвертора
       const own = p - ip.reduce((a, i) => a + (Number(r[i]) || 0), 0);
       if ((Number(r[ii]) || 0) > 0.5 && own > 0 && own < 300) { sw += own; sn++; }
     });
-    return {m: Math.round(m), k: Math.round(k * 100) / 100, sw: Math.round(sw), sn};
+    return {m: Math.round(m), k: Math.round(k * 100) / 100, sw: Math.round(sw), sn, r: runs.map(x => [Math.round(x[0]), Math.round(x[1])])};
   }
   async function loadSaved(histToday) {
     if (!ST || !ST.since) { SAVED = null; return; }
@@ -1522,8 +1547,58 @@ footer a{color:inherit}
     loadSaved.busy = true;
     try { await loadSavedRun(histToday); } finally { loadSaved.busy = false; }
   }
+  // ---- «з моменту встановлення»: підсумки за всю 5-хвилинну історію інвертора ----
+  function durDHM(min) {
+    min = Math.max(0, Math.round(min)); const d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60;
+    return (d ? d + ' ' + t('dD') + ' ' : '') + (d || h ? h + ' ' + t('dH') + ' ' : '') + m + ' ' + t('dM');
+  }
+  function paintLife() {
+    const card = $('lifeCard'); if (!card || !ST || !ST.since || !SAVED || !SAVED.days) { if (card) card.hidden = true; return; }
+    card.hidden = false;
+    const F = SAVED.first.split('-').reverse().join('.');
+    $('lifeH').textContent = t('lifeH', F);
+    if (SAVED.have < SAVED.total) { $('lifeStats').innerHTML = ''; $('lifeNote').textContent = t('lifeLoad', SAVED.have, SAVED.total); return; }
+    const D = SAVED.days, fmt = ms => dmy(ms) + ' ' + hm(ms);
+    // відрізки без мережі в абсолютному часі, зшиті через північ
+    const runs = [];
+    D.forEach(x => (x.r || []).forEach(([a, l]) => {
+      const s0 = dayStart(x.d) + a * 60000, e0 = s0 + l * 60000, p = runs[runs.length - 1];
+      if (p && s0 - p[1] <= 10 * 60000) p[1] = Math.max(p[1], e0); else runs.push([s0, e0]);
+    }));
+    const big = runs.filter(r => r[1] - r[0] >= 10 * 60000);
+    const longest = big.reduce((a, r) => !a || r[1] - r[0] > a[1] - a[0] ? r : a, null);
+    const total = (Date.now() - ST.since) / 60000;
+    const done = D.filter(x => !x.today);
+    const withOut = D.filter(x => (x.r || []).some(r => r[1] >= 10) || x.m >= 10).length;
+    // найгірші 7 днів поспіль (лише завершені дні)
+    let wk = null;
+    for (let i = 6; i < done.length; i++) {
+      const sum = done.slice(i - 6, i + 1).reduce((a, x) => a + x.m, 0);
+      if (!wk || sum > wk.sum) wk = {sum, a: done[i - 6].d, b: done[i].d};
+    }
+    // найгірший календарний місяць (якщо є з чим порівнювати: хоча б два місяці по 7+ днів)
+    const mon = {};
+    D.forEach((x, i) => { const k = x.d.slice(0, 7); (mon[k] = mon[k] || {m: 0, n: 0}); mon[k].m += x.m;
+      mon[k].n += x.today ? (Date.now() - dayStart(x.d)) / 864e5 : i === 0 ? Math.max(0, (dayStart(dayShift(x.d, 1)) - ST.since) / 864e5) : 1; });
+    const months = Object.keys(mon).filter(k => mon[k].n >= 7);
+    const wm = months.length >= 2 ? months.reduce((a, k) => !a || mon[k].m / mon[k].n > mon[a].m / mon[a].n ? k : a, null) : null;
+    const dd = d => d.slice(8, 10) + '.' + d.slice(5, 7);
+    const st = [
+      [t('lifeOff'), durDHM(SAVED.m), t('lifePct', nf(SAVED.m / total * 100, 0))],
+      [t('lifeN'), String(big.length), t('lifeNSub')],
+      longest ? [t('lifeLong'), dur((longest[1] - longest[0]) / 60000), t('lifeLongSub', fmt(longest[0]))] : null,
+      [t('lifeDays'), t('lifeDaysV', withOut, D.length), t('lifeDaysSub', D.length - withOut)],
+      [t('lifeKwh'), '≈ ' + nf(SAVED.k, 0) + ' ' + t('kWh'), t('lifeKwhSub', nf(SAVED.k / (CAP.kwh || BATT_KWH), 0))],
+      wk ? [t('lifeWeek'), nf(wk.sum / (7 * 1440) * 100, 0) + '%', dd(wk.a) + '–' + dd(wk.b)] : null,
+      wm ? [t('lifeMonth'), nf(mon[wm].m / (mon[wm].n * 1440) * 100, 0) + '%', t('MNOM')[+wm.slice(5, 7) - 1] + ' ' + wm.slice(0, 4)] : null
+    ].filter(Boolean);
+    $('lifeStats').innerHTML = st.map(x => '<div><label>' + x[0] + '</label><b>' + x[1] + '</b><small>' + x[2] + '</small></div>').join('');
+    $('lifeNote').textContent = t('lifeNote');
+  }
   async function loadSavedRun(histToday) {
-    const key = 'kstarOut2_' + ST.id, c = lsJson(key) || {};
+    // v3: до підсумків дня додано відрізки без мережі (для «з моменту встановлення»); старий кеш v2 більше не потрібен
+    try { localStorage.removeItem('kstarOut2_' + ST.id); } catch (e) {}
+    const key = 'kstarOut3_' + ST.id, c = lsJson(key) || {};
     const S = tzParts(ST.since), first = S.year + '-' + S.month + '-' + S.day, today = kyivDate();
     const days = [];
     for (let d = first; d < today && days.length < 1000; d = dayShift(d, 1)) days.push(d);
@@ -1543,7 +1618,9 @@ footer a{color:inherit}
     // власні потреби: середнє за 28 днів (усі записи без мережі)
     let sw = td.sw, sn = td.sn;
     days.slice(-27).forEach(d => { if (c[d]) { sw += c[d].sw || 0; sn += c[d].sn || 0; } });
-    SAVED = {m, k, have, total: days.length, first, selfW: sn >= 3 ? sw / sn : null, selfN: sn, selfD: Math.min(27, days.length) + 1};
+    SAVED = {m, k, have, total: days.length, first, selfW: sn >= 3 ? sw / sn : null, selfN: sn, selfD: Math.min(27, days.length) + 1,
+      days: days.filter(d => c[d]).map(d => Object.assign({d}, c[d])).concat([Object.assign({d: today, today: true}, td)])};
+    paintLife();
   }
 
   // ---- статистика відключень за N днів ----
@@ -2186,7 +2263,7 @@ footer a{color:inherit}
     applyStatic(); paintNt(); $('stSub').textContent = '';
     if (LAST) { const rs = render.apply(null, LAST); updateSince(rs.island, LAST[5], rs.tData, rs.alarmStart); }
     loadTemps.at = 0; loadChart(chartDay ? null : LAST && LAST[5]); loadOutStats();
-    try { paintGpv(); paintFc(); paintBill(); } catch (e) {}
+    try { paintGpv(); paintFc(); paintBill(); paintLife(); } catch (e) {}
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   refresh();
