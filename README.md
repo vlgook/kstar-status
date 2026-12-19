@@ -88,6 +88,8 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 
 **Schedule on the widget** (since 2.3.0): under the grid state the widget shows the next change by the schedule: “outage at 18:00”, “power at 13:00” or “unscheduled”.
 
+**Tall widget** (since 2.4.0): “KSTAR: grid, battery and schedule” shows the same as the regular one plus today’s outage schedule bar with a “now” marker.
+
 **Settings** (since 1.2.0, the ⚙ button in the status page header): widget theme (system, light, dark), background opacity and accent colour; each notification can be turned on or off, charge thresholds and the «grid down» delay are adjustable; quiet hours make notifications silent except low charge. The «Test notification» button checks that notifications are allowed.
 
 **Updates** (since 1.3.0): the app checks GitHub itself, shows what is new and offers to download the fresh APK; it installs over the old one, keeping sign-in and settings.

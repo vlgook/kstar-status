@@ -38,14 +38,40 @@ class StatusWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, StatusWidget::class.java))
             if (ids.isNotEmpty()) render(ctx, mgr, ids)
+            val tall = mgr.getAppWidgetIds(ComponentName(ctx, StatusWidgetTall::class.java))
+            if (tall.isNotEmpty()) render(ctx, mgr, tall, true)
         }
 
-        private fun render(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
+        /** Смуга графіка відключень на сьогодні: 48 півгодинних клітинок, позначка «зараз», підписи годин. */
+        private fun scheduleBitmap(off: BooleanArray, nowFrac: Double, offC: Int, onC: Int, ink: Int, mute: Int): android.graphics.Bitmap {
+            val w = 720; val h = 92
+            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(bmp)
+            val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            val sw = w / 48f
+            for (i in 0 until 48) {
+                pt.color = if (off[i]) offC else onC
+                c.drawRoundRect(i * sw + 1.5f, 4f, (i + 1) * sw - 1.5f, 50f, 4f, 4f, pt)
+            }
+            if (nowFrac in 0.0..1.0) {
+                pt.color = ink; val x = (nowFrac * w).toFloat().coerceIn(2f, w - 2f)
+                c.drawRect(x - 2.5f, 0f, x + 2.5f, 54f, pt)
+            }
+            pt.color = mute; pt.textSize = 24f
+            listOf(0, 6, 12, 18, 24).forEach { hr ->
+                val s = hr.toString(); val tw = pt.measureText(s)
+                val x = when (hr) { 0 -> 0f; 24 -> w - tw; else -> hr / 24f * w - tw / 2 }
+                c.drawText(s, x, 86f, pt)
+            }
+            return bmp
+        }
+
+        internal fun render(ctx: Context, mgr: AppWidgetManager, ids: IntArray, tall: Boolean = false) {
             val st = Store(ctx)
             val uk = when (st.lang) { "uk" -> true; "en" -> false; else -> Locale.getDefault().language == "uk" }
             fun t(u: String, e: String) = if (uk) u else e
             val s = st.state
-            val v = RemoteViews(ctx.packageName, R.layout.widget_status)
+            val v = RemoteViews(ctx.packageName, if (tall) R.layout.widget_tall else R.layout.widget_status)
 
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -79,6 +105,7 @@ class StatusWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.detail, "")
                 v.setTextViewText(R.id.upd, "")
                 v.setProgressBar(R.id.bar, 100, 0, false)
+                if (tall) { v.setTextViewText(R.id.gpvLbl, ""); v.setViewVisibility(R.id.gpvImg, android.view.View.GONE) }
                 mgr.updateAppWidget(ids, v)
                 return
             }
@@ -141,6 +168,22 @@ class StatusWidget : AppWidgetProvider() {
             }
 
             v.setTextViewText(R.id.upd, if (tData > 0) hm.format(Instant.ofEpochMilli(tData)) else "")
+
+            if (tall) {
+                v.setTextColor(R.id.gpvLbl, P.mute)
+                val day = try { GpvAlarms.todaySlots(ctx) } catch (e: Exception) { null }
+                if (day == null) {
+                    v.setTextViewText(R.id.gpvLbl, t("Графік відключень: виберіть область і чергу в застосунку", "Outage schedule: choose region and queue in the app"))
+                    v.setViewVisibility(R.id.gpvImg, android.view.View.GONE)
+                } else {
+                    val (off, frac) = day
+                    val n = off.count { it }
+                    v.setTextViewText(R.id.gpvLbl, t("Графік на сьогодні · ", "Today’s schedule · ") +
+                        (if (n == 0) t("без відключень", "no outages") else t("без світла ", "off ") + "${n / 2} " + t("год", "h") + (if (n % 2 == 1) " 30 " + t("хв", "min") else "")))
+                    v.setViewVisibility(R.id.gpvImg, android.view.View.VISIBLE)
+                    v.setImageViewBitmap(R.id.gpvImg, scheduleBitmap(off, frac, P.off, (P.ok and 0x00FFFFFF) or 0x66000000, ink, mute))
+                }
+            }
             mgr.updateAppWidget(ids, v)
         }
     }

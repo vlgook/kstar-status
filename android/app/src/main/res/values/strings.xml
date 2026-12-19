@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">KSTAR Status</string>
     <string name="widget_name">KSTAR: grid and battery</string>
+    <string name="widget_tall_name">KSTAR: grid, battery and schedule</string>
 </resources>

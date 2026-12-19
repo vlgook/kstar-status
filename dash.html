@@ -233,6 +233,7 @@ header > div:first-child{min-width:0}
 .gatt{margin-top:8px;font-size:12px;color:var(--warn)}
 .gfact{margin-top:12px}
 .glog{margin-top:10px;font-size:13px}.glog div{margin-top:3px}.glog .gadd{color:var(--off)}.glog .gdel{color:var(--ok)}.glog .gl{font-weight:600}
+.glmore summary{cursor:pointer;color:var(--batt);margin-top:4px;list-style:none}.glmore summary::-webkit-details-marker{display:none}.glmore summary::after{content:' ▾'}.glmore[open] summary::after{content:' ▴'}
 .gtab{border-collapse:collapse;font-size:12px;width:100%}
 .gtab td,.gtab th{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line);font-weight:normal;color:var(--ink)}
 .gtab th{color:var(--mute)}
@@ -452,7 +453,7 @@ footer a{color:inherit}
       gOffTot: d => 'без світла ' + d, gNoOff: 'відключень немає', gMaybe: 'можливі відключення:',
       gSrc: 'Дані:', gSpare: 'запасне джерело', gJar: 'підтримати сервер', gEmerg: 'Оператор повідомляє про аварійні відключення: графік може не діяти.', gChat: 'помилка в графіку?', gDisc: 'Неофіційне дзеркало графіків оператора, оновлюється із затримкою; перевіряйте на сайті свого обленерго.',
       gFactT: 'План і факт за минулі дні (за журналом інвертора)', gPlan: 'план', gTot: n => 'разом за ' + n + ' дн.', gAct: 'факт', gMatch: 'збіг', gOut: 'поза графіком',
-      gLogT: 'Що змінилось у графіку', gLogPub: 'опубліковано на завтра', gLogPubT: 'Опубліковано графік на завтра', gOffFor: d => 'без світла ' + d, gAdd: 'Додано відключення', gDel: 'Скасовано відключення', gLogSame: 'уточнено графік без зміни годин', gLogToday: 'на сьогодні', gLogTom: 'на завтра', gLogNone: 'без відключень',
+      gLogT: 'Що змінилось у графіку', gLogPub: 'опубліковано на завтра', gLogPubT: 'Опубліковано графік на завтра', gOffFor: d => 'без світла ' + d, gAdd: 'Додано відключення', gDel: 'Скасовано відключення', gLogSame: 'уточнено графік без зміни годин', gLogMore: n => 'ще ' + n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'зміна' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'зміни' : 'змін'), gLogToday: 'на сьогодні', gLogTom: 'на завтра', gLogNone: 'без відключень',
       gChgN: 'Графік відключень змінено', gPubN: 'Опубліковано графік на завтра', gChgBody: 'Відкрийте сторінку, щоб переглянути',
       nUnpl: 'Світла немає всупереч графіку', nUnplSub: 'через 60 хв після планового ввімкнення або 30 хв позапланового відключення; з повідомленням оператора, якщо воно є',
       nSChg: 'Графік змінився', nSChgSub: 'зміни на сьогодні чи завтра і публікація графіка на завтра',
@@ -565,7 +566,7 @@ footer a{color:inherit}
       gOffTot: d => 'off ' + d, gNoOff: 'no outages', gMaybe: 'possible outages:',
       gSrc: 'Data:', gSpare: 'backup source', gJar: 'support the server', gEmerg: 'The operator reports emergency outages: the schedule may not apply.', gChat: 'wrong schedule?', gDisc: 'Unofficial mirror of the operator schedules, updated with a delay; check your utility website.',
       gFactT: 'Plan vs actual for past days (inverter log)', gPlan: 'plan', gTot: n => 'total, ' + n + ' days', gAct: 'actual', gMatch: 'match', gOut: 'unplanned',
-      gLogT: 'What changed in the schedule', gLogPub: 'published for tomorrow', gLogPubT: 'Tomorrow’s schedule published', gOffFor: d => d + ' without power', gAdd: 'Outage added', gDel: 'Outage cancelled', gLogSame: 'schedule refined, hours unchanged', gLogToday: 'for today', gLogTom: 'for tomorrow', gLogNone: 'no outages',
+      gLogT: 'What changed in the schedule', gLogPub: 'published for tomorrow', gLogPubT: 'Tomorrow’s schedule published', gOffFor: d => d + ' without power', gAdd: 'Outage added', gDel: 'Outage cancelled', gLogSame: 'schedule refined, hours unchanged', gLogMore: n => n + ' more change' + (n === 1 ? '' : 's'), gLogToday: 'for today', gLogTom: 'for tomorrow', gLogNone: 'no outages',
       gChgN: 'Outage schedule changed', gPubN: 'Tomorrow’s schedule published', gChgBody: 'Open the page to see it',
       nUnpl: 'No power against the schedule', nUnplSub: '60 min after power was due back or 30 min into an unplanned outage; with the operator’s notice if there is one',
       nSChg: 'Schedule changed', nSChgSub: 'changes for today or tomorrow and publication of tomorrow’s schedule',
@@ -1241,14 +1242,19 @@ footer a{color:inherit}
     const today = kyivDate(), tom = dayShift(today, 1);
     const L = (window.KstarAndroid ? APPLOG || [] : gpvLogGet()).filter(e => e.d === today || e.d === tom).sort((x, y) => y.at - x.at).slice(0, 8);
     if (!L.length) return '';
-    return '<div class="glog"><div class="gl">' + t('gLogT') + '</div>' + L.map(e => {
+    const rows = L.map(e => {
       const when = (new Intl.DateTimeFormat('sv-SE', {timeZone: stTz()}).format(new Date(e.at)) === today ? '' : dmy(e.at) + ' ') + hm(e.at);
       const off = gpvMin(e.b).reduce((x, y) => x + y, 0);
       const what = e.k === 'pub' ? t('gLogPubT') + ': ' + (off ? t('gOffFor', durS(off)) : t('gLogNone'))
         : (gpvDiff(e.a, e.b) || t('gLogSame'));
       return '<div><b>' + when + '</b> · ' + (e.d === tom && e.k !== 'pub' ? t('gLogTom') + ': ' : '') + what + '</div>';
-    }).join('') + '</div>';
+    });
+    // видно лише найсвіжішу зміну, решта згорнута (стан розгортання переживає щохвилинне перемальовування)
+    const more = rows.length > 1 ? '<details class="glmore"' + (GLOG_OPEN ? ' open' : '') + '><summary>' + t('gLogMore', rows.length - 1) + '</summary>' + rows.slice(1).join('') + '</details>' : '';
+    return '<div class="glog"><div class="gl">' + t('gLogT') + '</div>' + rows[0] + more + '</div>';
   }
+  let GLOG_OPEN = false;
+  document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('glmore')) GLOG_OPEN = e.target.open; }, true);
   async function loadGpv(force) {
     const cfg = gpvCfg();
     gpvToApp(cfg);

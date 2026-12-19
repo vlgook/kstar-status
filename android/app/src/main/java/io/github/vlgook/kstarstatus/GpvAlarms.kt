@@ -206,6 +206,17 @@ object GpvAlarms {
         }
     }
 
+    /** Графік на сьогодні для високого віджета: 48 півгодин (true – без світла) і частка доби, що минула. */
+    fun todaySlots(ctx: Context): Pair<BooleanArray, Double>? {
+        val (outs, _) = plan(ctx) ?: return null
+        val d0 = java.time.LocalDate.now(KYIV).atStartOfDay(KYIV).toInstant().toEpochMilli()
+        val off = BooleanArray(48) { i ->
+            val a = d0 + i * 1_800_000L; val b = a + 1_800_000L
+            outs.any { minOf(it[1], b) - maxOf(it[0], a) >= 900_000L }
+        }
+        return off to (System.currentTimeMillis() - d0) / 86_400_000.0
+    }
+
     /** Журнал змін для сторінки статусів. */
     fun log(ctx: Context): org.json.JSONArray = try { org.json.JSONArray(prefs(ctx).getString("log", "[]")) } catch (e: Exception) { org.json.JSONArray() }
 
