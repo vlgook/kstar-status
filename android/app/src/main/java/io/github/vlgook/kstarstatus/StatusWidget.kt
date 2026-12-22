@@ -19,7 +19,8 @@ import kotlin.math.roundToInt
 
 /** Віджет на головному екрані: мережа є/немає і з якого часу, SoC, запас автономності. */
 class StatusWidget : AppWidgetProvider() {
-    private data class Pal(val bg: Int, val ink: Int, val mute: Int, val ok: Int, val off: Int, val warn: Int)
+    private data class Pal(val bg: Int, val ink: Int, val mute: Int, val ok: Int, val off: Int, val warn: Int,
+                           val okBg: Int, val offBg: Int, val okInk: Int, val offInk: Int, val tonal: Int)
 
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
@@ -40,6 +41,18 @@ class StatusWidget : AppWidgetProvider() {
             if (ids.isNotEmpty()) render(ctx, mgr, ids)
             val tall = mgr.getAppWidgetIds(ComponentName(ctx, StatusWidgetTall::class.java))
             if (tall.isNotEmpty()) render(ctx, mgr, tall, true)
+        }
+
+        /** Кільце заряду, як на сторінці статусів: доріжка й дуга від 12 години за годинниковою стрілкою. */
+        private fun ringBitmap(pct: Int, col: Int, track: Int): android.graphics.Bitmap {
+            val n = 192; val sw = 20f
+            val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(bmp)
+            val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = sw }
+            val r = android.graphics.RectF(sw / 2, sw / 2, n - sw / 2, n - sw / 2)
+            pt.color = track; c.drawArc(r, 0f, 360f, false, pt)
+            if (pct > 0) { pt.color = col; pt.strokeCap = android.graphics.Paint.Cap.ROUND; c.drawArc(r, -90f, 360f * pct / 100f, false, pt) }
+            return bmp
         }
 
         /** Смуга графіка відключень на сьогодні: 48 півгодинних клітинок, позначка «зараз», підписи годин. */
@@ -81,30 +94,36 @@ class StatusWidget : AppWidgetProvider() {
             val cfg = Settings.load(ctx)
             val dark = when (cfg.theme) { "dark" -> true; "light" -> false
                 else -> (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES }
-            val P = if (dark) Pal(0xFF15181B.toInt(), 0xFFECEEF0.toInt(), 0xFF8B9097.toInt(), 0xFF33C37F.toInt(), 0xFFFF6247.toInt(), 0xFFF2A830.toInt())
-                    else Pal(0xFFFFFFFF.toInt(), 0xFF16181A.toInt(), 0xFF696D72.toInt(), 0xFF16884F.toInt(), 0xFFCF3A22.toInt(), 0xFFB57404.toInt())
+            // ті самі кольори, що на сторінці статусів (Material You, світла й темна теми)
+            val P = if (dark) Pal(0xFF191C22.toInt(), 0xFFECEEF2.toInt(), 0xFF9AA1AD.toInt(), 0xFF3DDC8A.toInt(), 0xFFFF6247.toInt(), 0xFFF2A830.toInt(),
+                        0xFF12301F.toInt(), 0xFF3A1712.toInt(), 0xFF7FF0B4.toInt(), 0xFFFFB3A5.toInt(), 0xFF252A33.toInt())
+                    else Pal(0xFFFFFFFF.toInt(), 0xFF15171C.toInt(), 0xFF5D6370.toInt(), 0xFF16884F.toInt(), 0xFFCF3A22.toInt(), 0xFFB57404.toInt(),
+                        0xFFD9F2E3.toInt(), 0xFFFBE1DC.toInt(), 0xFF0F5E36.toInt(), 0xFF8F2212.toInt(), 0xFFE3E8F4.toInt())
             val accent = try { Color.parseColor(cfg.accent) } catch (e: Exception) { 0xFF2459D6.toInt() }
             v.setInt(R.id.bg, "setColorFilter", P.bg)
             v.setInt(R.id.bg, "setImageAlpha", (cfg.opacity * 255 / 100).coerceIn(0, 255))
-            for (id in intArrayOf(R.id.name, R.id.upd, R.id.since, R.id.detail)) v.setTextColor(id, P.mute)
+            for (id in intArrayOf(R.id.name, R.id.upd, R.id.detail)) v.setTextColor(id, P.mute)
             v.setTextColor(R.id.runtime, P.ink)
-            if (Build.VERSION.SDK_INT >= 31) {
-                v.setColorStateList(R.id.bar, "setProgressTintList", ColorStateList.valueOf(accent))
-                v.setColorStateList(R.id.bar, "setProgressBackgroundTintList", ColorStateList.valueOf(P.mute))
+            v.setTextColor(R.id.soc, P.ink)
+            // картка стану мережі: тло й кружечок з блискавкою за станом
+            fun pill(bg: Int, ic: Int, txt: Int) {
+                v.setInt(R.id.pillBg, "setColorFilter", bg)
+                v.setInt(R.id.icBg, "setColorFilter", ic)
+                v.setTextColor(R.id.state, txt); v.setTextColor(R.id.since, txt)
             }
+            pill(P.tonal, P.mute, P.ink)
             val ink = P.ink
             val mute = P.mute
             v.setTextViewText(R.id.name, s.optString("name", "KSTAR").ifEmpty { "KSTAR" })
 
             if (st.token.isEmpty() || !s.has("cid")) {
                 v.setTextViewText(R.id.state, t("Відкрийте застосунок", "Open the app"))
-                v.setTextColor(R.id.state, ink)
                 v.setTextViewText(R.id.since, t("і увійдіть у KSTAR Sync", "and sign in to KSTAR Sync"))
                 v.setTextViewText(R.id.soc, "–")
                 v.setTextViewText(R.id.runtime, "")
                 v.setTextViewText(R.id.detail, "")
                 v.setTextViewText(R.id.upd, "")
-                v.setProgressBar(R.id.bar, 100, 0, false)
+                v.setImageViewBitmap(R.id.ring, ringBitmap(-1, accent, P.tonal))
                 if (tall) { v.setTextViewText(R.id.gpvLbl, ""); v.setViewVisibility(R.id.gpvImg, android.view.View.GONE) }
                 mgr.updateAppWidget(ids, v)
                 return
@@ -123,10 +142,10 @@ class StatusWidget : AppWidgetProvider() {
             val island = s.optBoolean("island")
 
             when {
-                st.authError -> { v.setTextViewText(R.id.state, t("Потрібно увійти знову", "Sign in again")); v.setTextColor(R.id.state, P.warn) }
-                !online -> { v.setTextViewText(R.id.state, t("Немає зв'язку з інвертором", "Inverter offline")); v.setTextColor(R.id.state, mute) }
-                island -> { v.setTextViewText(R.id.state, t("Мережі немає", "Grid down")); v.setTextColor(R.id.state, P.off) }
-                else -> { v.setTextViewText(R.id.state, t("Мережа є", "Grid on")); v.setTextColor(R.id.state, P.ok) }
+                st.authError -> { v.setTextViewText(R.id.state, t("Потрібно увійти знову", "Sign in again")); pill(P.tonal, P.warn, P.warn) }
+                !online -> { v.setTextViewText(R.id.state, t("Немає зв'язку з інвертором", "Inverter offline")); pill(P.tonal, P.mute, P.ink) }
+                island -> { v.setTextViewText(R.id.state, t("Мережі немає", "Grid down")); pill(P.offBg, P.off, P.offInk) }
+                else -> { v.setTextViewText(R.id.state, t("Мережа є", "Grid on")); pill(P.okBg, P.ok, P.okInk) }
             }
 
             val since = s.optLong("since", 0)
@@ -142,11 +161,12 @@ class StatusWidget : AppWidgetProvider() {
             val soc = s.optDouble("soc", Double.NaN)
             if (soc.isNaN()) {
                 v.setTextViewText(R.id.soc, "–")
-                v.setProgressBar(R.id.bar, 100, 0, false)
+                v.setImageViewBitmap(R.id.ring, ringBitmap(-1, accent, P.tonal))
             } else {
                 v.setTextViewText(R.id.soc, "${soc.roundToInt()}%")
-                v.setTextColor(R.id.soc, when { soc < cfg.low2Pct -> P.off; soc < cfg.low1Pct -> P.warn; else -> accent })
-                v.setProgressBar(R.id.bar, 100, soc.roundToInt().coerceIn(0, 100), false)
+                val c = when { soc < cfg.low2Pct -> P.off; soc < cfg.low1Pct -> P.warn; else -> accent }
+                if (c != accent) v.setTextColor(R.id.soc, c)
+                v.setImageViewBitmap(R.id.ring, ringBitmap(soc.roundToInt().coerceIn(0, 100), c, P.tonal))
             }
 
             // запас: до межі розряду з інвертора при поточному навантаженні (як на сторінці статусів)
