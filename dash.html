@@ -296,9 +296,47 @@ footer a{color:inherit}
 .help h3{margin:16px 0 6px}
 .help p{margin:0 0 8px;font-size:14px;line-height:1.5}
 .help .ver{color:var(--mute);font-size:12px;margin-top:12px}
+.disc{position:fixed;inset:0;z-index:60;background:rgba(15,17,21,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.disc[hidden]{display:none}
+.disc .dbox{background:var(--card);color:var(--ink);border-radius:28px;max-width:440px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:12px;padding:22px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.disc .dh{display:flex;align-items:center;gap:12px}
+.disc .dic{width:44px;height:44px;border-radius:22px;background:var(--tonal);display:grid;place-items:center;flex:none}
+.disc .dic svg{width:24px;height:24px;fill:none;stroke:var(--batt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.disc .dt{font-size:18px;font-weight:700;line-height:1.25}.disc .dt small{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+.disc .dbody{overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.45}
+.disc .dl{display:flex;flex-direction:column;gap:6px}
+.disc .dl div{display:flex;gap:8px}.disc .dl div::before{content:'✓';color:var(--ok);font-weight:700}
+.disc .dn{font-size:12px;color:var(--mute)}
+.disc hr{border:0;height:1px;background:var(--line);margin:0}
+.disc .dbar{height:4px;border-radius:2px;background:var(--tonal);overflow:hidden}.disc .dbar i{display:block;height:100%;background:var(--batt);width:100%;transition:width 1s linear}
+.disc .dok{all:unset;cursor:pointer;height:48px;border-radius:24px;background:var(--batt);color:#fff;font-weight:600;font-size:15px;text-align:center}
+.disc .dok:focus-visible{outline:3px solid var(--navon);outline-offset:2px}
+.disc .dleft{font-size:11.5px;color:var(--mute);text-align:center}
 </style>
 </head>
 <body>
+<div class="disc" id="disc" hidden role="dialog" aria-modal="true" aria-labelledby="discT"><div class="dbox">
+  <div class="dh"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></span><div class="dt" id="discT">Перш ніж почати<small>Before you start</small></div></div>
+  <div class="dbody">
+    <div class="dl" lang="uk">
+      <div><span><b>Не зберігає логін і пароль.</b> Ви входите на сторінці KSTAR Sync, а застосунок бере лише ключ сесії, який видає портал.</span></div>
+      <div><span><b>Не керує інвертором</b> і не змінює його налаштувань. Він лише читає дані з порталу й показує аналітику.</span></div>
+      <div><span><b>Дані не передаються автору.</b> Вони йдуть лише між вашим пристроєм і KSTAR Sync, графіки відключень беруться з відкритих джерел.</span></div>
+      <p class="dn" style="margin:0">Це приватний безкоштовний проєкт власника станції, а не офіційний продукт KSTAR. Прогнози орієнтовні.</p>
+    </div>
+    <hr>
+    <div class="dl" lang="en">
+      <div><span><b>Does not store your login or password.</b> You sign in on the KSTAR Sync page; the app only uses the session key the portal issues.</span></div>
+      <div><span><b>Does not control the inverter</b> or change its settings. It only reads data from the portal and shows analytics.</span></div>
+      <div><span><b>Your data is not sent to the author.</b> It flows only between your device and KSTAR Sync; outage schedules come from open sources.</span></div>
+      <p class="dn" style="margin:0">A free private project by a station owner, not an official KSTAR product. Forecasts are approximate.</p>
+    </div>
+    <div class="dn">Автор / Author: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Володимир Гук / Volodymyr Huk</a></div>
+  </div>
+  <div class="dbar"><i id="discBar"></i></div>
+  <button class="dok" id="discOk">Зрозуміло · Got it (20)</button>
+  <div class="dleft" id="discLeft">Закриється само через 20 с · Closes by itself in 20 s</div>
+</div></div>
 <div class="wrap">
   <header>
     <div><h1 id="name">KSTAR</h1><select id="stSel" hidden></select><div class="upd" id="upd" data-i="loading">Завантаження…</div></div>
@@ -2354,6 +2392,24 @@ footer a{color:inherit}
     if (v === 'ch') setTimeout(() => ['chart', 'chartV', 'chartT'].forEach(id => { const c = window.Chart && Chart.getChart(id); if (c) c.resize(); }), 30);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { setTab(b.dataset.v); window.scrollTo(0, 0); }));
+
+  // перший запуск на пристрої: попередження про те, що застосунок робить і чого не робить (20 с, можна закрити одразу)
+  (() => {
+    let seen = false; try { seen = !!localStorage.getItem('kstarDisclaimer'); } catch (e) {}
+    const box = $('disc'); if (seen || !box) return;
+    let left = 20, timer = null;
+    const close = () => { clearInterval(timer); box.hidden = true; try { localStorage.setItem('kstarDisclaimer', String(Date.now())); } catch (e) {} };
+    const tick = () => {
+      $('discOk').textContent = 'Зрозуміло · Got it (' + left + ')';
+      $('discLeft').textContent = 'Закриється само через ' + left + ' с · Closes by itself in ' + left + ' s';
+      $('discBar').style.width = (left / 20 * 100) + '%';
+      if (left-- <= 0) close();
+    };
+    box.hidden = false; tick(); timer = setInterval(tick, 1000);
+    $('discOk').addEventListener('click', close);
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    setTimeout(() => { try { $('discOk').focus(); } catch (e) {} }, 50);
+  })();
   // свайп уліво/вправо на телефоні – сусідня закладка (як у застосунках Android)
   (() => {
     const ORDER = ['now', 'out', 'en', 'bat', 'ch'];
