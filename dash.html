@@ -334,8 +334,8 @@ footer a{color:inherit}
     <div class="dn">Автор / Author: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Володимир Гук / Volodymyr Huk</a></div>
   </div>
   <div class="dbar"><i id="discBar"></i></div>
-  <button class="dok" id="discOk">Зрозуміло · Got it (20)</button>
-  <div class="dleft" id="discLeft">Закриється само через 20 с · Closes by itself in 20 s</div>
+  <button class="dok" id="discOk">Зрозуміло · Got it (60)</button>
+  <div class="dleft" id="discLeft">Закриється само через 60 с · Closes by itself in 60 s</div>
 </div></div>
 <div class="wrap">
   <header>
@@ -2393,17 +2393,17 @@ footer a{color:inherit}
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { setTab(b.dataset.v); window.scrollTo(0, 0); }));
 
-  // перший запуск на пристрої: попередження про те, що застосунок робить і чого не робить (20 с, можна закрити одразу)
+  // перший запуск на пристрої: попередження про те, що застосунок робить і чого не робить (60 с, можна закрити одразу)
   (() => {
     const DISC_V = '1'; // підняти, коли зміниться суть попередження: тоді його побачать усі ще раз
     let seen = false; try { seen = localStorage.getItem('kstarDisclaimerV') === DISC_V; } catch (e) {}
     const box = $('disc'); if (seen || !box) return;
-    let left = 20, timer = null;
+    let left = 60, timer = null;
     const close = () => { clearInterval(timer); box.hidden = true; try { localStorage.setItem('kstarDisclaimerV', DISC_V); } catch (e) {} };
     const tick = () => {
       $('discOk').textContent = 'Зрозуміло · Got it (' + left + ')';
       $('discLeft').textContent = 'Закриється само через ' + left + ' с · Closes by itself in ' + left + ' s';
-      $('discBar').style.width = (left / 20 * 100) + '%';
+      $('discBar').style.width = (left / 60 * 100) + '%';
       if (left-- <= 0) close();
     };
     box.hidden = false; tick(); timer = setInterval(tick, 1000);
