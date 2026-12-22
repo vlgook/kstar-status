@@ -77,6 +77,27 @@ object Notifier {
             e.putBoolean("offNotified", false).remove("offStart")
         }
 
+        // світло є, але до наступного відключення за графіком батарея не встигне зарядитися (менше 80%)
+        if (!island && cfg.chgWarn) try {
+            val plan = GpvAlarms.plan(ctx)
+            val soc = s.optDouble("soc", Double.NaN); val cap = s.optDouble("cap", 0.0)
+            val chg = s.optDouble("chgW", 1500.0).takeIf { it > 100 } ?: 1500.0
+            val tgt = s.optDouble("tgt", 100.0); val load = s.optDouble("load", 0.0); val floor = s.optDouble("floor", 10.0)
+            val nxt = plan?.first?.filter { it[0] > now }?.minByOrNull { it[0] }
+            if (nxt != null && !soc.isNaN() && cap > 0 && p.getLong("chgWarnA", 0) != nxt[0]) {
+                val atA = minOf(maxOf(soc, tgt), soc + chg * (nxt[0] - now) / 3_600_000.0 / (cap * 1000) * 100)
+                if (atA < 80 && atA < tgt - 5) {
+                    val atB = atA - load * (nxt[1] - nxt[0]) / 3_600_000.0 / (cap * 1000) * 100
+                    val a = hm.format(Instant.ofEpochMilli(nxt[0])); val b = hm.format(Instant.ofEpochMilli(nxt[1])).let { if (it == "00:00") "24:00" else it }
+                    val tail = if (load > 20 && atB <= floor + 2) t(" Її може не вистачити до кінця відключення о $b.", " It may not last until the outage ends at $b.")
+                               else if (load > 20) t(" На кінець відключення о $b залишиться ≈ ${atB.roundToInt()}%.", " About ${atB.roundToInt()}% will be left when it ends at $b.") else ""
+                    post(ctx, 6, t("Батарея не встигне зарядитися", "Battery won’t fully charge"),
+                        t("До відключення о $a батарея зарядиться лише до ≈ ${atA.roundToInt()}%.", "By the outage at $a the battery will reach only ≈ ${atA.roundToInt()}%.") + tail, quiet)
+                    e.putLong("chgWarnA", nxt[0])
+                }
+            }
+        } catch (x: Exception) {}
+
         // мережі немає, хоча за графіком має бути: 60 хв після планового ввімкнення або 30 хв від початку позапланового відключення
         if (island && cfg.unpl) try {
             val plan = GpvAlarms.plan(ctx)
@@ -175,6 +196,8 @@ object Notifier {
 
     /** Сповіщення за графіком (з будильника GpvAlarms). */
     fun postSchedule(ctx: Context, title: String, text: String, silent: Boolean) = post(ctx, 30 + (title.hashCode() and 7), title, text, silent)
+
+    fun postWeekly(ctx: Context, title: String, text: String) = post(ctx, 50, title, text, Settings.load(ctx).isQuietNow())
 
     fun postGpvChange(ctx: Context, title: String, text: String, silent: Boolean) = post(ctx, 40, title, text, silent)
 

@@ -3,4 +3,7 @@
     <string name="app_name">KSTAR Статус</string>
     <string name="widget_name">KSTAR: мережа і батарея</string>
     <string name="widget_tall_name">KSTAR: мережа, батарея і графік</string>
+    <string name="sc_out">Відключення</string>
+    <string name="sc_ch">Графіки</string>
+    <string name="sc_live">Живий режим</string>
 </resources>

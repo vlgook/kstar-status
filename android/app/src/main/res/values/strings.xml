@@ -3,4 +3,7 @@
     <string name="app_name">KSTAR Status</string>
     <string name="widget_name">KSTAR: grid and battery</string>
     <string name="widget_tall_name">KSTAR: grid, battery and schedule</string>
+    <string name="sc_out">Outages</string>
+    <string name="sc_ch">Charts</string>
+    <string name="sc_live">Live mode</string>
 </resources>

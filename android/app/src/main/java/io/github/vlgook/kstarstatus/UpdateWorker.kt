@@ -1,6 +1,7 @@
 package io.github.vlgook.kstarstatus
 
 import android.content.Context
+import kotlin.math.roundToInt
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -54,6 +55,7 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             st.state = s
             st.authError = false
             Notifier.check(applicationContext, s)
+            try { weekly(applicationContext, st.token, cid, tz) } catch (e: Api.AuthException) { throw e } catch (e: Exception) {}
             st.lastError = ""
             StatusWidget.refreshAll(applicationContext)
             Result.success()
@@ -66,6 +68,42 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             StatusWidget.refreshAll(applicationContext)
             Result.retry()
         }
+    }
+
+    /** Неділя після 19:00: підсумок тижня (пн–нд) і порівняння з попереднім – одне сповіщення на тиждень. */
+    private fun weekly(ctx: Context, token: String, cid: String, tz: String) {
+        if (!Settings.load(ctx).weekly) return
+        val z = Api.zone(tz); val now = java.time.ZonedDateTime.now(z)
+        if (now.dayOfWeek != java.time.DayOfWeek.SUNDAY || now.hour < 19) return
+        val key = now.toLocalDate().toString()
+        val p = ctx.getSharedPreferences("kstar_notify", Context.MODE_PRIVATE)
+        if (p.getString("weekSent", "") == key) return
+        val api = Api(token)
+        fun week(endDay: java.time.LocalDate): Triple<Double, Double, Int> {
+            var off = 0.0; var kwh = 0.0; var n = 0
+            for (i in 0 until 7) api.daySummary(cid, endDay.minusDays(i.toLong()).toString())?.let { off += it.first; kwh += it.second; n++ }
+            return Triple(off, kwh, n)
+        }
+        p.edit().putString("weekSent", key).apply() // одна спроба на тиждень, навіть якщо даних замало
+        val cur = week(now.toLocalDate()); if (cur.third < 4) return
+        val prev = week(now.toLocalDate().minusDays(7))
+        val uk = Updater.isUk(ctx)
+        fun t(u: String, e: String) = if (uk) u else e
+        val dm = java.time.format.DateTimeFormatter.ofPattern("dd.MM")
+        val from = now.toLocalDate().minusDays(6).format(dm); val to = now.toLocalDate().format(dm)
+        val h = (cur.first / 60).roundToInt(); val pct = (cur.first / (cur.third * 1440) * 100).roundToInt()
+        var text = t("Без світла $h год ($pct% часу), батарея віддала ${cur.second.roundToInt()} кВт·год.",
+                     "Without power $h h ($pct% of the time), the battery gave ${cur.second.roundToInt()} kWh.")
+        if (prev.third >= 4) {
+            val ph = (prev.first / 60).roundToInt()
+            text += " " + when {
+                h > ph -> t("Це на ${h - ph} год більше, ніж минулого тижня.", "That is ${h - ph} h more than the week before.")
+                h < ph -> t("Це на ${ph - h} год менше, ніж минулого тижня.", "That is ${ph - h} h less than the week before.")
+                else -> t("Як і минулого тижня.", "Same as the week before.")
+            }
+        }
+        Notifier.postWeekly(ctx, t("Тиждень $from–$to", "Week $from–$to"), text)
+        p.edit().putString("weekSent", key).apply()
     }
 
     companion object {

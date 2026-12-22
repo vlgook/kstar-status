@@ -102,6 +102,7 @@ class MainActivity : ComponentActivity() {
             }
         })
 
+        pendingTab = intent?.getStringExtra("tab")
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(portal)
         UpdateWorker.schedule(applicationContext)
         Notifier.ensureChannel(applicationContext)
@@ -172,6 +173,7 @@ class MainActivity : ComponentActivity() {
                 fresh.put("at", System.currentTimeMillis())
                 st.state = fresh
                 Notifier.check(applicationContext, fresh)
+                goPending()
                 st.authError = false
                 StatusWidget.refreshAll(applicationContext)
             }
@@ -205,6 +207,19 @@ class MainActivity : ComponentActivity() {
             }
             .setNegativeButton(if (uk) "Пізніше" else "Later", null)
             .show()
+    }
+
+    // ярлик з іконки застосунку: закладка або живий режим; виконуємо, щойно сторінка статусів готова (прислала summary)
+    private var pendingTab: String? = null
+    private fun goPending() {
+        val v = pendingTab ?: return
+        if (v !in setOf("now", "out", "en", "bat", "ch", "live")) { pendingTab = null; return }
+        pendingTab = null
+        web.post { web.evaluateJavascript("window.__kstarGo && window.__kstarGo('" + v + "')", null) }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra("tab")?.let { pendingTab = it; goPending() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

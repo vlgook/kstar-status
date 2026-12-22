@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- довге натискання на іконку: одразу потрібна закладка або живий режим -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="out" android:enabled="true" android:icon="@drawable/sc_out"
+        android:shortcutShortLabel="@string/sc_out">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.vlgook.kstarstatus"
+            android:targetClass="io.github.vlgook.kstarstatus.MainActivity">
+            <extra android:name="tab" android:value="out" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="ch" android:enabled="true" android:icon="@drawable/sc_ch"
+        android:shortcutShortLabel="@string/sc_ch">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.vlgook.kstarstatus"
+            android:targetClass="io.github.vlgook.kstarstatus.MainActivity">
+            <extra android:name="tab" android:value="ch" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="live" android:enabled="true" android:icon="@drawable/sc_live"
+        android:shortcutShortLabel="@string/sc_live">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.vlgook.kstarstatus"
+            android:targetClass="io.github.vlgook.kstarstatus.MainActivity">
+            <extra android:name="tab" android:value="live" />
+        </intent>
+    </shortcut>
+</shortcuts>

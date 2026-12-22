@@ -237,7 +237,7 @@ header > div:first-child{min-width:0}
 .tli:last-child .tln{visibility:hidden}
 .tli .tb{flex:1;min-width:0;padding-bottom:10px}
 .tli .tt{display:flex;justify-content:space-between;gap:8px}.tli .tt b{font-size:15px}.tli .tt em{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
-.tli .ts{font-size:12px;color:var(--mute)}
+.tli .ts{font-size:12px;color:var(--mute)}.tli .tsw{color:var(--off);font-weight:600}
 .tli.past .tt b{color:var(--mute)}
 .tli.now .td{width:14px;height:14px;opacity:1;background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg);margin-top:3px}
 .tli.now.off .td{background:var(--off);box-shadow:0 0 0 4px var(--off-bg)}
@@ -489,6 +489,8 @@ footer a{color:inherit}
       gFactT: 'План і факт за минулі дні (за журналом інвертора)', gPlan: 'план', gTot: n => 'разом за ' + n + ' дн.', gAct: 'факт', gMatch: 'збіг', gOut: 'поза графіком',
       gLogT: 'Що змінилось у графіку', gLogPub: 'опубліковано на завтра', gLogPubT: 'Опубліковано графік на завтра', gOffFor: d => 'без світла ' + d, gAdd: 'Додано відключення', gDel: 'Скасовано відключення', gLogSame: 'уточнено графік без зміни годин', gLogMore: n => 'ще ' + n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'зміна' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'зміни' : 'змін'), gLogToday: 'на сьогодні', gLogTom: 'на завтра', gLogNone: 'без відключень',
       gChgN: 'Графік відключень змінено', gPubN: 'Опубліковано графік на завтра', gChgBody: 'Відкрийте сторінку, щоб переглянути',
+      nChgW: 'Батарея не встигне зарядитися', nChgWSub: 'якщо до наступного відключення за графіком вона зарядиться менше ніж до 80%',
+      nWeek: 'Тижневий підсумок', nWeekSub: 'у неділю ввечері: години без світла, енергія з батареї, порівняння з минулим тижнем',
       nUnpl: 'Світла немає всупереч графіку', nUnplSub: 'через 60 хв після планового ввімкнення або 30 хв позапланового відключення; з повідомленням оператора, якщо воно є',
       nSChg: 'Графік змінився', nSChgSub: 'зміни на сьогодні чи завтра і публікація графіка на завтра',
       gFactSoon: 'Порівняння плану з фактом з’явиться з завтрашнього дня: сторінка запам’ятовує графік кожного дня.',
@@ -500,7 +502,7 @@ footer a{color:inherit}
       autoLbl: 'Запас батареї', chgLbl: 'До кінця заряду',
       tlHead: q => 'Сьогодні за графіком · ' + q, tlOff: d => 'без світла ' + d, tlOut: 'відключення', tlPast: 'минуло',
       tlNow: h => 'Зараз, ' + h, tlGrid: s => 'світло є, батарея ' + s, tlNoGrid: s => 'мережі немає, батарея ' + s,
-      tlLight: 'світло', tlTill: h => 'до ' + h, tlPlanOff: 'за графіком відключення', tlIn: d => 'через ' + d, tlTom: 'Завтра', tlTomNo: 'графік ще не опубліковано', tlNoOut: 'без відключень',
+      tlLight: 'світло', fcEnd: p => 'на кінець ≈ ' + p + '%', fcAt: (h, p) => 'на ' + h + ' ≈ ' + p + '%', fcFloor: h => 'батареї вистачить до ' + h, fcChg: p => 'зарядиться до ≈ ' + p + '%', tlTill: h => 'до ' + h, tlPlanOff: 'за графіком відключення', tlIn: d => 'через ' + d, tlTom: 'Завтра', tlTomNo: 'графік ще не опубліковано', tlNoOut: 'без відключень',
       tbNow: 'Зараз', tbOut: 'Відключення', tbEn: 'Енергія', tbBat: 'Батарея', tbCh: 'Графіки',
       today: 'сьогодні', tomorrow: 'завтра',
       fcNext: w => 'Наступне відключення, ймовірно: ' + w + '.', fcNextWeak: w => 'Можливе відключення: ' + w + '.',
@@ -606,6 +608,8 @@ footer a{color:inherit}
       gFactT: 'Plan vs actual for past days (inverter log)', gPlan: 'plan', gTot: n => 'total, ' + n + ' days', gAct: 'actual', gMatch: 'match', gOut: 'unplanned',
       gLogT: 'What changed in the schedule', gLogPub: 'published for tomorrow', gLogPubT: 'Tomorrow’s schedule published', gOffFor: d => d + ' without power', gAdd: 'Outage added', gDel: 'Outage cancelled', gLogSame: 'schedule refined, hours unchanged', gLogMore: n => n + ' more change' + (n === 1 ? '' : 's'), gLogToday: 'for today', gLogTom: 'for tomorrow', gLogNone: 'no outages',
       gChgN: 'Outage schedule changed', gPubN: 'Tomorrow’s schedule published', gChgBody: 'Open the page to see it',
+      nChgW: 'Battery won’t fully charge', nChgWSub: 'if it will be below 80% when the next scheduled outage starts',
+      nWeek: 'Weekly summary', nWeekSub: 'on Sunday evening: hours without power, energy from the battery, compared with the previous week',
       nUnpl: 'No power against the schedule', nUnplSub: '60 min after power was due back or 30 min into an unplanned outage; with the operator’s notice if there is one',
       nSChg: 'Schedule changed', nSChgSub: 'changes for today or tomorrow and publication of tomorrow’s schedule',
       gFactSoon: 'Plan vs actual appears from tomorrow: the page stores each day’s schedule.',
@@ -617,7 +621,7 @@ footer a{color:inherit}
       autoLbl: 'Battery runtime', chgLbl: 'Until charged',
       tlHead: q => 'Today by the schedule · ' + q, tlOff: d => d + ' without power', tlOut: 'outage', tlPast: 'done',
       tlNow: h => 'Now, ' + h, tlGrid: s => 'grid on, battery ' + s, tlNoGrid: s => 'grid down, battery ' + s,
-      tlLight: 'power on', tlTill: h => 'till ' + h, tlPlanOff: 'scheduled outage', tlIn: d => 'in ' + d, tlTom: 'Tomorrow', tlTomNo: 'schedule not published yet', tlNoOut: 'no outages',
+      tlLight: 'power on', fcEnd: p => '≈ ' + p + '% at the end', fcAt: (h, p) => '≈ ' + p + '% at ' + h, fcFloor: h => 'battery lasts till ' + h, fcChg: p => 'charges to ≈ ' + p + '%', tlTill: h => 'till ' + h, tlPlanOff: 'scheduled outage', tlIn: d => 'in ' + d, tlTom: 'Tomorrow', tlTomNo: 'schedule not published yet', tlNoOut: 'no outages',
       tbNow: 'Now', tbOut: 'Outages', tbEn: 'Energy', tbBat: 'Battery', tbCh: 'Charts',
       today: 'today', tomorrow: 'tomorrow',
       fcNext: w => 'Next outage, likely: ' + w + '.', fcNextWeak: w => 'Possible outage: ' + w + '.',
@@ -730,7 +734,7 @@ footer a{color:inherit}
     return {t: oldest, exact: false};
   }
   // застосунок для Android: передаємо коротке зведення для віджета на головному екрані
-  let SUMM = null, SINCE = null;
+  let SUMM = null, SINCE = null, FCS = null;
   function pushSummary() {
     if (!window.KstarAndroid || !SUMM) return;
     const o = Object.assign({}, SUMM, SINCE && SINCE.island === SUMM.island ? {since: SINCE.t, sinceExact: SINCE.exact} : {});
@@ -1536,13 +1540,30 @@ footer a{color:inherit}
     let h = '';
     runs.filter(r => r[1] <= now).forEach(r => { h += it('past', rng(r), t('tlOut'), t('tlPast')); });
     const cur = runs.find(r => r[0] <= now && now < r[1]);
-    h += it('now' + (ISL ? ' off' : ''), t('tlNow', hm(now)), t(ISL ? 'tlNoGrid' : 'tlGrid', socTxt), cur ? (ISL ? t('tlTill', hmEnd(cur[1])) : t('tlPlanOff')) : '');
-    // попереду: відключення, а між ними – проміжки зі світлом, щоб стрічка йшла без пропусків
+    // прогноз заряду вздовж дня: у відключення – розряд із середнім навантаженням до межі з інвертора,
+    // зі світлом – заряд типовою для цієї станції потужністю до цільового рівня
+    const F = FCS; let sim = F ? F.soc : null, simT = now;
+    const pctH = w => w / (F.kwh * 1000) * 100;
+    const step = (to, off, at) => {
+      if (sim == null || to <= simT) return '';
+      const hrs = (to - simT) / 3600e3; let out;
+      if (off) {
+        const need = (sim - F.floor) / pctH(F.load);
+        if (need < hrs) { out = '<span class="tsw">' + t('fcFloor', hm(simT + need * 3600e3)) + '</span>'; sim = F.floor; }
+        else { sim -= hrs * pctH(F.load); out = at ? t('fcAt', hmEnd(to), nf(sim)) : t('fcEnd', nf(sim)); }
+      } else { const was = sim; if (sim < F.tgt) sim = Math.min(F.tgt, sim + hrs * pctH(F.chg)); out = sim > was + 0.5 ? t('fcChg', nf(sim)) : ''; }
+      simT = to; return out ? ' · ' + out : '';
+    };
     const ahead = runs.filter(r => r[0] > now), endDay = dayStart(tom);
-    const light = (a, b) => { if (b - a >= 60000) h += it('on', hm(a) + '–' + hmEnd(b), t('tlLight') + ' · ' + durS((b - a) / 60000), ''); };
+    // зараз відключення поза графіком: обережно рахуємо, що світла не буде до наступної події графіка
+    const nowF = cur ? step(cur[1], true) : ISL ? step(ahead.length ? ahead[0][0] : endDay, true, true) : step(ahead.length ? ahead[0][0] : endDay, false);
+    h += it('now' + (ISL ? ' off' : ''), t('tlNow', hm(now)), t(ISL ? 'tlNoGrid' : 'tlGrid', socTxt) + nowF, cur ? (ISL ? t('tlTill', hmEnd(cur[1])) : t('tlPlanOff')) : '');
+    // попереду: відключення, а між ними – проміжки зі світлом, щоб стрічка йшла без пропусків
+    const light = (a, b) => { if (b - a >= 60000) { const f = step(b, false); h += it('on', hm(a) + '–' + hmEnd(b), t('tlLight') + ' · ' + durS((b - a) / 60000) + f, ''); } };
     if (cur && ahead.length) light(cur[1], ahead[0][0]);
     ahead.forEach((r, i) => {
-      h += it(i ? 'fut' : 'next', rng(r), t('tlOut') + ' · ' + durS((r[1] - r[0]) / 60000), i ? '' : t('tlIn', dur((r[0] - now) / 60000)));
+      const f = step(r[1], true);
+      h += it(i ? 'fut' : 'next', rng(r), t('tlOut') + ' · ' + durS((r[1] - r[0]) / 60000) + f, i ? '' : t('tlIn', dur((r[0] - now) / 60000)));
       light(r[1], i + 1 < ahead.length ? ahead[i + 1][0] : endDay);
     });
     if (cur && !ahead.length) light(cur[1], endDay);
@@ -1978,6 +1999,15 @@ footer a{color:inherit}
     const usable = Math.max(0, (soc - MINS) / 100 * BATT_KWH);
     RT_H = island && AV.load > 20 ? usable * 1000 / AV.load : null;
     ISL = island;
+    // типова потужність заряду від мережі: 80-й перцентиль заряду за сьогодні (без «хвоста» біля повної батареї); пам'ятаємо між днями
+    const CHGW = (() => {
+      const T = (hist && hist.title) || [], D = (hist && hist.dataList) || [], iV = T.indexOf('Battery Voltage'), iI = T.indexOf('Battery Current');
+      const cp = iV >= 0 && iI >= 0 ? D.map(r => -(Number(r[iV]) || 0) * (Number(r[iI]) || 0)).filter(x => x > 150).sort((a, b) => a - b) : [];
+      const k = 'kstarChgW_' + ST.id;
+      if (cp.length >= 3) { const v = cp[Math.floor(cp.length * 0.8)]; LS.set(k, String(Math.round(v))); return v; }
+      return Number(LS.get(k)) || 1500;
+    })();
+    FCS = AV.load > 20 ? {soc, load: AV.load, chg: CHGW, floor: MINS, tgt: chgTarget(false), kwh: BATT_KWH} : null;
     if (AV.load > 20) {
       const h = usable * 1000 / AV.load;
       $('autoH').textContent = '≈ ' + (h >= 48 ? Math.round(h / 24) + ' ' + t('dD') : h >= 10 ? Math.round(h) + ' ' + t('dH') : dur(h * 60));
@@ -2201,7 +2231,7 @@ footer a{color:inherit}
     $('dev').textContent = [ver['Inverter Model'], ver['Battery Name']].filter(Boolean).join(' · ');
     checkEvents({grid: island ? 0 : 1, soc: Math.round(soc), load: Math.round(load), online: online});
     SUMM = {sid: ST.id, cid: ST.cid, name: ST.name || 'KSTAR', tz: stTz(), lang: LANG, island: island, online: online, tData: tData,
-      soc: soc, load: AV.load, batt: batt, floor: MINS, cap: BATT_KWH, at: Date.now()};
+      soc: soc, load: AV.load, batt: batt, floor: MINS, cap: BATT_KWH, chgW: FCS ? Math.round(FCS.chg) : null, tgt: chgTarget(false), at: Date.now()};
     pushSummary();
     return {island: island, tData: tData, alarmStart: gridF.length ? gridF[0] : null};
   }
@@ -2264,6 +2294,8 @@ footer a{color:inherit}
       row(t('nSOn'), t('nSOnSub'), chk('nSOnOn', c.schedOn !== false)) +
       row(t('nSChg'), t('nSChgSub'), chk('nSChgOn', c.schedChg !== false)) +
       row(t('nUnpl'), t('nUnplSub'), chk('nUnplOn', c.unpl !== false)) +
+      row(t('nChgW'), t('nChgWSub'), chk('nChgWOn', c.chgWarn !== false)) +
+      row(t('nWeek'), t('nWeekSub'), chk('nWeekOn', c.weekly !== false)) +
       row(t('nQuiet'), t('nQuietSub'), t('nFrom') + ' <input type="time" id="nQF" value="' + c.quietFrom + '"> ' + t('nTo') + ' <input type="time" id="nQT" value="' + c.quietTo + '">' + chk('nQOn', c.quiet)) +
       '<p class="upd">' + t('sFreq') + '</p>' +
       '<div class="sbtns"><button class="left" id="sTest">' + t('sTest') + '</button><button id="sCan">' + t('sCancel') + '</button><button class="pri" id="sOk">' + t('sSave') + '</button></div>';
@@ -2278,7 +2310,7 @@ footer a{color:inherit}
       low1: $('nLow1On').checked, low1Pct: clamp('nLow1P', 5, 90, 30), low2: $('nLow2On').checked, low2Pct: clamp('nLow2P', 5, 90, 15),
       full: $('nFullOn').checked, fullPct: clamp('nFullP', 50, 100, 95),
       quiet: $('nQOn').checked, quietFrom: $('nQF').value || '23:00', quietTo: $('nQT').value || '07:00',
-      schedOff: $('nSOffOn').checked, schedOn: $('nSOnOn').checked, schedChg: $('nSChgOn').checked, unpl: $('nUnplOn').checked, schedLead: clamp('nSLead', 5, 120, 30)});
+      schedOff: $('nSOffOn').checked, schedOn: $('nSOnOn').checked, schedChg: $('nSChgOn').checked, unpl: $('nUnplOn').checked, chgWarn: $('nChgWOn').checked, weekly: $('nWeekOn').checked, schedLead: clamp('nSLead', 5, 120, 30)});
     $('sCan').onclick = () => { sh.hidden = true; };
     sh.onclick = e => { if (e.target === sh) sh.hidden = true; };
     $('sTest').onclick = () => { try { window.KstarAndroid.postMessage(JSON.stringify({t: 'testNotify', d: collect()})); } catch (e) {} };
@@ -2320,6 +2352,8 @@ footer a{color:inherit}
     if (v === 'ch') setTimeout(() => ['chart', 'chartV', 'chartT'].forEach(id => { const c = window.Chart && Chart.getChart(id); if (c) c.resize(); }), 30);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { setTab(b.dataset.v); window.scrollTo(0, 0); }));
+  // ярлики застосунку Android: відкрити одразу потрібну закладку або живий режим
+  window.__kstarGo = v => { if (v === 'live') { if (!LIVE) $('lv').click(); setTab('now'); } else setTab(v); window.scrollTo(0, 0); };
   let tab0 = 'now'; try { tab0 = sessionStorage.getItem('kstarTab') || 'now'; } catch (e) {}
   setTab(tab0);
   // посилання «докладніше ↓» з рядка під станом мережі ведуть на закладку «Відключення»

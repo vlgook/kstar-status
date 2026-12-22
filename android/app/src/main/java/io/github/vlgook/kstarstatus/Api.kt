@@ -100,6 +100,25 @@ class Api(private val token: String) {
         return ds[ds.size / 2] to ds.size
     }
 
+    /** Підсумок дня за 5-хвилинною історією: хвилини без мережі й енергія з батареї, кВт·год. */
+    fun daySummary(cid: String, day: String): Pair<Double, Double>? {
+        val h = get("/residential/history/data/kse/list?deviceId=$cid&stime=$day") as? JSONObject ?: return null
+        val title = h.optJSONArray("title") ?: return null
+        val rows = h.optJSONArray("dataList") ?: return null
+        val names = (0 until title.length()).map { title.optString(it) }
+        val gi = names.indexOf("R-phase Grid Voltage"); val iv = names.indexOf("Battery Voltage"); val ii = names.indexOf("Battery Current")
+        if (gi < 0 || rows.length() == 0) return null
+        var off = 0.0; var kwh = 0.0
+        for (k in 0 until rows.length()) {
+            val r = rows.optJSONArray(k) ?: continue
+            if ((r.optString(gi).toDoubleOrNull() ?: 0.0) >= 50) continue
+            off += 5.0
+            val p = if (iv >= 0 && ii >= 0) (r.optString(iv).toDoubleOrNull() ?: 0.0) * (r.optString(ii).toDoubleOrNull() ?: 0.0) else 0.0
+            if (p > 0) kwh += p * 5 / 60 / 1000
+        }
+        return off to kwh
+    }
+
     /** Середнє навантаження за останні 10 хв: поточне значення + 5-хвилинні записи історії (як на сторінці статусів). */
     private fun avgLoad(cid: String, tz: String, tData: Long, now: Double): Double {
         if (tData <= 0) return now
