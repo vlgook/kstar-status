@@ -2395,10 +2395,11 @@ footer a{color:inherit}
 
   // перший запуск на пристрої: попередження про те, що застосунок робить і чого не робить (20 с, можна закрити одразу)
   (() => {
-    let seen = false; try { seen = !!localStorage.getItem('kstarDisclaimer'); } catch (e) {}
+    const DISC_V = '1'; // підняти, коли зміниться суть попередження: тоді його побачать усі ще раз
+    let seen = false; try { seen = localStorage.getItem('kstarDisclaimerV') === DISC_V; } catch (e) {}
     const box = $('disc'); if (seen || !box) return;
     let left = 20, timer = null;
-    const close = () => { clearInterval(timer); box.hidden = true; try { localStorage.setItem('kstarDisclaimer', String(Date.now())); } catch (e) {} };
+    const close = () => { clearInterval(timer); box.hidden = true; try { localStorage.setItem('kstarDisclaimerV', DISC_V); } catch (e) {} };
     const tick = () => {
       $('discOk').textContent = 'Зрозуміло · Got it (' + left + ')';
       $('discLeft').textContent = 'Закриється само через ' + left + ' с · Closes by itself in ' + left + ' s';
