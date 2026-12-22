@@ -2352,6 +2352,31 @@ footer a{color:inherit}
     if (v === 'ch') setTimeout(() => ['chart', 'chartV', 'chartT'].forEach(id => { const c = window.Chart && Chart.getChart(id); if (c) c.resize(); }), 30);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { setTab(b.dataset.v); window.scrollTo(0, 0); }));
+  // свайп уліво/вправо на телефоні – сусідня закладка (як у застосунках Android)
+  (() => {
+    const ORDER = ['now', 'out', 'en', 'bat', 'ch'];
+    let x0 = null, y0 = 0, t0 = 0;
+    document.addEventListener('touchstart', e => {
+      x0 = null;
+      if (e.touches.length !== 1 || !window.matchMedia('(max-width:600px)').matches) return;
+      const el = e.target;
+      // не перехоплюємо: графіки, таблиці з прокруткою, поля вводу, нижня шторка налаштувань
+      if (el.closest('canvas, input, select, textarea, .sheet:not([hidden]), .dnav, .seg, table, .gtab')) return;
+      let n = el; while (n && n !== document.body) { if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return; n = n.parentElement; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+    }, {passive: true});
+    document.addEventListener('touchend', e => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - t0 > 700) return;
+      const i = ORDER.indexOf(document.body.dataset.tab || 'now'), j = i + (dx < 0 ? 1 : -1);
+      if (j < 0 || j >= ORDER.length) return;
+      setTab(ORDER[j]); window.scrollTo(0, 0);
+      const w = document.querySelector('.wrap');
+      if (w && !matchMedia('(prefers-reduced-motion: reduce)').matches) w.animate([{transform: 'translateX(' + (dx < 0 ? 24 : -24) + 'px)', opacity: .4}, {transform: 'none', opacity: 1}], {duration: 180, easing: 'ease-out'});
+    }, {passive: true});
+  })();
   // ярлики застосунку Android: відкрити одразу потрібну закладку або живий режим
   window.__kstarGo = v => { if (v === 'live') { if (!LIVE) $('lv').click(); setTab('now'); } else setTab(v); window.scrollTo(0, 0); };
   let tab0 = 'now'; try { tab0 = sessionStorage.getItem('kstarTab') || 'now'; } catch (e) {}
