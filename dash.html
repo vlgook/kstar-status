@@ -2373,8 +2373,11 @@ footer a{color:inherit}
       const i = ORDER.indexOf(document.body.dataset.tab || 'now'), j = i + (dx < 0 ? 1 : -1);
       if (j < 0 || j >= ORDER.length) return;
       setTab(ORDER[j]); window.scrollTo(0, 0);
-      const w = document.querySelector('.wrap');
-      if (w && !matchMedia('(prefers-reduced-motion: reduce)').matches) w.animate([{transform: 'translateX(' + (dx < 0 ? 24 : -24) + 'px)', opacity: .4}, {transform: 'none', opacity: 1}], {duration: 180, easing: 'ease-out'});
+      // нова закладка в'їжджає з того боку, куди тягнули (шапку й нижню панель не рухаємо)
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.querySelectorAll('.wrap > *:not(header):not(#tabs):not(.sheet)').forEach(el => el.animate(
+          [{transform: 'translateX(' + (dx < 0 ? 45 : -45) + 'vw)', opacity: 0}, {transform: 'none', opacity: 1}],
+          {duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)'}));
     }, {passive: true});
   })();
   // ярлики застосунку Android: відкрити одразу потрібну закладку або живий режим
