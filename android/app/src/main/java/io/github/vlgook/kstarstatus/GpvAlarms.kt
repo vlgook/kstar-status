@@ -217,6 +217,39 @@ object GpvAlarms {
         return off to (System.currentTimeMillis() - d0) / 86_400_000.0
     }
 
+    /**
+     * Для високого віджета, як у застосунках графіків: «Світло є до 10:00 · далі без світла до 17:00»
+     * або «Без світла до 13:00 · далі світло до 18:00». null – графік не вибрано чи застарів.
+     */
+    fun spanText(ctx: Context, uk: Boolean): String? {
+        val (outs0, _) = plan(ctx) ?: return null
+        val outs = outs0.sortedBy { it[0] }
+        val p = prefs(ctx)
+        val days = (p.getString("planDays", "") ?: "").split(",")
+        val today = java.time.LocalDate.now(KYIV)
+        // кінець відомого графіка: опублікований завтрашній день або північ
+        val known = (if (today.plusDays(1).toString() in days) today.plusDays(2) else today.plusDays(1)).atStartOfDay(KYIV).toInstant().toEpochMilli()
+        val now = System.currentTimeMillis()
+        val hm = DateTimeFormatter.ofPattern("HH:mm").withZone(KYIV)
+        fun at(ms: Long): String {
+            if (ms >= known) return ""
+            val d = Instant.ofEpochMilli(ms).atZone(KYIV).toLocalDate()
+            val tm = hm.format(Instant.ofEpochMilli(ms))
+            return if (d == today) tm else (if (uk) "завтра " else "tomorrow ") + tm
+        }
+        fun till(ms: Long) = at(ms).let { if (it.isEmpty()) "" else (if (uk) " до " else " till ") + it }
+        val cur = outs.firstOrNull { now >= it[0] && now < it[1] }
+        return if (cur != null) {
+            val nxt = outs.firstOrNull { it[0] > cur[1] }
+            (if (uk) "Без світла" else "No power") + till(cur[1]) +
+                (if (cur[1] < known) " · " + (if (uk) "далі світло" else "then power") + till(nxt?.get(0) ?: known) else "")
+        } else {
+            val nxt = outs.firstOrNull { it[0] > now }
+            if (nxt == null) (if (uk) "Світло є, відключень за графіком більше немає" else "Power on, no more scheduled outages")
+            else (if (uk) "Світло є" else "Power on") + till(nxt[0]) + " · " + (if (uk) "далі без світла" else "then off") + till(nxt[1])
+        }
+    }
+
     /** Журнал змін для сторінки статусів. */
     fun log(ctx: Context): org.json.JSONArray = try { org.json.JSONArray(prefs(ctx).getString("log", "[]")) } catch (e: Exception) { org.json.JSONArray() }
 

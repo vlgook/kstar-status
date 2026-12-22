@@ -198,8 +198,11 @@ class StatusWidget : AppWidgetProvider() {
                 } else {
                     val (off, frac) = day
                     val n = off.count { it }
-                    v.setTextViewText(R.id.gpvLbl, t("Графік на сьогодні · ", "Today’s schedule · ") +
-                        (if (n == 0) t("без відключень", "no outages") else t("без світла ", "off ") + "${n / 2} " + t("год", "h") + (if (n % 2 == 1) " 30 " + t("хв", "min") else "")))
+                    // «Світло є до 10:00 · далі без світла до 17:00»; якщо не вдалося – підсумок дня
+                    val span = try { GpvAlarms.spanText(ctx, uk) } catch (e: Exception) { null }
+                    v.setTextColor(R.id.gpvLbl, P.ink)
+                    v.setTextViewText(R.id.gpvLbl, span ?: (t("Графік на сьогодні · ", "Today’s schedule · ") +
+                        (if (n == 0) t("без відключень", "no outages") else t("без світла ", "off ") + "${n / 2} " + t("год", "h") + (if (n % 2 == 1) " 30 " + t("хв", "min") else ""))))
                     v.setViewVisibility(R.id.gpvImg, android.view.View.VISIBLE)
                     v.setImageViewBitmap(R.id.gpvImg, scheduleBitmap(off, frac, P.off, (P.ok and 0x00FFFFFF) or 0x66000000, ink, mute))
                 }
