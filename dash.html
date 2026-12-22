@@ -241,7 +241,7 @@ header > div:first-child{min-width:0}
 .tli.past .tt b{color:var(--mute)}
 .tli.now .td{width:14px;height:14px;opacity:1;background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg);margin-top:3px}
 .tli.now.off .td{background:var(--off);box-shadow:0 0 0 4px var(--off-bg)}
-.tli.next .td{width:12px;height:12px;opacity:1;background:var(--off);margin-top:4px}.tli.fut .td{background:var(--off);opacity:.55}.tli.next .tt em{color:var(--off)}
+.tli.next .td{width:12px;height:12px;opacity:1;background:var(--off);margin-top:4px}.tli.fut .td{background:var(--off);opacity:.55}.tli.on .td{background:var(--ok);opacity:.6}.tli.next .tt em{color:var(--off)}
 .fcast a{color:var(--mute);font-size:13px;white-space:nowrap}
 .ofc{margin:2px 0 14px;font-size:14px}
 .gpv{margin:2px 0 16px;font-size:14px}
@@ -500,7 +500,7 @@ footer a{color:inherit}
       autoLbl: 'Запас батареї', chgLbl: 'До кінця заряду',
       tlHead: q => 'Сьогодні за графіком · ' + q, tlOff: d => 'без світла ' + d, tlOut: 'відключення', tlPast: 'минуло',
       tlNow: h => 'Зараз, ' + h, tlGrid: s => 'світло є, батарея ' + s, tlNoGrid: s => 'мережі немає, батарея ' + s,
-      tlTill: h => 'до ' + h, tlPlanOff: 'за графіком відключення', tlIn: d => 'через ' + d, tlTom: 'Завтра', tlTomNo: 'графік ще не опубліковано', tlNoOut: 'без відключень',
+      tlLight: 'світло', tlTill: h => 'до ' + h, tlPlanOff: 'за графіком відключення', tlIn: d => 'через ' + d, tlTom: 'Завтра', tlTomNo: 'графік ще не опубліковано', tlNoOut: 'без відключень',
       tbNow: 'Зараз', tbOut: 'Відключення', tbEn: 'Енергія', tbBat: 'Батарея', tbCh: 'Графіки',
       today: 'сьогодні', tomorrow: 'завтра',
       fcNext: w => 'Наступне відключення, ймовірно: ' + w + '.', fcNextWeak: w => 'Можливе відключення: ' + w + '.',
@@ -617,7 +617,7 @@ footer a{color:inherit}
       autoLbl: 'Battery runtime', chgLbl: 'Until charged',
       tlHead: q => 'Today by the schedule · ' + q, tlOff: d => d + ' without power', tlOut: 'outage', tlPast: 'done',
       tlNow: h => 'Now, ' + h, tlGrid: s => 'grid on, battery ' + s, tlNoGrid: s => 'grid down, battery ' + s,
-      tlTill: h => 'till ' + h, tlPlanOff: 'scheduled outage', tlIn: d => 'in ' + d, tlTom: 'Tomorrow', tlTomNo: 'schedule not published yet', tlNoOut: 'no outages',
+      tlLight: 'power on', tlTill: h => 'till ' + h, tlPlanOff: 'scheduled outage', tlIn: d => 'in ' + d, tlTom: 'Tomorrow', tlTomNo: 'schedule not published yet', tlNoOut: 'no outages',
       tbNow: 'Now', tbOut: 'Outages', tbEn: 'Energy', tbBat: 'Battery', tbCh: 'Charts',
       today: 'today', tomorrow: 'tomorrow',
       fcNext: w => 'Next outage, likely: ' + w + '.', fcNextWeak: w => 'Possible outage: ' + w + '.',
@@ -1537,7 +1537,15 @@ footer a{color:inherit}
     runs.filter(r => r[1] <= now).forEach(r => { h += it('past', rng(r), t('tlOut'), t('tlPast')); });
     const cur = runs.find(r => r[0] <= now && now < r[1]);
     h += it('now' + (ISL ? ' off' : ''), t('tlNow', hm(now)), t(ISL ? 'tlNoGrid' : 'tlGrid', socTxt), cur ? (ISL ? t('tlTill', hmEnd(cur[1])) : t('tlPlanOff')) : '');
-    runs.filter(r => r[0] > now).forEach((r, i) => { h += it(i ? 'fut' : 'next', rng(r), t('tlOut') + ' · ' + durS((r[1] - r[0]) / 60000), i ? '' : t('tlIn', dur((r[0] - now) / 60000))); });
+    // попереду: відключення, а між ними – проміжки зі світлом, щоб стрічка йшла без пропусків
+    const ahead = runs.filter(r => r[0] > now), endDay = dayStart(tom);
+    const light = (a, b) => { if (b - a >= 60000) h += it('on', hm(a) + '–' + hmEnd(b), t('tlLight') + ' · ' + durS((b - a) / 60000), ''); };
+    if (cur && ahead.length) light(cur[1], ahead[0][0]);
+    ahead.forEach((r, i) => {
+      h += it(i ? 'fut' : 'next', rng(r), t('tlOut') + ' · ' + durS((r[1] - r[0]) / 60000), i ? '' : t('tlIn', dur((r[0] - now) / 60000)));
+      light(r[1], i + 1 < ahead.length ? ahead[i + 1][0] : endDay);
+    });
+    if (cur && !ahead.length) light(cur[1], endDay);
     const ts = GPV.days[tom];
     h += it('tom', t('tlTom'), ts ? (gpvRuns(tom, ts.map(Number), 2).map(rng).join(', ') || t('tlNoOut')) : t('tlTomNo'), '');
     box.innerHTML = '<div class="tlh"><b>' + t('tlHead', String(cfg.g).replace(/^GPV/, '')) + '</b><span>' + (offMin ? t('tlOff', durS(offMin)) : t('tlNoOut')) + '</span></div>' + h;
