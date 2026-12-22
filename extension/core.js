@@ -117,6 +117,15 @@
       .catch(function (e) { try { w.close(); } catch (x) {} fail(e); });
   }
 
+  // до входу показуємо попередження (що застосунок робить і чого не робить); після входу його покаже сторінка статусів
+  var discLoaded = false;
+  function disclaimer() {
+    if (discLoaded) return; discLoaded = true;
+    var s = document.createElement('script');
+    s.src = 'https://vlgook.github.io/kstar-status/disclaimer.js?v=' + Math.floor(Date.now() / 600000);
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   function addButton() {
     if (!document.body || document.getElementById('kstar-status-btn')) return;
     var b = document.createElement('button');
@@ -138,6 +147,7 @@
     if (opened || isDash(document)) { clearInterval(timer); return; }
     if (!document.body) return;
     var tok = token(), onLogin = /\/login/i.test(location.pathname);
+    if (!tok || onLogin) disclaimer();
     // вікно з ярлика: досить, що токен з'явився (вхід могли виконати в сусідньому вікні порталу)
     if (auto) { if (tok) { clearInterval(timer); setTimeout(becomeStatus, 600); } return; }
     if (tok && !onLogin) {
