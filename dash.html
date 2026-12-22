@@ -19,6 +19,8 @@
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:15px/1.4 Inter,Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1000px;margin:0 auto;padding:16px 16px 32px}
+/* вміст, що в'їжджає при свайпі, не повинен розширювати сторінку (інакше смикається нижня панель) */
+html,body{overflow-x:clip}.wrap{overflow-x:clip}
 .tabs{display:none}
 /* вузькі екрани: розділи за закладками, панель закладок завжди зверху */
 @media (max-width:600px){
