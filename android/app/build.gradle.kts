@@ -51,4 +51,6 @@ dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
+    // play-services-wearable тягне старий fragment; ActivityResult API потребує fragment ≥ 1.3
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
 }
