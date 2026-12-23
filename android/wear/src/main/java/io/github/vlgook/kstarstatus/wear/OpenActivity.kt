@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import java.util.Locale
@@ -30,29 +31,40 @@ class OpenActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
-            val p = (resources.displayMetrics.widthPixels * 0.12f).toInt()
-            setPadding(p, p, p, p)
+            // круглий екран: по боках і зверху-знизу більші поля, щоб текст не обрізався
+            val w = resources.displayMetrics.widthPixels
+            setPadding((w * 0.13f).toInt(), (w * 0.16f).toInt(), (w * 0.13f).toInt(), (w * 0.2f).toInt())
         }
         val msg = TextView(this).apply {
             gravity = Gravity.CENTER
             setTextColor(0xFFECEEF2.toInt())
-            textSize = 14f
+            textSize = 13f
         }
         box.addView(msg)
-        setContentView(box)
+        // прокручування пальцем і коронкою
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(Color.BLACK)
+            isVerticalScrollBarEnabled = false
+            isFocusable = true
+            isFocusableInTouchMode = true
+            addView(box, android.view.ViewGroup.LayoutParams(-1, -2))
+        }
+        box.minimumHeight = resources.displayMetrics.heightPixels
+        setContentView(scroll)
+        scroll.requestFocus()
         if (fromTile) {
             msg.text = t("Відкриваю KSTAR Статус на телефоні…", "Opening KSTAR Status on the phone…")
             openOnPhone()
             Handler(Looper.getMainLooper()).postDelayed({ finish() }, 2500)
         } else {
-            msg.text = t("Додайте плитку «KSTAR Статус»: проведіть по циферблату вліво й натисніть «+» (на OnePlus і OPPO – у застосунку OHealth на телефоні).\n\nДані надходять із застосунку на телефоні.",
-                "Add the “KSTAR Status” tile: swipe left on the watch face and tap “+” (on OnePlus and OPPO – in the OHealth app on the phone).\n\nData comes from the phone app.")
+            msg.text = t("Додайте плитку «KSTAR Статус». На OnePlus і OPPO це робиться в OHealth на телефоні, на інших годинниках: свайп по циферблату вліво і «+».",
+                "Add the “KSTAR Status” tile. On OnePlus and OPPO use OHealth on the phone; on other watches swipe left on the watch face and tap “+”.")
             val btn = TextView(this).apply {
                 text = t("Відкрити на телефоні", "Open on phone")
                 gravity = Gravity.CENTER
                 setTextColor(Color.WHITE)
-                textSize = 14f
-                setPadding(24, 14, 24, 14)
+                textSize = 13f
+                setPadding(28, 16, 28, 16)
                 background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 60f; setColor(0xFF2459D6.toInt()) }
                 setOnClickListener { openOnPhone() }
             }
