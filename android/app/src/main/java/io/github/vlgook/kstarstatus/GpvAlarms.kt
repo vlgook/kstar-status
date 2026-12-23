@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter
 object GpvAlarms {
     private const val BASE_CODE = 500
     private const val MAX = 40
-    private val KYIV: ZoneId = try { ZoneId.of("Europe/Kyiv") } catch (e: Exception) { ZoneId.of("Europe/Kiev") }
+    val KYIV: ZoneId = try { ZoneId.of("Europe/Kyiv") } catch (e: Exception) { ZoneId.of("Europe/Kiev") }
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("kstar_gpv", Context.MODE_PRIVATE)
 
@@ -248,6 +248,13 @@ object GpvAlarms {
             if (nxt == null) (if (uk) "Світло є, відключень за графіком більше немає" else "Power on, no more scheduled outages")
             else (if (uk) "Світло є" else "Power on") + till(nxt[0]) + " · " + (if (uk) "далі без світла" else "then off") + till(nxt[1])
         }
+    }
+
+    /** Номер черги для підписів («4.1») або порожньо. */
+    fun queue(ctx: Context): String {
+        val p = prefs(ctx)
+        if ((p.getString("url", "") ?: "").isEmpty()) return ""
+        return Regex("\\d+(\\.\\d+)?").find(p.getString("g", "") ?: "")?.value ?: ""
     }
 
     /** Журнал змін для сторінки статусів. */

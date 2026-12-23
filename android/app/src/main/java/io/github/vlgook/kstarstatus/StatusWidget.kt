@@ -41,6 +41,8 @@ class StatusWidget : AppWidgetProvider() {
             if (ids.isNotEmpty()) render(ctx, mgr, ids)
             val tall = mgr.getAppWidgetIds(ComponentName(ctx, StatusWidgetTall::class.java))
             if (tall.isNotEmpty()) render(ctx, mgr, tall, true)
+            // плитка на годиннику (Wear OS) оновлюється разом із віджетами
+            WearSync.push(ctx)
         }
 
         /** Кільце заряду, як на сторінці статусів: доріжка й дуга від 12 години за годинниковою стрілкою. */

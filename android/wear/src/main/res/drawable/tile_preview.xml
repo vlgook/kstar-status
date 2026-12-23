@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- прев'ю плитки у списку плиток: кільце заряду з блискавкою -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp" android:height="192dp"
+    android:viewportWidth="192" android:viewportHeight="192">
+    <path android:fillColor="#FF000000" android:pathData="M96,0a96,96 0 1,0 0.01,0z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF252A33" android:strokeWidth="12"
+        android:pathData="M96,46a50,50 0 1,0 0.01,0z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF6A96FF" android:strokeWidth="12" android:strokeLineCap="round"
+        android:pathData="M96,46a50,50 0 1,1 -47.55,65.45" />
+    <path android:fillColor="#FFECEEF2" android:pathData="M100,72 L84,98 L95,98 L91,120 L108,92 L97,92 Z" />
+</vector>
