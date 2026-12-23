@@ -96,6 +96,14 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 
 The APK is built by GitHub Actions (`.github/workflows/android.yml`); the code is in `android/`.
 
+### Wear OS watch (tile)
+
+A separate app for Wear OS 3+ watches (tested on OnePlus Watch 4): a tile with grid state, battery ring, home and battery power, the next scheduled change and today's schedule bar. The watch does not go online itself: the phone app sends the data whenever it refreshes the widget (about every 15 minutes), so the phone needs to be nearby and connected to the watch.
+
+1. Update the phone app to 2.7.0 or newer.
+2. Download `KSTAR-Status-Wear.apk` from the [latest release](https://github.com/vlgook/kstar-status/releases/latest) and install it on the watch with Wear Installer (or `adb install` over Wi-Fi).
+3. On the watch, swipe left on the watch face, tap "+" and add the "KSTAR Status" tile. Tapping the tile opens the app on the phone.
+
 ## Ideas for KSTAR Sync
 
 Things that turned out to be useful in daily life and could live in the official apps:
