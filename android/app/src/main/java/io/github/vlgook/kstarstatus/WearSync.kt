@@ -63,13 +63,13 @@ object WearSync {
             }
             batt < -30 -> t("заряд", "charging")
             soc >= 95 -> t("заряджено", "charged")
-            island -> t("розряд", "discharging")
+            batt > 30 || island -> t("розряд", "discharging")
             else -> t("очікування", "idle")
         }
         o.put("sub", sub)
         // графік відключень: «Світло є до 10:00 · далі без світла до 17:00» і смужка на сьогодні
         if (online) {
-            val span = try { GpvAlarms.spanText(ctx, uk) } catch (e: Exception) { null }
+            val span = try { GpvAlarms.spanFor(ctx, uk, island) } catch (e: Exception) { null }
             if (span != null) o.put("span", span)
             val day = try { GpvAlarms.todaySlots(ctx) } catch (e: Exception) { null }
             if (day != null) {

@@ -262,7 +262,7 @@ class KstarTile : TileService() {
     /** Час у рядку виділяємо жирним: «Світло є до **10:00**». */
     private fun timeBold(s: String, size: Float, color: Int): LayoutElement {
         val m = Regex("\\d{1,2}:\\d{2}").find(s) ?: return text(s, size, color)
-        val b = Spannable.Builder().setMaxLines(1)
+        val b = Spannable.Builder().setMaxLines(2).setMultilineAlignment(LayoutElementBuilders.TEXT_ALIGN_CENTER)
         if (m.range.first > 0) b.addSpan(span(s.substring(0, m.range.first), size, color, false))
         b.addSpan(span(m.value, size, color, true))
         if (m.range.last + 1 < s.length) b.addSpan(span(s.substring(m.range.last + 1), size, color, false))

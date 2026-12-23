@@ -201,7 +201,7 @@ class StatusWidget : AppWidgetProvider() {
                     val (off, frac) = day
                     val n = off.count { it }
                     // «Світло є до 10:00 · далі без світла до 17:00»; якщо не вдалося – підсумок дня
-                    val span = try { GpvAlarms.spanText(ctx, uk) } catch (e: Exception) { null }
+                    val span = try { GpvAlarms.spanFor(ctx, uk, island && online) } catch (e: Exception) { null }
                     v.setTextColor(R.id.gpvLbl, P.ink)
                     v.setTextViewText(R.id.gpvLbl, span ?: (t("Графік на сьогодні · ", "Today’s schedule · ") +
                         (if (n == 0) t("без відключень", "no outages") else t("без світла ", "off ") + "${n / 2} " + t("год", "h") + (if (n % 2 == 1) " 30 " + t("хв", "min") else ""))))

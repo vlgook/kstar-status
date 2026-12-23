@@ -250,6 +250,21 @@ object GpvAlarms {
         }
     }
 
+    /**
+     * Те саме, що spanText, але з урахуванням фактичного стану мережі: якщо світло дали раніше чи вимкнули
+     * всупереч графіку, рядок починається з «За графіком…», щоб не суперечити тому, що бачить людина.
+     */
+    fun spanFor(ctx: Context, uk: Boolean, island: Boolean): String? {
+        val s = spanText(ctx, uk) ?: return null
+        val offNow = s.startsWith("Без світла") || s.startsWith("No power")
+        val onNow = s.startsWith("Світло є") || s.startsWith("Power on")
+        return when {
+            !island && offNow -> if (uk) "За графіком без світла" + s.removePrefix("Без світла") else "Scheduled: no power" + s.removePrefix("No power")
+            island && onNow -> if (uk) "За графіком світло є" + s.removePrefix("Світло є") else "Scheduled: power on" + s.removePrefix("Power on")
+            else -> s
+        }
+    }
+
     /** Номер черги для підписів («4.1») або порожньо. */
     fun queue(ctx: Context): String {
         val p = prefs(ctx)
