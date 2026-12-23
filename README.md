@@ -102,7 +102,7 @@ A separate app for Wear OS 3+ watches (tested on OnePlus Watch 4): a tile with g
 
 1. Update the phone app to 2.7.0 or newer.
 2. Download `KSTAR-Status-Wear.apk` from the [latest release](https://github.com/vlgook/kstar-status/releases/latest) and install it on the watch with Wear Installer (or `adb install` over Wi-Fi).
-3. On the watch, swipe left on the watch face, tap "+" and add the "KSTAR Status" tile. Tapping the tile opens the app on the phone.
+3. Add the "KSTAR Status" tile. On most watches: swipe left on the watch face and tap "+". On OnePlus and OPPO watches tiles are added in the OHealth app on the phone. Tapping the tile opens the app on the phone.
 
 ## Ideas for KSTAR Sync
 

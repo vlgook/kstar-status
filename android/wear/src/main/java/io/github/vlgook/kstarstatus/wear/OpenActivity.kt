@@ -45,8 +45,8 @@ class OpenActivity : Activity() {
             openOnPhone()
             Handler(Looper.getMainLooper()).postDelayed({ finish() }, 2500)
         } else {
-            msg.text = t("Проведіть по циферблату вліво, натисніть «+» і додайте плитку «KSTAR Статус».\n\nДані надходять із застосунку на телефоні.",
-                "Swipe left on the watch face, tap “+” and add the “KSTAR Status” tile.\n\nData comes from the phone app.")
+            msg.text = t("Додайте плитку «KSTAR Статус»: проведіть по циферблату вліво й натисніть «+» (на OnePlus і OPPO – у застосунку OHealth на телефоні).\n\nДані надходять із застосунку на телефоні.",
+                "Add the “KSTAR Status” tile: swipe left on the watch face and tap “+” (on OnePlus and OPPO – in the OHealth app on the phone).\n\nData comes from the phone app.")
             val btn = TextView(this).apply {
                 text = t("Відкрити на телефоні", "Open on phone")
                 gravity = Gravity.CENTER
