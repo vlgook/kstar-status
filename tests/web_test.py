@@ -1,0 +1,114 @@
+"""Перевірка веб-файлів, які користувачі отримують з GitHub Pages.
+
+Запуск із кореня репозиторію:
+    pip install playwright && python -m playwright install chromium
+    python tests/web_test.py          # або CHROME=/usr/bin/google-chrome python tests/web_test.py
+
+Справжній портал не потрібен: сторінка порталу й відповіді API підставні (порожній список станцій),
+а адреси GitHub Pages віддають файли з цієї копії репозиторію.
+Код виходу 0 – усі перевірки пройшли, 1 – є провали.
+"""
+import json, os, subprocess, sys
+from playwright.sync_api import sync_playwright, TimeoutError as PwTimeout
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGES = 'https://vlgook.github.io/kstar-status/'
+PORTAL = 'https://sync.ksdatacloud.com/'
+JS = ['bookmarklet.js', 'disclaimer.js', 'android/web/android.js', 'extension/core.js', 'extension/launcher.js']
+TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8'}
+R = []
+
+
+def ok(name, cond, info=''):
+    R.append(bool(cond))
+    print('OK  ' if cond else 'FAIL', name, '' if cond else f'– {info}')
+
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding='utf-8') as f:
+        return f.read()
+
+
+def pages(route):
+    path = route.request.url[len(PAGES):].split('?')[0]
+    full = os.path.join(ROOT, path)
+    if not os.path.isfile(full):
+        return route.fulfill(status=404)
+    route.fulfill(path=full, headers={'Content-Type': TYPES.get(os.path.splitext(path)[1], 'application/octet-stream'),
+                                      'Access-Control-Allow-Origin': '*'})
+
+
+def open_portal(browser, path='', token=True, lang='uk'):
+    """Сторінка порталу з входом або без нього. Повертає сторінку і список помилок JS."""
+    ctx = browser.new_context()
+    ctx.route('**/*', lambda r: r.abort())
+    ctx.route(PORTAL + '**', lambda r: r.fulfill(content_type='text/html', body='<!DOCTYPE html><title>portal</title><body>portal</body>'))
+    ctx.route(PORTAL + 'api/**', lambda r: r.fulfill(json={'code': 200, 'data': {'list': []}}))
+    ctx.route(PAGES + '**', pages)
+    store = json.dumps({'state': {'accessToken': 'test'}}) if token else ''
+    ctx.add_init_script(f"""if (location.hostname === 'sync.ksdatacloud.com') {{
+        localStorage.setItem('kstarLang', {json.dumps(lang)});
+        if ({json.dumps(token)}) localStorage.setItem('kstar-account-storage', {json.dumps(store)}); }}""")
+    errs = []
+    ctx.on('weberror', lambda e: errs.append(str(e.error)))
+    pg = ctx.new_page()
+    pg.goto(PORTAL + path)
+    return pg, errs
+
+
+def appears(pg, selector):
+    try:
+        pg.wait_for_selector(selector, state='attached', timeout=8000)
+        return True
+    except PwTimeout:
+        return False
+
+
+def dash_ready(name, pg, errs):
+    ok(f'{name}: відкрилася сторінка статусів', appears(pg, '#rf') and appears(pg, '#stTxt'), errs)
+    pg.wait_for_timeout(1500)
+    ok(f'{name}: без помилок JS', not errs, errs)
+
+
+for f in JS:
+    p = subprocess.run(['node', '--check', os.path.join(ROOT, f)], capture_output=True, text=True)
+    ok(f'синтаксис {f}', p.returncode == 0, p.stderr[:300])
+json.loads(read('extension/manifest.json'))
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None,
+                          # жодних справжніх з'єднань: усі адреси підставні
+                          args=['--no-sandbox', '--host-resolver-rules=MAP * ~NOTFOUND'])
+
+    for lang in ('uk', 'en'):
+        pg, errs = open_portal(b, lang=lang)
+        pg.add_script_tag(content=read('android/web/android.js'))
+        dash_ready(f'Android, {lang}', pg, errs)
+        pg.context.close()
+
+    pg, errs = open_portal(b, 'login', token=False)
+    pg.add_script_tag(content=read('android/web/android.js'))
+    ok('до входу: попередження показано', appears(pg, '#kstar-disclaimer'), errs)
+    ok('до входу: сторінка статусів не відкривається', pg.locator('#rf').count() == 0)
+    ok('до входу: без помилок JS', not errs, errs)
+    pg.context.close()
+
+    pg, errs = open_portal(b)
+    pg.add_script_tag(content=read('extension/launcher.js'))
+    if appears(pg, '#kstar-status-btn'):
+        with pg.context.expect_page() as w:
+            pg.click('#kstar-status-btn')
+        dash_ready('розширення Chrome', w.value, errs)
+    else:
+        ok('розширення Chrome: кнопка «⚡ Статус»', False, errs)
+    pg.context.close()
+
+    pg, errs = open_portal(b)
+    with pg.context.expect_page() as w:
+        pg.evaluate(read('bookmarklet.js'))
+    dash_ready('закладка', w.value, errs)
+    pg.context.close()
+    b.close()
+
+print(f'\n{len(R)} перевірок, провалів: {R.count(False)}')
+sys.exit(0 if all(R) else 1)
