@@ -159,6 +159,9 @@ header > div:first-child{min-width:0}
 .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .legend i.blk{height:10px;width:10px;border-radius:2px}
 .chbox{position:relative;height:260px}
+#chart,#chartV,#chartT{touch-action:pan-y}
+.zmr{all:unset;cursor:pointer;position:absolute;left:52px;top:2px;z-index:2;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--tonal,var(--bg));color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.zmr[hidden]{display:none}
 @media (min-width:760px){.chbox{height:320px}}
 .dsum{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mute)}
 .dsum b{color:var(--ink);font-weight:700}
@@ -380,7 +383,7 @@ footer a{color:inherit}
       <span><i id="lgChg"></i><span data-i="lgChg">Заряд батареї, Вт</span></span>
       <span><i class="blk" id="lgOff"></i><span data-i="lgOff">Без мережі</span></span>
     </div>
-    <div class="chbox"><canvas id="chart"></canvas></div>
+    <div class="chbox"><canvas id="chart"></canvas><button class="zmr" id="zmR" hidden></button></div>
     <div class="dsum" id="dsum"></div>
     <div class="subh" data-ih="vq">Якість мережі: напруга, В <span style="font-weight:500">(пунктир – межі ±10% від 230 В)</span></div>
     <div class="chV"><canvas id="chartV"></canvas></div>
@@ -429,7 +432,7 @@ footer a{color:inherit}
       hStat: 'Статуси', hElec: 'Мережа і вихід інвертора', hFaults: 'Аварії та попередження', hPacks: 'Батарейні модулі',
       hEnergy: 'Енергія, кВт·год', hRes: 'Ресурс батареї', hOut: 'Відключення: статистика', hDay: 'Графік за добу',
       thToday: 'Сьогодні', thMonth: 'Місяць', thYear: 'Рік', thTotal: 'Всього', days: n => n + ' днів',
-      hourShare: 'Як часто немає світла в цю годину, % днів', prevDay: 'Попередній день', nextDay: 'Наступний день', today: 'Сьогодні',
+      hourShare: 'Як часто немає світла в цю годину, % днів', zmAll: 'уся доба', prevDay: 'Попередній день', nextDay: 'Наступний день', today: 'Сьогодні',
       lgLoad: 'Навантаження, Вт', lgGrid: 'З мережі, Вт', lgChg: 'Заряд батареї, Вт', dsChg: 'Заряд батареї', chgDay: 'Заряд батареї', peakW: 'пік', lgOff: 'Без мережі',
       vq: 'Якість мережі: напруга, В <span style="font-weight:500">(пунктир – межі ±10% від 230 В)</span>', portal: 'Портал KSTAR →', author: 'Автор: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Володимир Гук</a>',
       onlyBm: 'Ця сторінка працює лише через закладку на порталі KSTAR. <a href="./" style="color:inherit">Як встановити закладку</a>',
@@ -548,7 +551,7 @@ footer a{color:inherit}
       hStat: 'Status', hElec: 'Grid and inverter output', hFaults: 'Alarms and warnings', hPacks: 'Battery modules',
       hEnergy: 'Energy, kWh', hRes: 'Battery wear', hOut: 'Outage statistics', hDay: 'Daily chart',
       thToday: 'Today', thMonth: 'Month', thYear: 'Year', thTotal: 'Total', days: n => n + ' days',
-      hourShare: 'How often the grid is down at this hour, % of days', prevDay: 'Previous day', nextDay: 'Next day', today: 'Today',
+      hourShare: 'How often the grid is down at this hour, % of days', zmAll: 'whole day', prevDay: 'Previous day', nextDay: 'Next day', today: 'Today',
       lgLoad: 'Load, W', lgGrid: 'From grid, W', lgChg: 'Battery charging, W', dsChg: 'Battery charging', chgDay: 'Battery charged', peakW: 'peak', lgOff: 'Grid down',
       vq: 'Grid quality: voltage, V <span style="font-weight:500">(dashed lines: ±10% of 230 V)</span>', portal: 'KSTAR portal →', author: 'Author: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Volodymyr Huk</a>',
       onlyBm: 'This page works only via the bookmarklet on the KSTAR portal. <a href="./" style="color:inherit">How to install it</a>',
@@ -830,6 +833,7 @@ footer a{color:inherit}
     const d = new Date((chartDay || today) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
     const x = d.toISOString().slice(0, 10);
     chartDay = x >= today ? null : x;
+    ZOOM = null; $('zmR').hidden = true;
     loadChart(null);
   }
   // ---- тривоги мережі з історії: точні інтервали відключень ----
@@ -870,6 +874,20 @@ footer a{color:inherit}
 
   // температури: інвертор і радіатор з «Curve Analysis», батареї з BMS по кожному модулю
   let BANDS_PLUGIN = null, chartT = null;
+  // масштаб по часу, спільний для всіх графіків закладки «Графіки»: {d: день, a, b} або null (уся доба)
+  let ZOOM = null;
+  function xAxis(x0, x1, line, ink) {
+    const z = ZOOM && ZOOM.d === x0 ? ZOOM : null;
+    return {type: 'linear', min: z ? z.a : x0, max: z ? z.b : x1, grid: {color: line}, border: {display: false},
+      // крок підписів під видимий відрізок: від 3 год для доби до 5 хв для найближчого масштабу
+      afterBuildTicks: ax => {
+        const span = ax.max - ax.min, st = [5, 10, 15, 30, 60, 120, 180].map(m => m * 60000).find(m => span / m <= 8) || 3 * 3600e3;
+        const first = x0 + Math.ceil((ax.min - x0) / st) * st, tk = [];
+        for (let v = first; v <= ax.max + 1; v += st) tk.push({value: v});
+        ax.ticks = tk;
+      },
+      ticks: {color: ink, maxRotation: 0, callback: v => v >= x1 ? '24:00' : hm(v)}};
+  }
   async function loadTemps(day) {
     if (chartT && loadTemps.day === day && Date.now() - loadTemps.at < 5 * 60000) return; // не частіше разу на 5 хв
     loadTemps.day = day; loadTemps.at = Date.now();
@@ -906,9 +924,7 @@ footer a{color:inherit}
       options: {
         animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
         scales: {
-          x: {type: 'linear', min: x0, max: x1, grid: {color: line}, border: {display: false},
-              afterBuildTicks: ax => { ax.ticks = Array.from({length: 9}, (_, i) => ({value: x0 + i * 3 * 3600e3})); },
-              ticks: {color: ink, maxRotation: 0, callback: v => v >= x1 ? '24:00' : hm(v)}},
+          x: xAxis(x0, x1, line, ink),
           y: {afterFit: AXW, grace: '10%', grid: {color: line}, border: {display: false}, ticks: {color: ink, maxTicksLimit: 5}},
           y1: {position: 'right', display: true, afterFit: AXW, grid: {display: false}, border: {display: false}, ticks: {display: false}}
         },
@@ -1011,9 +1027,7 @@ footer a{color:inherit}
       options: {
         animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
         scales: {
-          x: {type: 'linear', min: x0, max: x1, grid: {color: line}, border: {display: false},
-              afterBuildTicks: ax => { ax.ticks = Array.from({length: 9}, (_, i) => ({value: x0 + i * 3 * 3600e3})); },
-              ticks: {color: ink, maxRotation: 0, callback: v => v >= x1 ? '24:00' : hm(v)}},
+          x: xAxis(x0, x1, line, ink),
           y: {position: 'left', beginAtZero: true, afterFit: AXW, grid: {color: line}, border: {display: false}, ticks: {color: ink, maxTicksLimit: 6, callback: v => v >= 1000 ? nf(v / 1000, 1) + t('k') : v}},
           y1: {position: 'right', min: 0, max: 100, afterFit: AXW, grid: {display: false}, border: {display: false}, ticks: {color: ink, stepSize: 25, callback: v => v + '%'}}
         },
@@ -1074,9 +1088,7 @@ footer a{color:inherit}
       options: {
         animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
         scales: {
-          x: {type: 'linear', min: x0, max: x1, grid: {color: line}, border: {display: false},
-              afterBuildTicks: ax => { ax.ticks = Array.from({length: 9}, (_, i) => ({value: x0 + i * 3 * 3600e3})); },
-              ticks: {color: ink, maxRotation: 0, callback: v => v >= x1 ? '24:00' : hm(v)}},
+          x: xAxis(x0, x1, line, ink),
           y: {suggestedMin: 200, suggestedMax: 255, afterFit: AXW, grid: {color: line}, border: {display: false}, ticks: {color: ink, maxTicksLimit: 5}},
           y1: {position: 'right', display: true, afterFit: AXW, grid: {display: false}, border: {display: false}, ticks: {display: false}}
         },
@@ -1088,6 +1100,75 @@ footer a{color:inherit}
       plugins: [bandsPlugin, limPlugin]
     });
   }
+  // масштабування графіків по часу: розведення пальців, перетягування збільшеного, подвійний дотик – уся доба;
+  // на комп'ютері – жест щипка на тачпаді або Ctrl+коліщатко, перетягування мишею, подвійний клік
+  (() => {
+    const IDS = ['chart', 'chartV', 'chartT'], MIN = 30 * 60000;
+    const charts = () => IDS.map(id => window.Chart && Chart.getChart(id)).filter(Boolean);
+    const range = () => { const c = Chart.getChart('chart') || charts()[0]; if (!c) return null;
+      const d0 = dayStart(chartDay || kyivDate()); return {d0, d1: dayStart(dayShift(chartDay || kyivDate(), 1)), a: c.scales.x.min, b: c.scales.x.max}; };
+    let raf = 0;
+    function setZoom(a, b) {
+      const r = range(); if (!r) return;
+      let span = Math.min(r.d1 - r.d0, Math.max(MIN, b - a));
+      a = Math.min(Math.max(r.d0, a), r.d1 - span); b = a + span;
+      ZOOM = span >= r.d1 - r.d0 - 1000 ? null : {d: r.d0, a, b};
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0;
+        charts().forEach(c => { c.options.scales.x.min = ZOOM ? ZOOM.a : r.d0; c.options.scales.x.max = ZOOM ? ZOOM.b : r.d1; c.update('none'); });
+        const z = $('zmR'); z.hidden = !ZOOM;
+        if (ZOOM) z.textContent = hm(ZOOM.a) + '–' + (ZOOM.b >= r.d1 ? '24:00' : hm(ZOOM.b)) + ' · ' + t('zmAll') + ' ✕';
+      });
+    }
+    const reset = () => { const r = range(); if (r) setZoom(r.d0, r.d1); };
+    $('zmR').addEventListener('click', reset);
+    const tAt = (c, px) => { const a = c.chartArea, f = Math.min(1, Math.max(0, (px - c.canvas.getBoundingClientRect().left - a.left) / (a.right - a.left))); return {f, w: a.right - a.left}; };
+    IDS.forEach(id => {
+      const cv = $(id); if (!cv) return;
+      let g = null, lastTap = 0;
+      cv.addEventListener('touchstart', e => {
+        const c = Chart.getChart(cv), r = range(); if (!c || !r) return;
+        if (e.touches.length === 2) {
+          const [p, q] = e.touches, cx = (p.clientX + q.clientX) / 2, {f} = tAt(c, cx);
+          g = {pinch: true, d: Math.abs(p.clientX - q.clientX) || 1, a: r.a, b: r.b, f, t: r.a + f * (r.b - r.a)};
+        } else if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - lastTap < 300 && ZOOM) { reset(); g = null; lastTap = 0; return; }
+          lastTap = now;
+          g = ZOOM ? {pan: true, x: e.touches[0].clientX, y: e.touches[0].clientY, a: r.a, b: r.b, w: tAt(c, 0).w, dir: 0} : null;
+        }
+      }, {passive: true});
+      cv.addEventListener('touchmove', e => {
+        if (!g) return;
+        if (g.pinch && e.touches.length === 2) {
+          e.preventDefault();
+          const [p, q] = e.touches, d = Math.abs(p.clientX - q.clientX) || 1, span = (g.b - g.a) * g.d / d;
+          const {f} = tAt(Chart.getChart(cv), (p.clientX + q.clientX) / 2);
+          setZoom(g.t - f * span, g.t - f * span + span);
+        } else if (g.pan && e.touches.length === 1) {
+          const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+          if (!g.dir && Math.abs(dx) + Math.abs(dy) > 8) g.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if (g.dir !== 'x') return;
+          e.preventDefault();
+          const dt = -dx / g.w * (g.b - g.a); setZoom(g.a + dt, g.b + dt);
+        }
+      }, {passive: false});
+      cv.addEventListener('touchend', e => { if (!e.touches.length) g = null; else if (g && g.pinch && e.touches.length === 1) g = null; }, {passive: true});
+      // комп'ютер
+      cv.addEventListener('wheel', e => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        const c = Chart.getChart(cv), r = range(); if (!c || !r) return;
+        const {f} = tAt(c, e.clientX), tt = r.a + f * (r.b - r.a), span = (r.b - r.a) * Math.exp(e.deltaY * 0.01);
+        setZoom(tt - f * span, tt - f * span + span);
+      }, {passive: false});
+      let md = null;
+      cv.addEventListener('mousedown', e => { const r = range(), c = Chart.getChart(cv); if (ZOOM && r && c) md = {x: e.clientX, a: r.a, b: r.b, w: tAt(c, 0).w}; });
+      window.addEventListener('mousemove', e => { if (!md) return; const dt = -(e.clientX - md.x) / md.w * (md.b - md.a); setZoom(md.a + dt, md.b + dt); });
+      window.addEventListener('mouseup', () => { md = null; });
+      cv.addEventListener('dblclick', reset);
+    });
+  })();
   $('dPrev').addEventListener('click', () => shiftDay(-1));
   $('dNext').addEventListener('click', () => shiftDay(1));
 
