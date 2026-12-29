@@ -7,12 +7,12 @@
 <style>
 :root{
   --bg:#f4f6fb;--card:#fff;--ink:#15171c;--mute:#5d6370;--line:#e6e9f1;--tonal:#e3e8f4;--nav:#e9edf7;--navon:#c9d6f7;
-  --ok:#16884f;--off:#cf3a22;--warn:#b57404;--batt:#2459d6;--chg:#7c4dff;
+  --ok:#16884f;--off:#cf3a22;--warn:#b57404;--batt:#2459d6;--chg:#d0147a;
   --ok-bg:#d9f2e3;--off-bg:#fbe1dc;--warn-bg:#fbf0db;--ok-ink:#0f5e36;--off-ink:#8f2212;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0f1115;--card:#191c22;--ink:#eceef2;--mute:#9aa1ad;--line:#262a32;--tonal:#252a33;--nav:#171a20;--navon:#2b3a5e;
-  --ok:#3ddc8a;--off:#ff6247;--warn:#f2a830;--batt:#6a96ff;--chg:#b39dff;
+  --ok:#3ddc8a;--off:#ff6247;--warn:#f2a830;--batt:#6a96ff;--chg:#ff5cad;
   --ok-bg:#12301f;--off-bg:#3a1712;--warn-bg:#2a1f0b;--ok-ink:#7ff0b4;--off-ink:#ffb3a5;
 }}
 *{box-sizing:border-box}
@@ -1006,7 +1006,7 @@ footer a{color:inherit}
         {label: 'SoC', data: soc, yAxisID: 'y1', borderColor: cSoc, borderWidth: 2.4, pointRadius: 0, tension: .25, spanGaps: false},
         {label: t('dsLoad'), data: load, yAxisID: 'y', borderColor: cLoad, backgroundColor: alpha(cLoad, .14), fill: 'origin', borderWidth: 1.4, pointRadius: 0, tension: .2, spanGaps: false},
         {label: t('dsGrid'), data: grid, yAxisID: 'y', borderColor: cGrid, borderWidth: 1.4, borderDash: [4, 3], pointRadius: 0, tension: .2, spanGaps: false},
-        {label: t('dsChg'), data: chg, yAxisID: 'y', borderColor: cChg, backgroundColor: alpha(cChg, .12), fill: 'origin', borderWidth: 1.4, pointRadius: 0, tension: .2, spanGaps: false}
+        {label: t('dsChg'), data: chg, yAxisID: 'y', order: -1, borderColor: cChg, backgroundColor: alpha(cChg, .2), fill: 'origin', borderWidth: 2.2, pointRadius: 0, tension: .2, spanGaps: false}
       ]},
       options: {
         animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
