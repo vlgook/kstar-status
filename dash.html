@@ -7,12 +7,12 @@
 <style>
 :root{
   --bg:#f4f6fb;--card:#fff;--ink:#15171c;--mute:#5d6370;--line:#e6e9f1;--tonal:#e3e8f4;--nav:#e9edf7;--navon:#c9d6f7;
-  --ok:#16884f;--off:#cf3a22;--warn:#b57404;--batt:#2459d6;
+  --ok:#16884f;--off:#cf3a22;--warn:#b57404;--batt:#2459d6;--chg:#7c4dff;
   --ok-bg:#d9f2e3;--off-bg:#fbe1dc;--warn-bg:#fbf0db;--ok-ink:#0f5e36;--off-ink:#8f2212;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0f1115;--card:#191c22;--ink:#eceef2;--mute:#9aa1ad;--line:#262a32;--tonal:#252a33;--nav:#171a20;--navon:#2b3a5e;
-  --ok:#3ddc8a;--off:#ff6247;--warn:#f2a830;--batt:#6a96ff;
+  --ok:#3ddc8a;--off:#ff6247;--warn:#f2a830;--batt:#6a96ff;--chg:#b39dff;
   --ok-bg:#12301f;--off-bg:#3a1712;--warn-bg:#2a1f0b;--ok-ink:#7ff0b4;--off-ink:#ffb3a5;
 }}
 *{box-sizing:border-box}
@@ -377,6 +377,7 @@ footer a{color:inherit}
       <span><i id="lgSoc"></i>SoC, %</span>
       <span><i id="lgLoad"></i><span data-i="lgLoad">Навантаження, Вт</span></span>
       <span><i id="lgGrid"></i><span data-i="lgGrid">З мережі, Вт</span></span>
+      <span><i id="lgChg"></i><span data-i="lgChg">Заряд батареї, Вт</span></span>
       <span><i class="blk" id="lgOff"></i><span data-i="lgOff">Без мережі</span></span>
     </div>
     <div class="chbox"><canvas id="chart"></canvas></div>
@@ -429,7 +430,7 @@ footer a{color:inherit}
       hEnergy: 'Енергія, кВт·год', hRes: 'Ресурс батареї', hOut: 'Відключення: статистика', hDay: 'Графік за добу',
       thToday: 'Сьогодні', thMonth: 'Місяць', thYear: 'Рік', thTotal: 'Всього', days: n => n + ' днів',
       hourShare: 'Як часто немає світла в цю годину, % днів', prevDay: 'Попередній день', nextDay: 'Наступний день', today: 'Сьогодні',
-      lgLoad: 'Навантаження, Вт', lgGrid: 'З мережі, Вт', lgOff: 'Без мережі',
+      lgLoad: 'Навантаження, Вт', lgGrid: 'З мережі, Вт', lgChg: 'Заряд батареї, Вт', dsChg: 'Заряд батареї', chgDay: 'Заряд батареї', peakW: 'пік', lgOff: 'Без мережі',
       vq: 'Якість мережі: напруга, В <span style="font-weight:500">(пунктир – межі ±10% від 230 В)</span>', portal: 'Портал KSTAR →', author: 'Автор: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Володимир Гук</a>',
       onlyBm: 'Ця сторінка працює лише через закладку на порталі KSTAR. <a href="./" style="color:inherit">Як встановити закладку</a>',
       W: 'Вт', kW: 'кВт', kWh: 'кВт·год', V: 'В', A: 'А', Hz: 'Гц', mV: 'мВ', Ah: 'А·год', k: 'к',
@@ -548,7 +549,7 @@ footer a{color:inherit}
       hEnergy: 'Energy, kWh', hRes: 'Battery wear', hOut: 'Outage statistics', hDay: 'Daily chart',
       thToday: 'Today', thMonth: 'Month', thYear: 'Year', thTotal: 'Total', days: n => n + ' days',
       hourShare: 'How often the grid is down at this hour, % of days', prevDay: 'Previous day', nextDay: 'Next day', today: 'Today',
-      lgLoad: 'Load, W', lgGrid: 'From grid, W', lgOff: 'Grid down',
+      lgLoad: 'Load, W', lgGrid: 'From grid, W', lgChg: 'Battery charging, W', dsChg: 'Battery charging', chgDay: 'Battery charged', peakW: 'peak', lgOff: 'Grid down',
       vq: 'Grid quality: voltage, V <span style="font-weight:500">(dashed lines: ±10% of 230 V)</span>', portal: 'KSTAR portal →', author: 'Author: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Volodymyr Huk</a>',
       onlyBm: 'This page works only via the bookmarklet on the KSTAR portal. <a href="./" style="color:inherit">How to install it</a>',
       W: 'W', kW: 'kW', kWh: 'kWh', V: 'V', A: 'A', Hz: 'Hz', mV: 'mV', Ah: 'Ah', k: 'k',
@@ -936,17 +937,23 @@ footer a{color:inherit}
   function drawChart(hist, day, alm) {
     const T = (hist && hist.title) || [], R = ((hist && hist.dataList) || []).slice().reverse();
     const k = n => T.indexOf(n);
-    const iS = k('Battery State of Charge'), iGV = k('R-phase Grid Voltage');
+    const iS = k('Battery State of Charge'), iGV = k('R-phase Grid Voltage'), iBV = k('Battery Voltage'), iBI = k('Battery Current');
     const sumK = (r, f) => ['R', 'S', 'T'].reduce((a, x) => { const i = k(x + '-phase ' + f); return i >= 0 ? a + (Number(r[i]) || 0) : a; }, 0);
     const x0 = dayStart(day), x1 = dayStart(dayShift(day, 1));
-    const soc = [], load = [], grid = [], bands = [];
-    let bs = null, prevT = null, minSoc = 101, maxLoad = 0, offMin = 0;
+    const soc = [], load = [], grid = [], chg = [], bands = [];
+    let bs = null, prevT = null, minSoc = 101, maxLoad = 0, offMin = 0, maxChg = 0, chgWh = 0;
     R.forEach(r => {
       const t = ts(r[0]);
-      if (prevT && t - prevT > 16 * 60000) { [soc, load, grid].forEach(a => a.push({x: t - 1, y: null})); }
+      if (prevT && t - prevT > 16 * 60000) { [soc, load, grid, chg].forEach(a => a.push({x: t - 1, y: null})); }
       const gp = sumK(r, 'Grid Meter Power'), ip = sumK(r, 'Inverter Power'), gv = Number(r[iGV]) || 0, sc = Number(r[iS]);
       const ld = Math.max(0, ip - gp);
       soc.push({x: t, y: sc}); load.push({x: t, y: ld}); grid.push({x: t, y: Math.max(0, -gp)});
+      // потужність заряду батареї: V×I з DC-шини (струм від'ємний – заряд), дрібний шум до 30 Вт не показуємо
+      if (iBV >= 0 && iBI >= 0) {
+        const bp = (Number(r[iBV]) || 0) * (Number(r[iBI]) || 0), cp = bp < -30 ? -bp : 0;
+        chg.push({x: t, y: cp}); maxChg = Math.max(maxChg, cp);
+        if (prevT && t - prevT <= 16 * 60000) chgWh += cp * (t - prevT) / 3600e3;
+      }
       minSoc = Math.min(minSoc, sc); maxLoad = Math.max(maxLoad, ld);
       const off = gv < 50;
       if (off && bs === null) bs = t;
@@ -961,8 +968,8 @@ footer a{color:inherit}
     const SHORT = 5 * 60000;
     const longB = bands.filter(b => b[1] - b[0] >= SHORT), shortB = bands.filter(b => b[1] - b[0] < SHORT);
 
-    const cSoc = cssv('--batt'), cLoad = cssv('--warn'), cGrid = cssv('--ok'), cOff = cssv('--off'), ink = cssv('--mute'), line = cssv('--line');
-    $('lgSoc').style.background = cSoc; $('lgLoad').style.background = cLoad; $('lgGrid').style.background = cGrid; $('lgOff').style.background = alpha(cOff, .25);
+    const cSoc = cssv('--batt'), cLoad = cssv('--warn'), cGrid = cssv('--ok'), cChg = cssv('--chg'), cOff = cssv('--off'), ink = cssv('--mute'), line = cssv('--line');
+    $('lgSoc').style.background = cSoc; $('lgLoad').style.background = cLoad; $('lgGrid').style.background = cGrid; $('lgChg').style.background = cChg; $('lgChg').parentElement.style.display = chg.length ? '' : 'none'; $('lgOff').style.background = alpha(cOff, .25);
 
     const sum = [];
     if (R.length) {
@@ -978,6 +985,7 @@ footer a{color:inherit}
       sum.push('<small>' + t(exact ? 'byAlarms' : 'by5') + '</small>');
       sum.push(t('minSoc') + ' <b>' + nf(minSoc) + '%</b>');
       sum.push(t('peak') + ' <b>' + nf(maxLoad) + ' ' + t('W') + '</b>');
+      if (maxChg > 0) sum.push(t('chgDay') + ' <b>' + nf(chgWh / 1000, 1) + ' ' + t('kWh') + '</b>, ' + t('peakW') + ' <b>' + nf(maxChg) + ' ' + t('W') + '</b>');
     } else sum.push(t('noDay'));
     $('dsum').innerHTML = sum.map(x => '<span>' + x + '</span>').join('');
 
@@ -997,7 +1005,8 @@ footer a{color:inherit}
       data: {datasets: [
         {label: 'SoC', data: soc, yAxisID: 'y1', borderColor: cSoc, borderWidth: 2.4, pointRadius: 0, tension: .25, spanGaps: false},
         {label: t('dsLoad'), data: load, yAxisID: 'y', borderColor: cLoad, backgroundColor: alpha(cLoad, .14), fill: 'origin', borderWidth: 1.4, pointRadius: 0, tension: .2, spanGaps: false},
-        {label: t('dsGrid'), data: grid, yAxisID: 'y', borderColor: cGrid, borderWidth: 1.4, borderDash: [4, 3], pointRadius: 0, tension: .2, spanGaps: false}
+        {label: t('dsGrid'), data: grid, yAxisID: 'y', borderColor: cGrid, borderWidth: 1.4, borderDash: [4, 3], pointRadius: 0, tension: .2, spanGaps: false},
+        {label: t('dsChg'), data: chg, yAxisID: 'y', borderColor: cChg, backgroundColor: alpha(cChg, .12), fill: 'origin', borderWidth: 1.4, pointRadius: 0, tension: .2, spanGaps: false}
       ]},
       options: {
         animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
