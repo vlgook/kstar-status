@@ -881,7 +881,9 @@ footer a{color:inherit}
     return {type: 'linear', min: z ? z.a : x0, max: z ? z.b : x1, grid: {color: line}, border: {display: false},
       // крок підписів під видимий відрізок: від 3 год для доби до 5 хв для найближчого масштабу
       afterBuildTicks: ax => {
-        const span = ax.max - ax.min, st = [5, 10, 15, 30, 60, 120, 180].map(m => m * 60000).find(m => span / m <= 8) || 3 * 3600e3;
+        // скільки підписів «19:45» вміщається по ширині (≈ 52 px на кожен), але не більше 8
+        const maxN = Math.max(3, Math.min(8, Math.floor((ax.right - ax.left) / 52)));
+        const span = ax.max - ax.min, st = [5, 10, 15, 30, 60, 120, 180, 360].map(m => m * 60000).find(m => span / m <= maxN) || 6 * 3600e3;
         const first = x0 + Math.ceil((ax.min - x0) / st) * st, tk = [];
         for (let v = first; v <= ax.max + 1; v += st) tk.push({value: v});
         ax.ticks = tk;
