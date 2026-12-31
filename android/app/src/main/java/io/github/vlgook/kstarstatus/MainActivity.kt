@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
@@ -18,13 +19,17 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.ServiceWorkerClientCompat
+import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 
 /**
- * Одне вікно з порталом KSTAR Sync. На кожну сторінку порталу підвантажується android.js з GitHub Pages:
+ * Одне вікно з порталом KSTAR Sync. На кожну сторінку порталу підвантажується android.js:
  * після входу він показує сторінку статусів, а кнопками «↩ Портал» / «⚡ Статус» перемикає між ними.
+ * Адреси vlgook.github.io/kstar-status/ лишилися в коді для сумісності, але файли за ними
+ * WebView отримує з APK (див. [BundledWeb]), а не з GitHub Pages.
  */
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
@@ -80,8 +85,20 @@ class MainActivity : ComponentActivity() {
             docStart = true
         }
 
+        // service worker порталу, якщо він є, теж не повинен тягнути код з GitHub Pages
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE) &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST)) {
+            ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : ServiceWorkerClientCompat() {
+                override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? =
+                    BundledWeb.intercept(applicationContext, request.url)
+            })
+        }
+
         web.webChromeClient = WebChromeClient()
         web.webViewClient = object : WebViewClient() {
+            // dash.html, disclaimer.js і android.js – з APK, не з мережі
+            override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
+                BundledWeb.intercept(applicationContext, req.url)
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 if (isPortal(req.url)) return false
                 // інші сайти (GitHub, довідка) – у звичайному браузері
