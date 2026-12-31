@@ -40,7 +40,6 @@ jobs:
         id: apk
         env:
           KSTAR_KEY_PASS: ${{ github.event_name != 'pull_request' && secrets.KSTAR_KEY_PASS || '' }}
-          KSTAR_VERSION_CODE: ${{ github.run_number }}
         run: |
           set -o pipefail
           [ -f android/release.p12 ] || echo "::warning::android/release.p12 not found – APK is signed with a temporary key"
@@ -52,6 +51,14 @@ jobs:
           for f in dash.html disclaimer.js android/web/android.js; do
             unzip -l KSTAR-Status.apk "assets/kstar-status/$f" | grep -q "assets/kstar-status/$f" \
               || { echo "assets/kstar-status/$f is missing in the APK" | tee -a build.log; exit 1; }
+          done
+          # versionCode Gradle рахує з android/VERSION (2.8.0 → 20800), тут він лише перевіряється
+          BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          IFS=. read -r A B C < <(tr -d ' \n' < android/VERSION)
+          CODE=$((A * 10000 + B * 100 + ${C:-0}))
+          for f in KSTAR-Status.apk KSTAR-Status-Wear.apk; do
+            "$BT/aapt2" dump badging "$f" | head -1 | tee -a build.log | grep -q "versionCode='$CODE'" \
+              || { echo "$f: versionCode is not $CODE" | tee -a build.log; exit 1; }
           done
           $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs KSTAR-Status.apk | tee -a build.log | head -4
           if grep -q 'CN=KSTAR Status, O=vlgook' build.log; then echo signed=true >> "$GITHUB_OUTPUT"; fi
