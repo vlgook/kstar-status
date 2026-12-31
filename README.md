@@ -50,7 +50,7 @@ The `extension/` folder is a tiny Chrome/Edge extension (it requests no extra pe
 - adds a **⚡ Status** button in the bottom-right corner of every portal page that opens the status page in a separate window (or switches to it);
 - if the portal is opened as `https://sync.ksdatacloud.com/#kstar-status`, waits for login and turns that window into the status page.
 
-Since version 1.4.0 the extension carries its logic (`extension/core.js`), the status page (`extension/dash.html`) and the notice (`extension/disclaimer.js`) inside itself and loads nothing from GitHub Pages: the code that sees your portal token changes only when you update the extension. To update, download the repository or the Windows package again, unzip it over the old folder and press ↻ on the KSTAR status card in `chrome://extensions`. Versions before 1.4.0 still load their logic from GitHub Pages.
+Since version 1.4.0 the extension carries its logic (`extension/core.js`), the status page (`extension/dash.html`), the notice (`extension/disclaimer.js`) and, from 1.4.1, the chart library (`extension/chart.umd.js`) inside itself and loads nothing from GitHub Pages: the code that sees your portal token changes only when you update the extension. To update, download the repository or the Windows package again, unzip it over the old folder and press ↻ on the KSTAR status card in `chrome://extensions`. Versions before 1.4.0 still load their logic from GitHub Pages.
 
 Install: download the repository (Code → Download ZIP), unzip, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
 
