@@ -1,11 +1,28 @@
-// KSTAR status – логіка розширення (завантажується з GitHub Pages, тож оновлюється без перевстановлення)
+// KSTAR status – логіка розширення. Розширення від версії 1.4.0 несе цей файл, dash.html і disclaimer.js у собі.
+// Версії до 1.4.0 завантажують цей файл з GitHub Pages, і для них dash.html та disclaimer.js теж ідуть з Pages.
 // 1. Вікно, відкрите з #kstar-status (ярлик на робочому столі), після входу саме стає сторінкою статусів.
 // 2. На сторінках порталу кнопка «⚡ Статус» відкриває статуси в окремому вікні або перемикає на нього.
 (function () {
   if (window.__kstarStatusCore) return;
   window.__kstarStatusCore = true;
 
-  var SRC = 'https://vlgook.github.io/kstar-status/dash.html';
+  var PAGES = 'https://vlgook.github.io/kstar-status/';
+  // звідки брати dash.html і disclaimer.js: з розширення (адресу пише bridge.js) або, для версій до 1.4.0, з Pages
+  var base = null;
+  function root() {
+    if (!base) {
+      var ext = null;
+      try { ext = document.documentElement.getAttribute('data-kstar-ext'); } catch (e) {}
+      if (ext) base = ext;
+      else if (!window.__kstarPackaged) base = PAGES;
+    }
+    return base;
+  }
+  // у dash.html попередження підключене з GitHub Pages – у розширенні беремо його з розширення
+  function local(h) {
+    var r = root();
+    return r === PAGES ? h : h.split(PAGES + 'disclaimer.js').join(r + 'disclaimer.js');
+  }
   var WIN = 'kstar-status';
   var opened = false;
   var origOpen = window.open;
@@ -53,10 +70,13 @@
   var T = function (uk, en) { return lang() === 'uk' ? uk : en; };
   function isDash(doc) { try { return !!doc.getElementById('rf') && !!doc.getElementById('stTxt'); } catch (e) { return false; } }
   function load() {
-    return fetch(SRC + '?v=' + Date.now(), {cache: 'no-store'})
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+    var r = root();
+    if (!r) return Promise.reject(new Error(T('не знайдено файлів розширення, перезавантажте сторінку', 'extension files not found, reload the page')));
+    return fetch(r + 'dash.html?v=' + Date.now(), {cache: 'no-store'})
+      .then(function (x) { if (!x.ok) throw new Error('HTTP ' + x.status); return x.text(); })
+      .then(local);
   }
-  function fail(e) { alert(T('Не вдалося завантажити сторінку статусів з GitHub: ', 'Could not load the status page from GitHub: ') + e.message); }
+  function fail(e) { alert(T('Не вдалося завантажити сторінку статусів: ', 'Could not load the status page: ') + e.message); }
 
   // це вікно стає сторінкою статусів (запуск з ярлика)
   function becomeStatus() {
@@ -120,9 +140,10 @@
   // до входу показуємо попередження (що застосунок робить і чого не робить); після входу його покаже сторінка статусів
   var discLoaded = false;
   function disclaimer() {
-    if (discLoaded) return; discLoaded = true;
+    var r = root();
+    if (discLoaded || !r) return; discLoaded = true;
     var s = document.createElement('script');
-    s.src = 'https://vlgook.github.io/kstar-status/disclaimer.js?v=' + Math.floor(Date.now() / 600000);
+    s.src = r + 'disclaimer.js?v=' + Math.floor(Date.now() / 600000);
     (document.head || document.documentElement).appendChild(s);
   }
 

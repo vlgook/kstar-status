@@ -14,7 +14,10 @@ from playwright.sync_api import sync_playwright, TimeoutError as PwTimeout
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = 'https://vlgook.github.io/kstar-status/'
 PORTAL = 'https://sync.ksdatacloud.com/'
-JS = ['bookmarklet.js', 'disclaimer.js', 'android/web/android.js', 'extension/core.js', 'extension/launcher.js']
+JS = ['bookmarklet.js', 'disclaimer.js', 'android/web/android.js', 'extension/core.js', 'extension/launcher.js',
+      'extension/bridge.js']
+# підставна адреса файлів розширення: справжню (chrome-extension://…/) bridge.js пише в атрибут data-kstar-ext
+EXT = 'https://kstar-ext.test/'
 TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8'}
 R = []
 
@@ -38,10 +41,21 @@ def pages(route):
                                       'Access-Control-Allow-Origin': '*'})
 
 
+def ext_files(route):
+    path = route.request.url[len(EXT):].split('?')[0]
+    full = os.path.join(ROOT, 'extension', path)
+    if path not in ('dash.html', 'disclaimer.js') or not os.path.isfile(full):
+        return route.fulfill(status=404)
+    route.fulfill(path=full, headers={'Content-Type': TYPES.get(os.path.splitext(path)[1], 'application/octet-stream'),
+                                      'Access-Control-Allow-Origin': '*'})
+
+
 def open_portal(browser, path='', token=True, lang='uk'):
-    """Сторінка порталу з входом або без нього. Повертає сторінку і список помилок JS."""
+    """Сторінка порталу з входом або без нього. Повертає сторінку і список помилок JS.
+    У pg.pages_hits – адреси GitHub Pages, які сторінка запитувала."""
     ctx = browser.new_context()
     ctx.route('**/*', lambda r: r.abort())
+    ctx.route(EXT + '**', ext_files)
     ctx.route(PORTAL + '**', lambda r: r.fulfill(content_type='text/html', body='<!DOCTYPE html><title>portal</title><body>portal</body>'))
     ctx.route(PORTAL + 'api/**', lambda r: r.fulfill(json={'code': 200, 'data': {'list': []}}))
     ctx.route(PAGES + '**', pages)
@@ -51,7 +65,10 @@ def open_portal(browser, path='', token=True, lang='uk'):
         if ({json.dumps(token)}) localStorage.setItem('kstar-account-storage', {json.dumps(store)}); }}""")
     errs = []
     ctx.on('weberror', lambda e: errs.append(str(e.error)))
+    hits = []
+    ctx.on('request', lambda r: hits.append(r.url) if r.url.startswith(PAGES) else None)
     pg = ctx.new_page()
+    pg.pages_hits = hits
     pg.goto(PORTAL + path)
     return pg, errs
 
@@ -74,6 +91,9 @@ for f in JS:
     p = subprocess.run(['node', '--check', os.path.join(ROOT, f)], capture_output=True, text=True)
     ok(f'синтаксис {f}', p.returncode == 0, p.stderr[:300])
 json.loads(read('extension/manifest.json'))
+for f in ('dash.html', 'disclaimer.js'):
+    ok(f'extension/{f} збігається з {f}', read(f'extension/{f}') == read(f),
+       f'скопіюйте {f} у extension/: розширення несе цей файл у собі')
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None,
@@ -93,14 +113,39 @@ with sync_playwright() as p:
     ok('до входу: без помилок JS', not errs, errs)
     pg.context.close()
 
+    # розширення 1.4.0+: усе з власних файлів, без GitHub Pages
     pg, errs = open_portal(b)
-    pg.add_script_tag(content=read('extension/launcher.js'))
+    pg.evaluate(f"document.documentElement.setAttribute('data-kstar-ext', {json.dumps(EXT)})")
+    pg.add_script_tag(content=read('extension/launcher.js') + '\n' + read('extension/core.js'))
     if appears(pg, '#kstar-status-btn'):
         with pg.context.expect_page() as w:
             pg.click('#kstar-status-btn')
         dash_ready('розширення Chrome', w.value, errs)
+        ok('розширення Chrome: нічого не взято з GitHub Pages', not pg.pages_hits, pg.pages_hits)
     else:
         ok('розширення Chrome: кнопка «⚡ Статус»', False, errs)
+    pg.context.close()
+
+    # розширення 1.4.0+ без адреси файлів: не йде на GitHub Pages
+    pg, errs = open_portal(b)
+    pg.on('dialog', lambda d: d.dismiss())
+    pg.add_script_tag(content=read('extension/launcher.js') + '\n' + read('extension/core.js'))
+    if appears(pg, '#kstar-status-btn'):
+        pg.click('#kstar-status-btn')
+        pg.wait_for_timeout(1000)
+    ok('розширення без адреси файлів: нічого не взято з GitHub Pages', not pg.pages_hits, pg.pages_hits)
+    pg.context.close()
+
+    # розширення до 1.4.0: завантажувач бере core.js з GitHub Pages, а той – dash.html звідти ж
+    pg, errs = open_portal(b)
+    pg.add_script_tag(content="var s = document.createElement('script'); s.src = " + json.dumps(PAGES + 'extension/core.js')
+                      + "; document.head.appendChild(s);")
+    if appears(pg, '#kstar-status-btn'):
+        with pg.context.expect_page() as w:
+            pg.click('#kstar-status-btn')
+        dash_ready('розширення до 1.4.0', w.value, errs)
+    else:
+        ok('розширення до 1.4.0: кнопка «⚡ Статус»', False, errs)
     pg.context.close()
 
     pg, errs = open_portal(b)
