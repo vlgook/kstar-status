@@ -20,7 +20,7 @@ The bookmarklet also works on phones: Chrome on Android and Safari on iPhone and
 
 **iPhone, iPad (Safari) in short:** copy the bookmarklet code on the install page → Share → Add Bookmark → in Bookmarks tap Edit, name it `KSTAR status` and replace the address with the code → sign in at sync.ksdatacloud.com → book icon → KSTAR status.
 
-The password and token never leave the browser; requests go only to sync.ksdatacloud.com. If the bookmarklet is clicked on a station page (`/station/<id>/…`), that station is shown; otherwise the first station in the account.
+The page never sees your password, and the session token goes only to sync.ksdatacloud.com. Without the token, the page also loads the chart library (cdnjs) and the outage schedules (GitHub mirrors, Svitlo.live). If the bookmarklet is clicked on a station page (`/station/<id>/…`), that station is shown; otherwise the first station in the account.
 
 ## What it shows
 
@@ -35,15 +35,17 @@ The password and token never leave the browser; requests go only to sync.ksdatac
 | Energy | Today / month / year / total: import, house load, battery charge and discharge, export, self-consumption balance |
 | Battery wear | Capacity from BMS, battery heat losses (I²·R per module with internal resistance estimated from voltage steps, ~1% of throughput on the test system), BMS cycle counter vs. a nominal cycle life, lifetime charged and discharged energy |
 | Outage statistics | 7/14/28 days: count, total and longest outage, short drops, a 24-hour timeline per day, share of days without grid for each hour |
-| Official schedule | Your queue’s schedule for today and tomorrow (Kyiv, Kyiv region, Dnipro, Odesa via the [outage-data-ua](https://github.com/uapowerguardkit/outage-data-ua) mirror; 12 more regions via [OE_OUTAGE_DATA](https://github.com/yaroslav2901/OE_OUTAGE_DATA), report schedule errors in [OUTAGE_CHAT](https://t.me/OUTAGE_CHAT); Dnipropetrovsk region (CEK), Vinnytsia region and backup for all regions via [Svitlo.live](https://svitlo.live) API, used with the author’s permission); mirrors refreshed hourly, Svitlo.live at most once per 30 min; under the grid state – the next outage or when power returns by the schedule; plan vs actual for past days from the inverter log. Region and queue are chosen in the Outages block |
+| Official schedule | Your queue’s schedule for today and tomorrow (Kyiv, Kyiv region, Dnipro, Odesa via the [outage-data-ua](https://github.com/uapowerguardkit/outage-data-ua) mirror; 12 more regions via [OE_OUTAGE_DATA](https://github.com/yaroslav2901/OE_OUTAGE_DATA), report schedule errors in [OUTAGE_CHAT](https://t.me/OUTAGE_CHAT); Dnipropetrovsk region (CEK), Vinnytsia region and backup for all regions via [Svitlo.live](https://svitlo.live) API, used with the author’s permission); checked every 30 min; under the grid state – the next outage or when power returns by the schedule; plan vs actual for past days from the inverter log. Region and queue are chosen in the Outages block |
 | Forecasts | Next likely outage based on the last 28 days of outages (with a note that it is not the utility schedule); during an outage, its usual length and whether the battery will last; grid energy and cost by the end of the month at an editable tariff (default 4.32 UAH/kWh); hours off-grid and energy delivered by the battery since commissioning |
-| Daily chart | SoC, load and grid import with exact outage intervals and short drops marked; grid and inverter voltage with ±10% limits, lowest and highest voltage and time out of range; battery pack, inverter internal and heatsink temperatures; day navigation |
+| Daily charts | SoC, load, grid import and battery charging power (with the energy charged per day), with exact outage intervals and short drops marked; grid and inverter voltage with ±10% limits, lowest and highest voltage and time out of range; battery pack, inverter internal and heatsink temperatures; day navigation; time zoom on all three charts at once: pinch or Ctrl+wheel, drag to move, double tap for the whole day |
+
+On phones the blocks are split into tabs at the bottom: Now, Outages, Energy, Battery, Charts; swipe to switch.
 
 Extras: **live mode** (portal Quick Update, data every ~10 s, switches itself off after 10 min) and **browser alerts with sound** on grid loss/return, SoC 30/15/95% and datalogger offline while the tab is open.
 
 ## Chrome extension and desktop shortcut (optional)
 
-The `extension/` folder is a tiny Chrome/Edge extension (no permissions, ~70 lines) that does two things on KSTAR Sync pages:
+The `extension/` folder is a tiny Chrome/Edge extension (it requests no extra permissions and runs only on ksdatacloud.com) that does two things on KSTAR Sync pages:
 
 - adds a **⚡ Status** button in the bottom-right corner of every portal page that opens the status page in a separate window (or switches to it);
 - if the portal is opened as `https://sync.ksdatacloud.com/#kstar-status`, waits for login and turns that window into the status page.
@@ -54,7 +56,7 @@ Install: download the repository (Code → Download ZIP), unzip, open `chrome://
 
 On Windows there is a ready package, [`KSTAR-status-windows.zip`](KSTAR-status-windows.zip): unzip it to a permanent place, run `Встановити ярлик.cmd` (creates the desktop shortcut and opens `chrome://extensions`), then load the `extension` folder as above.
 
-One-click desktop shortcut on Windows: the package below creates a shortcut that opens the portal as an app window; after login the portal opens the status window next to it (allow pop-ups for `[*.]ksdatacloud.com` in Chrome settings), and the ⚡ button switches to that window. A single window that goes straight to the status page:
+One-click desktop shortcut on Windows: the package above creates a shortcut that opens the portal as an app window; after login the portal opens the status window next to it (allow pop-ups for `[*.]ksdatacloud.com` in Chrome settings), and the ⚡ button switches to that window. A single window that goes straight to the status page:
 
 ```
 "C:\Program Files\Google\Chrome\Application\chrome.exe" --app="https://sync.ksdatacloud.com/#kstar-status"
@@ -68,7 +70,7 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 
 **Install**
 1. On the phone, open [KSTAR-Status.apk](https://github.com/vlgook/kstar-status/releases/latest/download/KSTAR-Status.apk) (all versions are under [Releases](https://github.com/vlgook/kstar-status/releases)).
-2. Android asks to allow the browser to install apps – allow it for that browser.
+2. Android (8.0 or newer) asks to allow the browser to install apps – allow it for that browser.
 3. Open **KSTAR Status** and sign in with your KSTAR Sync account. Sign-in happens on the portal's own page; the app never sees or stores your password.
 
 **How it works**
@@ -82,6 +84,8 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 
 **Notifications** (since 1.1.0): grid down for more than 5 minutes; grid back (only after such an outage, with its duration); charge dropped to 30% and to 15%; battery charged to 95%. They are checked together with the widget refresh, so they arrive a few to ~15 minutes late, sometimes later while the phone is in deep sleep. Android asks for the notification permission on first launch.
 
+**Before an outage and before power returns** (since 2.0.0): a notification 30 minutes ahead by your queue’s schedule; the lead time can be set from 5 to 120 minutes. Requires a chosen region and queue.
+
 **Schedule changes** (since 2.1.0): every 30 minutes the app checks your queue’s schedule for today and tomorrow and sends “Outage schedule changed” or “Tomorrow’s schedule published”. The details are in the Outages tab, “What changed in the schedule” block: when it changed and which outages were added or cancelled, with durations.
 
 **No power against the schedule** (since 2.2.0): if power should already be back by the schedule but has been missing for 60 minutes, or the grid went down outside the schedule for 30 minutes, you get a notification suggesting to check the reason with your utility; an operator notice about emergency outages is included. Requires a chosen region and queue.
@@ -89,6 +93,12 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 **Schedule on the widget** (since 2.3.0): under the grid state the widget shows the next change by the schedule: “outage at 18:00”, “power at 13:00” or “unscheduled”.
 
 **Tall widget** (since 2.4.0): “KSTAR: grid, battery and schedule” shows the same as the regular one plus today’s outage schedule bar with a “now” marker.
+
+**Battery won’t fully charge** (since 2.6.0): a notification when the battery will be below 80% by the next scheduled outage.
+
+**Weekly summary** (since 2.6.0): on Sunday evening, hours without power and battery energy compared with the previous week.
+
+**App icon shortcuts** (since 2.6.0, long press): Outages, Charts, Live mode.
 
 **Settings** (since 1.2.0, the ⚙ button in the status page header): widget theme (system, light, dark), background opacity and accent colour; each notification can be turned on or off, charge thresholds and the «grid down» delay are adjustable; quiet hours make notifications silent except low charge. The «Test notification» button checks that notifications are allowed.
 
@@ -150,6 +160,15 @@ Outage schedules come from public JSON files of the mirrors and from the [Svitlo
 
 At the top of the script in `dash.html`: fallback battery capacity (`BATT_KWH`, used only when the BMS does not report module capacity), fallback discharge limit (`MIN_SOC`), refresh interval and nominal cycle life.
 
+## Test
+
+`tests/web_test.py` opens the status page in headless Chromium from the Android script, the Chrome extension and the bookmarklet, with stubbed portal responses. GitHub Actions runs it on every pull request and every change in `main`.
+
+```
+pip install playwright && python -m playwright install chromium
+python tests/web_test.py
+```
+
 ## Disclaimer
 
 This is an independent project, not affiliated with or endorsed by KSTAR. It uses the same API as the portal's own web interface and only reads data; the only commands it sends are Quick Update start/stop and parameter reads.
@@ -157,3 +176,7 @@ This is an independent project, not affiliated with or endorsed by KSTAR. It use
 ## Author
 
 [Volodymyr Huk](https://www.linkedin.com/in/vladimirguk/), ELKO Ukraine. Ideas and bug reports are welcome in [Issues](https://github.com/vlgook/kstar-status/issues) or on LinkedIn.
+
+## License
+
+[MIT](LICENSE). It covers the code of this project, not the KSTAR name, the portal or its API.
