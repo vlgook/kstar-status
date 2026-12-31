@@ -50,7 +50,7 @@ The `extension/` folder is a tiny Chrome/Edge extension (it requests no extra pe
 - adds a **⚡ Status** button in the bottom-right corner of every portal page that opens the status page in a separate window (or switches to it);
 - if the portal is opened as `https://sync.ksdatacloud.com/#kstar-status`, waits for login and turns that window into the status page.
 
-The extension itself is a small loader; its logic (`extension/core.js`) is served from GitHub Pages, so updates arrive without reinstalling.
+Since version 1.4.0 the extension carries its logic (`extension/core.js`), the status page (`extension/dash.html`) and the notice (`extension/disclaimer.js`) inside itself and loads nothing from GitHub Pages: the code that sees your portal token changes only when you update the extension. To update, download the repository or the Windows package again, unzip it over the old folder and press ↻ on the KSTAR status card in `chrome://extensions`. Versions before 1.4.0 still load their logic from GitHub Pages.
 
 Install: download the repository (Code → Download ZIP), unzip, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
 
@@ -76,7 +76,7 @@ An Android app: the KSTAR Sync portal and the status page in one window, plus a 
 **How it works**
 - After sign-in the status page opens. The ↩ button switches to the portal, the **⚡ Status** button on the portal switches back. The phone's Back button works as in a browser.
 - With several stations, pick one in the list under the station name. The widget shows the station selected in the app.
-- The status page is loaded from GitHub Pages, so new features arrive without reinstalling the APK.
+- The status page is built into the APK: the app serves `dash.html`, `disclaimer.js` and `android.js` from the APK and never loads code from GitHub Pages, so the code that sees your portal token changes only with a new signed APK. New features arrive with app updates (the app checks for them itself).
 
 **Help and version**: the Help link at the bottom of the page (and at the top of the ⚙ panel) explains the tabs, numbers and settings; the app version is shown next to it.
 
@@ -162,7 +162,7 @@ At the top of the script in `dash.html`: fallback battery capacity (`BATT_KWH`, 
 
 ## Test
 
-`tests/web_test.py` opens the status page in headless Chromium from the Android script, the Chrome extension and the bookmarklet, with stubbed portal responses. GitHub Actions runs it on every pull request and every change in `main`.
+`tests/web_test.py` opens the status page in headless Chromium from the Android script, the Chrome extension (current and pre-1.4.0) and the bookmarklet, with stubbed portal responses. It also checks that the extension's copies of `dash.html` and `disclaimer.js` match the main files and that the current extension requests nothing from GitHub Pages. GitHub Actions runs it on every pull request and every change in `main`.
 
 ```
 pip install playwright && python -m playwright install chromium
