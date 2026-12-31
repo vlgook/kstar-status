@@ -310,6 +310,7 @@ footer a{color:inherit}
   <nav class="tabs" id="tabs"><button data-v="now"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span data-i="tbNow">Зараз</span></button><button data-v="out"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg></span><span data-i="tbOut">Відключення</span></button><button data-v="en"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span data-i="tbEn">Енергія</span></button><button data-v="bat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/></svg></span><span data-i="tbBat">Батарея</span></button><button data-v="ch"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9"/></svg></span><span data-i="tbCh">Графіки</span></button></nav>
   <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
   <div class="note" id="note"></div>
+  <div class="note" id="legacy"></div>
 
   <section class="hero" data-t="now">
     <div class="state on" id="state">
@@ -435,6 +436,8 @@ footer a{color:inherit}
       hourShare: 'Як часто немає світла в цю годину, % днів', zmAll: 'уся доба', prevDay: 'Попередній день', nextDay: 'Наступний день', today: 'Сьогодні',
       lgLoad: 'Навантаження, Вт', lgGrid: 'З мережі, Вт', lgChg: 'Заряд батареї, Вт', dsChg: 'Заряд батареї', chgDay: 'Заряд батареї', peakW: 'пік', lgOff: 'Без мережі',
       vq: 'Якість мережі: напруга, В <span style="font-weight:500">(пунктир – межі ±10% від 230 В)</span>', portal: 'Портал KSTAR →', author: 'Автор: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Володимир Гук</a>',
+      legacyExt: 'Цю сторінку відкрито закладкою або розширенням до версії 1.4.0, тож її код щоразу береться з GitHub Pages. Розширення 1.4.0 і новіше несе код у собі – <a href="https://github.com/vlgook/kstar-status/blob/main/README.uk.md#розширення-chrome-і-ярлик-на-робочому-столі-необовязково" target="_blank" rel="noopener" style="color:inherit">як його встановити чи оновити</a>.',
+      legacyHide: 'Сховати',
       onlyBm: 'Ця сторінка працює лише через закладку на порталі KSTAR. <a href="./" style="color:inherit">Як встановити закладку</a>',
       W: 'Вт', kW: 'кВт', kWh: 'кВт·год', V: 'В', A: 'А', Hz: 'Гц', mV: 'мВ', Ah: 'А·год', k: 'к',
       dD: 'д', dH: 'год', dM: 'хв', dS: 'с', justNow: 'щойно', ago: x => x + ' тому',
@@ -554,6 +557,8 @@ footer a{color:inherit}
       hourShare: 'How often the grid is down at this hour, % of days', zmAll: 'whole day', prevDay: 'Previous day', nextDay: 'Next day', today: 'Today',
       lgLoad: 'Load, W', lgGrid: 'From grid, W', lgChg: 'Battery charging, W', dsChg: 'Battery charging', chgDay: 'Battery charged', peakW: 'peak', lgOff: 'Grid down',
       vq: 'Grid quality: voltage, V <span style="font-weight:500">(dashed lines: ±10% of 230 V)</span>', portal: 'KSTAR portal →', author: 'Author: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Volodymyr Huk</a>',
+      legacyExt: 'This page was opened with the bookmarklet or an extension older than 1.4.0, so its code is loaded from GitHub Pages every time. Extension 1.4.0 and later carries the code itself – <a href="https://github.com/vlgook/kstar-status#chrome-extension-and-desktop-shortcut-optional" target="_blank" rel="noopener" style="color:inherit">how to install or update it</a>.',
+      legacyHide: 'Hide',
       onlyBm: 'This page works only via the bookmarklet on the KSTAR portal. <a href="./" style="color:inherit">How to install it</a>',
       W: 'W', kW: 'kW', kWh: 'kWh', V: 'V', A: 'A', Hz: 'Hz', mV: 'mV', Ah: 'Ah', k: 'k',
       dD: 'd', dH: 'h', dM: 'min', dS: 's', justNow: 'just now', ago: x => x + ' ago',
@@ -684,6 +689,16 @@ footer a{color:inherit}
     return;
   }
   const $ = id => document.getElementById(id);
+  // код сторінки з GitHub Pages ще беруть закладка і розширення до 1.4.0. Розширення 1.4.0+ несе код у собі
+  // й ставить позначку data-kstar-pkg (core.js), застосунок Android – теж (android.js) і пропонує оновлення сам.
+  (function legacyNote() {
+    if (window.KstarAndroid || document.documentElement.getAttribute('data-kstar-pkg')) return;
+    try { if (Date.now() - Number(localStorage.getItem('kstarLegacyHide') || 0) < 30 * 864e5) return; } catch (e) {}
+    const n = $('legacy');
+    n.innerHTML = t('legacyExt') + ' <button class="glink" id="legacyX">' + t('legacyHide') + '</button>';
+    n.style.display = 'block';
+    $('legacyX').onclick = () => { try { localStorage.setItem('kstarLegacyHide', String(Date.now())); } catch (e) {} n.style.display = 'none'; };
+  })();
   const p2 = n => String(n).padStart(2, '0');
   const nf = (v, d) => v == null || isNaN(v) ? '–' : Number(v).toLocaleString(LANG === 'uk' ? 'uk-UA' : 'en-GB', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
   const W = w => { w = Math.abs(Number(w) || 0); return w >= 1000 ? nf(w / 1000, 2) + '<small>' + t('kW') + '</small>' : nf(w) + '<small>' + t('W') + '</small>'; };
@@ -824,9 +839,12 @@ footer a{color:inherit}
   let chart = null, chartV = null, chartDay = null; // null = сьогодні
   const alpha = (c, a) => { const h = c.replace('#', ''); if (h.length !== 6) return c; const n = parseInt(h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
   const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  // Chart.js 4.4.1 (MIT) лежить у репозиторії (chart.umd.js): APK і розширення 1.4.0+ віддають власну копію,
+  // закладка й старі розширення беруть її з GitHub Pages. integrity не дає виконати підмінений файл поруч із токеном.
+  const CHART_SRI = 'sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG';
   function needChart() {
     if (window.Chart) return Promise.resolve();
-    return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://vlgook.github.io/kstar-status/chart.umd.js'; sc.integrity = CHART_SRI; sc.crossOrigin = 'anonymous'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
   }
   function shiftDay(n) {
     const today = kyivDate();
@@ -1277,7 +1295,9 @@ footer a{color:inherit}
   ];
   const gpvReg = id => GPV_REG.find(r => r[0] === id);
   const gpvName = r => LANG === 'uk' ? r[2] : r[3];
-  const gpvCfg = () => ST ? lsJson('kstarGpv_' + ST.id) : null;
+  // назви черг приходять з чужих файлів (GitHub, Svitlo.live) і йдуть у розмітку: пускаємо лише GPV з цифрами й крапками
+  const gpvGrpOk = g => typeof g === 'string' && /^GPV[0-9.]{1,8}$/.test(g);
+  const gpvCfg = () => { const c = ST ? lsJson('kstarGpv_' + ST.id) : null; return c && gpvReg(c.r) && gpvGrpOk(c.g) ? c : null; };
   let GPV = null;           // {r, g, update, attention, days: {'YYYY-MM-DD': [48 слотів: 0 є, 1 можливо, 2 немає]}, at}
   const SLOT = {yes: [0, 0], no: [2, 2], first: [2, 0], second: [0, 2], mfirst: [1, 0], msecond: [0, 1], maybe: [1, 1]};
   const ymd = ms => { const o = tzParts(ms); return o.year + '-' + o.month + '-' + o.day; };
@@ -1303,9 +1323,9 @@ footer a{color:inherit}
   }
   async function gpvGroups(reg) {
     const r = gpvReg(reg); if (!r) return [];
-    if (r[1] === 'sl') { const b = await slFetch(), x = ((b && b.regions) || []).find(v => v.cpu === r[4]); return Object.keys((x && x.schedule) || {}).map(q => 'GPV' + q); }
+    if (r[1] === 'sl') { const b = await slFetch(), x = ((b && b.regions) || []).find(v => v.cpu === r[4]); return Object.keys((x && x.schedule) || {}).map(q => 'GPV' + q).filter(gpvGrpOk); }
     const j = await gpvFetch(reg), f = (j && j.fact) || {}, k = Object.keys(f.data || {})[0];
-    return Object.keys((f.data || {})[k] || {}).filter(g => /^GPV/.test(g));
+    return Object.keys((f.data || {})[k] || {}).filter(gpvGrpOk);
   }
   async function gpvFetch(reg) {
     const r = gpvReg(reg); if (!r) throw new Error('region');
@@ -1323,7 +1343,8 @@ footer a{color:inherit}
       days[ymd(Number(k) * 1000)] = sl;
     });
     const att = j && j.attention ? (typeof j.attention === 'string' ? j.attention : j.attention.text || '') : '';
-    return {r: cfg.r, g: cfg.g, update: f.update || '', attention: att, days, at: Date.now()};
+    // update і attention – чужий текст: на сторінку йдуть лише через esc()
+    return {r: cfg.r, g: cfg.g, update: String(f.update || '').slice(0, 64), attention: att, days, at: Date.now()};
   }
   // застосунок для Android: адреса графіка для сповіщень «за 30 хв до вимкнення / ввімкнення»
   function gpvToApp(cfg) {
@@ -1468,11 +1489,11 @@ footer a{color:inherit}
     const cfg = gpvCfg();
     if (!cfg) { box.innerHTML = '<div class="gnone">' + t('gNone') + ' <button class="glink" id="gEdit">' + t('gChoose') + '</button></div>'; $('gEdit').onclick = gpvEditor; return; }
     const r = gpvReg(cfg.r), src = r ? GPV_SRC[r[1]] : null, today = kyivDate(), tom = dayShift(today, 1);
-    let h = '<div class="ghead"><b>' + t('gTitle') + '</b> ' + (r ? gpvName(r) : cfg.r) + ', ' + t('gQueue') + ' ' + cfg.g.replace('GPV', '') +
+    let h = '<div class="ghead"><b>' + t('gTitle') + '</b> ' + (r ? gpvName(r) : esc(cfg.r)) + ', ' + t('gQueue') + ' ' + esc(cfg.g.replace('GPV', '')) +
       ' <button class="glink" id="gEdit">✎</button></div>';
     if (!GPV) h += '<div class="gsub">…</div>';
     else {
-      h += '<div class="gsub">' + (GPV.update ? t('gUpd', GPV.update) : '') + (GPV.err ? ' · ' + t('gErr', GPV.err) : '') + '</div>';
+      h += '<div class="gsub">' + (GPV.update ? t('gUpd', esc(GPV.update)) : '') + (GPV.err ? ' · ' + t('gErr', esc(GPV.err)) : '') + '</div>';
       [[today, t('today')], [tom, t('tomorrow')]].forEach(([d, lbl]) => {
         const sl = GPV.days && GPV.days[d];
         if (!sl && GPV.err && !Object.keys(GPV.days || {}).length) return; // джерело недоступне: «графіка немає» було б неправдою
@@ -1540,9 +1561,9 @@ footer a{color:inherit}
       sel.innerHTML = '<option>…</option>';
       try {
         const gs = (await gpvGroups(r)).sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
-        sel.innerHTML = gs.map(g => '<option value="' + g + '"' + (g === cfg.g ? ' selected' : '') + '>' + g.replace('GPV', '') + '</option>').join('');
+        sel.innerHTML = gs.map(g => '<option value="' + esc(g) + '"' + (g === cfg.g ? ' selected' : '') + '>' + esc(g.replace('GPV', '')) + '</option>').join('');
         sel.disabled = !gs.length; $('gOk').disabled = !gs.length;
-      } catch (e) { sel.innerHTML = '<option>' + t('gErr', e.message) + '</option>'; }
+      } catch (e) { sel.innerHTML = '<option>' + t('gErr', esc(e.message)) + '</option>'; }
     };
     $('gR').onchange = fillG; if (cfg.r) fillG();
     const close = () => { box.innerHTML = ''; };
@@ -1663,7 +1684,7 @@ footer a{color:inherit}
     if (cur && !ahead.length) light(cur[1], endDay);
     const ts = GPV.days[tom];
     h += it('tom', t('tlTom'), ts ? (gpvRuns(tom, ts.map(Number), 2).map(rng).join(', ') || t('tlNoOut')) : t('tlTomNo'), '');
-    box.innerHTML = '<div class="tlh"><b>' + t('tlHead', String(cfg.g).replace(/^GPV/, '')) + '</b><span>' + (offMin ? t('tlOff', durS(offMin)) : t('tlNoOut')) + '</span></div>' + h;
+    box.innerHTML = '<div class="tlh"><b>' + t('tlHead', esc(String(cfg.g).replace(/^GPV/, ''))) + '</b><span>' + (offMin ? t('tlOff', durS(offMin)) : t('tlNoOut')) + '</span></div>' + h;
     box.hidden = false;
   }
   function paintFc() {
@@ -1927,7 +1948,7 @@ footer a{color:inherit}
     const opts = STLIST.map(x => [String(x.stationId), x.stationName]);
     if (!inList(ST.id)) opts.unshift([ST.id, ST.name]);
     if (opts.length > 1) {
-      sel.innerHTML = opts.map(o => '<option value="' + o[0] + '"' + (o[0] === ST.id ? ' selected' : '') + '>' + String(o[1]).replace(/</g, '&lt;') + '</option>').join('');
+      sel.innerHTML = opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === ST.id ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
       sel.hidden = false; sel.title = t('station');
     }
   }
@@ -1975,7 +1996,7 @@ footer a{color:inherit}
     } catch (e) {
       const n = $('note');
       n.style.display = 'block';
-      n.innerHTML = String(e.message) === 'AUTH' ? t('authNote') : t('fetchErr') + e.message;
+      n.innerHTML = String(e.message) === 'AUTH' ? t('authNote') : t('fetchErr') + esc(e.message);
     } finally {
       busy = false; $('rf').classList.remove('spin');
     }
@@ -2061,7 +2082,7 @@ footer a{color:inherit}
     // нова прошивка: помітна смуга під станом мережі
     const fu = fwUpdates(ver), fb = $('fwBar');
     fb.hidden = !fu.length;
-    if (fu.length) fb.innerHTML = '⬆ ' + t('fwBar') + ' <small>' + fu.map(x => String(x.deviceType).toUpperCase() + ' ' + x.deviceVersion + ' → ' + x.targetVersion).join(', ') + '</small><em>' + t('fwGo') + '</em>';
+    if (fu.length) fb.innerHTML = '⬆ ' + t('fwBar') + ' <small>' + fu.map(x => esc(String(x.deviceType).toUpperCase() + ' ' + x.deviceVersion + ' → ' + x.targetVersion)).join(', ') + '</small><em>' + t('fwGo') + '</em>';
 
     // середні за останні 10 хв: поточні дані + 5-хвилинні записи історії, щоб прогнози не скакали від миттєвих стрибків
     const AV = (() => {
@@ -2154,7 +2175,7 @@ footer a{color:inherit}
     $('faults').innerHTML = FL.length ? FL.map(f => {
       const m = String(f.faultMessage || '').match(/^([A-Z]\d+)\s+(.*)$/);
       const code = m ? m[1] : '', txt = m ? m[2] : f.faultMessage;
-      return '<li><code>' + (code || '!') + '</code><div>' + (LANG === 'uk' && FT[txt] ? FT[txt] + '<small>' + txt + '</small>' : txt) + '</div><time>' + hm(ts(f.saveTime)) + ', ' + dmy(ts(f.saveTime)) + '</time></li>';
+      return '<li><code>' + (code || '!') + '</code><div>' + (LANG === 'uk' && FT[txt] ? FT[txt] + '<small>' + esc(txt) + '</small>' : esc(txt)) + '</div><time>' + hm(ts(f.saveTime)) + ', ' + dmy(ts(f.saveTime)) + '</time></li>';
     }).join('') : '<li class="empty">' + t('noFaults') + '</li>';
 
     // модулі

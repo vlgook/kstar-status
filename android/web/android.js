@@ -60,6 +60,8 @@
     fetch(SRC + '?v=' + Date.now(), {cache: 'no-store'})
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(function (h) {
+        // позначка для сторінки: її відкрив застосунок, плашка «оновіть розширення» тут не потрібна
+        h = h.replace('<html', '<html data-kstar-pkg="1"');
         var last = setTimeout(function () {}, 0);
         for (var i = 0; i <= last; i++) { clearTimeout(i); clearInterval(i); }
         if (history.replaceState) history.replaceState(null, '', '/');

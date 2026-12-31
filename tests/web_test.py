@@ -8,7 +8,7 @@
 а адреси GitHub Pages віддають файли з цієї копії репозиторію.
 Код виходу 0 – усі перевірки пройшли, 1 – є провали.
 """
-import json, os, subprocess, sys
+import base64, hashlib, json, os, re, subprocess, sys
 from playwright.sync_api import sync_playwright, TimeoutError as PwTimeout
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +44,7 @@ def pages(route):
 def ext_files(route):
     path = route.request.url[len(EXT):].split('?')[0]
     full = os.path.join(ROOT, 'extension', path)
-    if path not in ('dash.html', 'disclaimer.js') or not os.path.isfile(full):
+    if path not in ('dash.html', 'disclaimer.js', 'chart.umd.js') or not os.path.isfile(full):
         return route.fulfill(status=404)
     route.fulfill(path=full, headers={'Content-Type': TYPES.get(os.path.splitext(path)[1], 'application/octet-stream'),
                                       'Access-Control-Allow-Origin': '*'})
@@ -81,17 +81,37 @@ def appears(pg, selector):
         return False
 
 
-def dash_ready(name, pg, errs):
+def dash_ready(name, pg, errs, legacy=False):
     ok(f'{name}: відкрилася сторінка статусів', appears(pg, '#rf') and appears(pg, '#stTxt'), errs)
     pg.wait_for_timeout(1500)
     ok(f'{name}: без помилок JS', not errs, errs)
+    shown = pg.locator('#legacy').is_visible()
+    ok(f'{name}: плашка «код з GitHub Pages» ' + ('є' if legacy else 'відсутня'), shown == legacy, shown)
+
+
+def chart_loads(name, pg, base):
+    """Chart.js з base із тим integrity, що в dash.html: файл і хеш мають збігатися."""
+    ok_ = pg.evaluate("""([src, sri]) => new Promise(res => { const s = document.createElement('script');
+        s.src = src; s.integrity = sri; s.crossOrigin = 'anonymous';
+        s.onload = () => res(!!window.Chart && window.Chart.version === '4.4.1'); s.onerror = () => res(false);
+        document.head.appendChild(s); })""", [base + 'chart.umd.js', CHART_SRI])
+    ok(f'{name}: Chart.js 4.4.1 завантажується з перевіркою integrity', ok_)
 
 
 for f in JS:
     p = subprocess.run(['node', '--check', os.path.join(ROOT, f)], capture_output=True, text=True)
     ok(f'синтаксис {f}', p.returncode == 0, p.stderr[:300])
-json.loads(read('extension/manifest.json'))
-for f in ('dash.html', 'disclaimer.js'):
+MANIFEST = json.loads(read('extension/manifest.json'))
+DASH = read('dash.html')
+m = re.search(r"const CHART_SRI = '(sha384-[A-Za-z0-9+/=]+)'", DASH)
+CHART_SRI = m.group(1) if m else ''
+with open(os.path.join(ROOT, 'chart.umd.js'), 'rb') as f:
+    real = 'sha384-' + base64.b64encode(hashlib.sha384(f.read()).digest()).decode()
+ok('dash.html: integrity Chart.js збігається з chart.umd.js', CHART_SRI == real, f'{CHART_SRI} ≠ {real}')
+ok('dash.html: жодних скриптів зі сторонніх адрес', not re.search(r'cdnjs|jsdelivr|unpkg', DASH))
+ok('extension/manifest.json: chart.umd.js доступний сторінці',
+   'chart.umd.js' in MANIFEST['web_accessible_resources'][0]['resources'])
+for f in ('dash.html', 'disclaimer.js', 'chart.umd.js'):
     ok(f'extension/{f} збігається з {f}', read(f'extension/{f}') == read(f),
        f'скопіюйте {f} у extension/: розширення несе цей файл у собі')
 
@@ -105,6 +125,11 @@ with sync_playwright() as p:
         pg.add_script_tag(content=read('android/web/android.js'))
         dash_ready(f'Android, {lang}', pg, errs)
         pg.context.close()
+
+    pg, errs = open_portal(b)
+    chart_loads('GitHub Pages', pg, PAGES)
+    chart_loads('розширення', pg, EXT)
+    pg.context.close()
 
     pg, errs = open_portal(b, 'login', token=False)
     pg.add_script_tag(content=read('android/web/android.js'))
@@ -143,7 +168,7 @@ with sync_playwright() as p:
     if appears(pg, '#kstar-status-btn'):
         with pg.context.expect_page() as w:
             pg.click('#kstar-status-btn')
-        dash_ready('розширення до 1.4.0', w.value, errs)
+        dash_ready('розширення до 1.4.0', w.value, errs, legacy=True)
     else:
         ok('розширення до 1.4.0: кнопка «⚡ Статус»', False, errs)
     pg.context.close()
@@ -151,7 +176,7 @@ with sync_playwright() as p:
     pg, errs = open_portal(b)
     with pg.context.expect_page() as w:
         pg.evaluate(read('bookmarklet.js'))
-    dash_ready('закладка', w.value, errs)
+    dash_ready('закладка', w.value, errs, legacy=True)
     pg.context.close()
     b.close()
 

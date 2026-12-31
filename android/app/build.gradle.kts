@@ -7,13 +7,14 @@ plugins {
 val keyFile = rootProject.file("release.p12")
 val keyPass: String? = System.getenv("KSTAR_KEY_PASS")
 
-// Код сторінки статусів вшивається в APK: dash.html і disclaimer.js з кореня репозиторію та web/android.js.
+// Код сторінки статусів вшивається в APK: dash.html, disclaimer.js і chart.umd.js з кореня репозиторію та web/android.js.
 // Застосунок віддає їх WebView замість GitHub Pages (BundledWeb.kt), тож вони потрапляють до користувачів
 // лише з новою версією APK.
 abstract class BundleWebTask : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val dash: RegularFileProperty
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val disclaimer: RegularFileProperty
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val androidJs: RegularFileProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val chartJs: RegularFileProperty
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
     @TaskAction
@@ -23,6 +24,7 @@ abstract class BundleWebTask : DefaultTask() {
         dash.get().asFile.copyTo(out.resolve("dash.html"))
         disclaimer.get().asFile.copyTo(out.resolve("disclaimer.js"))
         androidJs.get().asFile.copyTo(out.resolve("android/web/android.js"))
+        chartJs.get().asFile.copyTo(out.resolve("chart.umd.js"))
     }
 }
 
@@ -30,6 +32,7 @@ val bundleWeb = tasks.register<BundleWebTask>("bundleWeb") {
     dash.set(rootProject.file("../dash.html"))
     disclaimer.set(rootProject.file("../disclaimer.js"))
     androidJs.set(rootProject.file("web/android.js"))
+    chartJs.set(rootProject.file("../chart.umd.js"))
 }
 
 androidComponents {

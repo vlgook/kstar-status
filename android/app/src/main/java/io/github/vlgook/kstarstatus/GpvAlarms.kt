@@ -24,8 +24,26 @@ object GpvAlarms {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("kstar_gpv", Context.MODE_PRIVATE)
 
+    // звідки застосунок у фоні бере графік: лише ці джерела зі сторінки статусів, інші адреси відкидаємо
+    private val SOURCES = listOf(
+        "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/",
+        "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/",
+    )
+    private const val SL_API = "https://dtek-api.svitlo-proxy.workers.dev/"
+    private val FILE = Regex("^[A-Za-z0-9_-]{1,64}\\.json$")
+    private val GROUP = Regex("^GPV[0-9.]{1,8}$")
+
+    /** Адреса графіка з дозволеного джерела (порожня – графік вимкнено). */
+    fun allowedUrl(url: String): Boolean {
+        if (url.isEmpty() || url == SL_API) return true
+        val p = SOURCES.firstOrNull { url.startsWith(it) } ?: return false
+        return FILE.matches(url.removePrefix(p))
+    }
+
     /** Налаштування графіка з сторінки статусів: адреса JSON, черга (GPV4.1), назва для тексту. */
     fun setSource(ctx: Context, url: String, group: String, name: String, fmt: String = "dtek", cpu: String = "") {
+        // сторінка працює в домені порталу: чужа адреса чи черга не повинна потрапити у фонові запити застосунку
+        if (!allowedUrl(url) || (group.isNotEmpty() && !GROUP.matches(group))) return
         val p = prefs(ctx)
         if (p.getString("url", "") == url && p.getString("g", "") == group && p.getString("cpu", "") == cpu) return
         p.edit().putString("url", url).putString("g", group).putString("name", name).putString("fmt", fmt).putString("cpu", cpu)
@@ -307,7 +325,7 @@ object GpvAlarms {
         val p = prefs(ctx)
         val url = p.getString("url", "") ?: ""
         val g = p.getString("g", "") ?: ""
-        if (url.isEmpty() || g.isEmpty()) { cancelAll(ctx); return }
+        if (url.isEmpty() || g.isEmpty() || !allowedUrl(url)) { cancelAll(ctx); return }
         var json = p.getString("json", "") ?: ""
         val fmt = p.getString("fmt", "dtek") ?: "dtek"
         // перевіряємо зміни графіка раз на 30 хв (фонове оновлення йде кожні 15 хв, тож через раз)
@@ -332,6 +350,19 @@ object GpvAlarms {
         p.edit().putString("planned", arr.toString())
             .putString("planDays", present.joinToString(","))
             .putString("att", try { attention(json, fmt, cpu) } catch (e: Exception) { "" }).apply()
+        schedule(ctx, outages)
+    }
+
+    /** Після перезавантаження телефона: ставимо будильники заново зі збереженого графіка, без мережі. */
+    fun rearm(ctx: Context) {
+        val p = prefs(ctx)
+        val url = p.getString("url", "") ?: ""
+        val g = p.getString("g", "") ?: ""
+        val json = p.getString("json", "") ?: ""
+        if (url.isEmpty() || g.isEmpty() || json.isEmpty() || !allowedUrl(url)) return
+        val fmt = p.getString("fmt", "dtek") ?: "dtek"
+        val cpu = p.getString("cpu", "") ?: ""
+        val outages = try { if (fmt == "sl") parseSl(json, cpu, g) else parse(json, g) } catch (e: Exception) { return }
         schedule(ctx, outages)
     }
 
@@ -371,6 +402,19 @@ object GpvAlarms {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE) ?: continue
             am.cancel(pi); pi.cancel()
         }
+    }
+}
+
+/** Будильники Android зникають після перезавантаження: ставимо їх знову, не чекаючи фонового оновлення. */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val done = goAsync()
+        Thread {
+            try { GpvAlarms.rearm(ctx) } catch (e: Exception) {}
+            try { UpdateWorker.now(ctx) } catch (e: Exception) {}
+            done.finish()
+        }.start()
     }
 }
 

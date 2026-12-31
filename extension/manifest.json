@@ -36,7 +36,8 @@
     {
       "resources": [
         "dash.html",
-        "disclaimer.js"
+        "disclaimer.js",
+        "chart.umd.js"
       ],
       "matches": [
         "https://*.ksdatacloud.com/*"

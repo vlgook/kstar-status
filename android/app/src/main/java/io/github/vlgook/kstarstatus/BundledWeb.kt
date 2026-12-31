@@ -6,7 +6,7 @@ import android.webkit.WebResourceResponse
 import java.io.ByteArrayInputStream
 
 /**
- * Код сторінки статусів (dash.html, disclaimer.js, android.js) вшитий в APK, у assets/kstar-status/.
+ * Код сторінки статусів (dash.html, disclaimer.js, android.js) і Chart.js вшиті в APK, у assets/kstar-status/.
  * Усі запити WebView до vlgook.github.io/kstar-status/ застосунок віддає з APK і в мережу не пускає:
  * код, який бачить токен користувача на сторінці порталу, міняється лише з новою версією APK,
  * підписаною ключем релізу, а не з кожною зміною на GitHub Pages.
@@ -17,6 +17,7 @@ object BundledWeb {
     private val FILES = mapOf(
         "dash.html" to "text/html",
         "disclaimer.js" to "text/javascript",
+        "chart.umd.js" to "text/javascript",
         "android/web/android.js" to "text/javascript",
     )
     // сторінка порталу бере dash.html через fetch з іншого домену, тож потрібен дозвіл CORS

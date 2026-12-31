@@ -20,7 +20,7 @@ The bookmarklet also works on phones: Chrome on Android and Safari on iPhone and
 
 **iPhone, iPad (Safari) in short:** copy the bookmarklet code on the install page → Share → Add Bookmark → in Bookmarks tap Edit, name it `KSTAR status` and replace the address with the code → sign in at sync.ksdatacloud.com → book icon → KSTAR status.
 
-The page never sees your password, and the session token goes only to sync.ksdatacloud.com. Without the token, the page also loads the chart library (cdnjs) and the outage schedules (GitHub mirrors, Svitlo.live). If the bookmarklet is clicked on a station page (`/station/<id>/…`), that station is shown; otherwise the first station in the account.
+The page never sees your password, and the session token goes only to sync.ksdatacloud.com. Without the token, the page also loads the outage schedules (GitHub mirrors, Svitlo.live). The chart library, Chart.js 4.4.1, is part of this repository: the app and the extension carry their own copy, and the bookmarklet loads it from GitHub Pages with an integrity check. If the bookmarklet is clicked on a station page (`/station/<id>/…`), that station is shown; otherwise the first station in the account.
 
 ## What it shows
 
@@ -179,4 +179,4 @@ This is an independent project, not affiliated with or endorsed by KSTAR. It use
 
 ## License
 
-[MIT](LICENSE). It covers the code of this project, not the KSTAR name, the portal or its API.
+[MIT](LICENSE). It covers the code of this project, not the KSTAR name, the portal or its API. `chart.umd.js` is [Chart.js](https://www.chartjs.org) 4.4.1 by Chart.js Contributors, also MIT.

@@ -48,7 +48,7 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk KSTAR-Status.apk
           cp android/wear/build/outputs/apk/release/wear-release.apk KSTAR-Status-Wear.apk
           # код сторінки статусів має бути всередині APK, інакше застосунок покаже порожнє вікно
-          for f in dash.html disclaimer.js android/web/android.js; do
+          for f in dash.html disclaimer.js chart.umd.js android/web/android.js; do
             unzip -l KSTAR-Status.apk "assets/kstar-status/$f" | grep -q "assets/kstar-status/$f" \
               || { echo "assets/kstar-status/$f is missing in the APK" | tee -a build.log; exit 1; }
           done
