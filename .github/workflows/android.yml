@@ -54,10 +54,10 @@ jobs:
           done
           # versionCode Gradle рахує з android/VERSION (2.8.0 → 20800), тут він лише перевіряється
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
-          IFS=. read -r A B C < <(tr -d ' \n' < android/VERSION)
+          IFS=. read -r A B C <<< "$(tr -d ' \n' < android/VERSION)"
           CODE=$((A * 10000 + B * 100 + ${C:-0}))
           for f in KSTAR-Status.apk KSTAR-Status-Wear.apk; do
-            "$BT/aapt2" dump badging "$f" | head -1 | tee -a build.log | grep -q "versionCode='$CODE'" \
+            "$BT/aapt2" dump badging "$f" > badging.txt && head -1 badging.txt | tee -a build.log && grep -q "versionCode='$CODE'" badging.txt \
               || { echo "$f: versionCode is not $CODE" | tee -a build.log; exit 1; }
           done
           $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs KSTAR-Status.apk | tee -a build.log | head -4
