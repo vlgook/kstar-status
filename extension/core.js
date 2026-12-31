@@ -18,10 +18,13 @@
     }
     return base;
   }
-  // у dash.html попередження підключене з GitHub Pages – у розширенні беремо його з розширення
+  // у dash.html попередження і Chart.js підключені з GitHub Pages – у розширенні беремо їх з розширення.
+  // Позначка data-kstar-pkg каже сторінці, що код прийшов з розширення, а не з Pages (тоді плашки «оновіть» немає).
   function local(h) {
     var r = root();
-    return r === PAGES ? h : h.split(PAGES + 'disclaimer.js').join(r + 'disclaimer.js');
+    if (r === PAGES) return h;
+    return h.split(PAGES + 'disclaimer.js').join(r + 'disclaimer.js').split(PAGES + 'chart.umd.js').join(r + 'chart.umd.js')
+      .replace('<html', '<html data-kstar-pkg="1"');
   }
   var WIN = 'kstar-status';
   var opened = false;
