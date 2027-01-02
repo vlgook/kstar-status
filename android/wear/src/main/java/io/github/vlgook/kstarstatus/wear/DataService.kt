@@ -11,7 +11,9 @@ class DataService : WearableListenerService() {
         var got = false
         for (e in events) {
             if (e.type == DataEvent.TYPE_CHANGED && e.dataItem.uri.path == Data.PATH) {
-                DataMapItem.fromDataItem(e.dataItem).dataMap.getString("j")?.let { Data.save(this, it); got = true }
+                DataMapItem.fromDataItem(e.dataItem).dataMap.getString("j")?.let {
+                    if (Data.save(this, it)) got = true
+                }
             }
         }
         if (got) Data.requestTile(this)
