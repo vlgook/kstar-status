@@ -34,8 +34,8 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      # Ключ підпису береться із секрету KSTAR_KEYSTORE_B64 (base64) або з android/release.p12,
-      # пароль – із секрету KSTAR_KEY_PASS. У pull request збирається перевірочний APK із тимчасовим ключем.
+      # Ключ підпису береться із секрету KSTAR_KEYSTORE_B64 (base64), пароль – із KSTAR_KEY_PASS.
+      # У pull request збирається перевірочний APK із тимчасовим ключем.
       - name: Build APK
         id: apk
         env:
@@ -47,11 +47,11 @@ jobs:
             export KSTAR_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
             printf '%s' "$KSTAR_KEYSTORE_B64" | base64 -d > "$KSTAR_KEYSTORE_FILE"
             trap 'rm -f "$KSTAR_KEYSTORE_FILE"' EXIT
-          elif [ ! -f android/release.p12 ]; then
+          elif [ ! -f android/release.p12 ] && [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "::warning::Signing keystore not found – APK is signed with a temporary key"
           fi
           export KSTAR_VERSION_NAME="$(tr -d ' \n' < android/VERSION)"
-          gradle -p android assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle -p android testDebugUnitTest assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp android/app/build/outputs/apk/release/app-release.apk KSTAR-Status.apk
           cp android/wear/build/outputs/apk/release/wear-release.apk KSTAR-Status-Wear.apk
           # код сторінки статусів має бути всередині APK, інакше застосунок покаже порожнє вікно

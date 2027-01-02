@@ -26,10 +26,11 @@ data class Settings(
         .put("schedOff", schedOff).put("schedOn", schedOn).put("schedLead", schedLead).put("schedChg", schedChg).put("unpl", unpl).put("chgWarn", chgWarn).put("weekly", weekly)
 
     /** Чи зараз тихі години (за часом телефона). */
-    fun isQuietNow(): Boolean {
+    fun isQuietNow(): Boolean = isQuietAt(java.time.LocalTime.now().let { it.hour * 60 + it.minute })
+
+    internal fun isQuietAt(now: Int): Boolean {
         if (!quiet) return false
         fun m(s: String) = s.split(":").let { (it.getOrNull(0)?.toIntOrNull() ?: 0) * 60 + (it.getOrNull(1)?.toIntOrNull() ?: 0) }
-        val now = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
         val a = m(quietFrom); val b = m(quietTo)
         return if (a <= b) now in a until b else now >= a || now < b
     }
