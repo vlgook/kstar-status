@@ -54,6 +54,7 @@ class OpenActivity : Activity() {
         scroll.requestFocus()
         if (fromTile) {
             msg.text = t("Відкриваю KSTAR Статус на телефоні…", "Opening KSTAR Status on the phone…")
+            Data.fetch(this, force = true)
             openOnPhone()
             Handler(Looper.getMainLooper()).postDelayed({ finish() }, 2500)
         } else {
@@ -69,7 +70,7 @@ class OpenActivity : Activity() {
                 setOnClickListener { openOnPhone() }
             }
             box.addView(btn, LinearLayout.LayoutParams(-2, -2).apply { topMargin = 20 })
-            Data.fetch(this)
+            Data.fetch(this, force = true)
         }
     }
 
@@ -81,6 +82,7 @@ class OpenActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.getBooleanExtra("open", false)) {
+            Data.fetch(this, force = true)
             openOnPhone()
             Handler(Looper.getMainLooper()).postDelayed({ finish() }, 2500)
         }

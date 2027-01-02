@@ -22,6 +22,7 @@ import androidx.wear.protolayout.LayoutElementBuilders.Text
 import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.TimelineBuilders
+import androidx.wear.tiles.EventBuilders
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
@@ -61,10 +62,17 @@ class KstarTile : TileService() {
         const val BAR_OFF = 0xFFA8321F.toInt()
     }
 
+    @Suppress("DEPRECATION")
+    override fun onTileEnterEvent(requestParams: EventBuilders.TileEnterEvent) {
+        super.onTileEnterEvent(requestParams)
+        // при переході на плитку одразу перевіряємо Data Layer (на випадок затриманого фонового DataService)
+        Data.fetch(this)
+    }
+
     override fun onTileRequest(req: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
         val w = req.deviceConfiguration.screenWidthDp.takeIf { it > 0 } ?: 233
         val j = Data.load(this)
-        if (j == null) Data.fetch(this)
+        if (j == null || System.currentTimeMillis() - Data.lastSync(this) > 30_000L) Data.fetch(this)
         val root = try { layout(j, w / 233f) } catch (e: Exception) { message("KSTAR", e.javaClass.simpleName, w / 233f) }
         val tile = TileBuilders.Tile.Builder()
             .setResourcesVersion(RES_VER)
