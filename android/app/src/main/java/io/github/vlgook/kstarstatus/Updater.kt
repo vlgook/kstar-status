@@ -35,8 +35,13 @@ object Updater {
                 c.connectTimeout = 15000; c.readTimeout = 20000
                 c.setRequestProperty("Accept", "application/vnd.github+json")
                 c.setRequestProperty("User-Agent", "KSTAR-Status-Android")
-                val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-                c.disconnect()
+                val body = try {
+                    if (c.responseCode !in 200..299) throw Exception("HTTP ${c.responseCode}")
+                    c.inputStream.bufferedReader().use { it.readText() }
+                } finally {
+                    c.disconnect()
+                }
+                val j = JSONObject(body)
                 val tag = j.optString("tag_name")
                 if (tag.startsWith("android-v")) {
                     p.edit().putString("ver", tag.removePrefix("android-v")).putString("body", j.optString("body"))

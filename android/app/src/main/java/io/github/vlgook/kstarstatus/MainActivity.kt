@@ -101,8 +101,10 @@ class MainActivity : ComponentActivity() {
                 BundledWeb.intercept(applicationContext, req.url)
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 if (isPortal(req.url)) return false
-                // інші сайти (GitHub, довідка) – у звичайному браузері
-                try { startActivity(Intent(Intent.ACTION_VIEW, req.url)) } catch (e: Exception) {}
+                // інші сайти (GitHub, довідка) – у звичайному браузері (лише http/https)
+                if (req.url.scheme?.lowercase() in setOf("http", "https")) {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, req.url)) } catch (e: Exception) {}
+                }
                 return true
             }
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
@@ -133,9 +135,16 @@ class MainActivity : ComponentActivity() {
         if (pendingTest && ok) Notifier.test(applicationContext)
         else if (pendingTest && !ok) {
             // дозвіл раніше відхилено назавжди – відкриваємо налаштування сповіщень застосунку
-            try { startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)) } catch (e: Exception) {}
+            openNotificationSettings()
         }
         pendingTest = false
+    }
+
+    private fun openNotificationSettings() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+        } catch (e: Exception) {}
     }
 
     private fun onPageMessage(raw: String, reply: androidx.webkit.JavaScriptReplyProxy) {
@@ -166,7 +175,9 @@ class MainActivity : ComponentActivity() {
             }
             "testNotify" -> {
                 if (Notifier.permitted(applicationContext)) Notifier.test(applicationContext)
-                else if (Build.VERSION.SDK_INT >= 33) { pendingTest = true; notifyPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    pendingTest = true; notifyPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else openNotificationSettings()
             }
             "auth" -> {
                 val tok = m.optString("token")
@@ -183,10 +194,12 @@ class MainActivity : ComponentActivity() {
             "summary" -> {
                 val d = m.optJSONObject("d") ?: return
                 val s = st.state
+                val sameStation = s.optString("sid") == d.optString("sid")
+                val prevIsland = s.optBoolean("island")
                 // інша станція – починаємо з чистого стану
-                val fresh = if (s.optString("sid") != d.optString("sid")) JSONObject() else s
+                val fresh = if (sameStation) s else JSONObject()
                 for (k in d.keys()) fresh.put(k, d.get(k))
-                if (!d.has("since") && fresh.optBoolean("island") != s.optBoolean("island")) fresh.remove("since")
+                if (sameStation && !d.has("since") && fresh.optBoolean("island") != prevIsland) fresh.remove("since")
                 fresh.put("at", System.currentTimeMillis())
                 st.state = fresh
                 Notifier.check(applicationContext, fresh)
@@ -247,5 +260,10 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         CookieManager.getInstance().flush()
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
     }
 }

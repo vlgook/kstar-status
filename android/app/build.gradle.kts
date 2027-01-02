@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Підпис релізу: ключ android/release.p12, пароль – із секрету KSTAR_KEY_PASS у GitHub Actions
-val keyFile = rootProject.file("release.p12")
+// Підпис релізу: файл із KSTAR_KEYSTORE_FILE (секрет CI) або android/release.p12, пароль – KSTAR_KEY_PASS
+val keyFile = System.getenv("KSTAR_KEYSTORE_FILE")?.takeIf { it.isNotEmpty() }?.let { file(it) } ?: rootProject.file("release.p12")
 val keyPass: String? = System.getenv("KSTAR_KEY_PASS")
 
 // Код сторінки статусів вшивається в APK: dash.html, disclaimer.js і chart.umd.js з кореня репозиторію та web/android.js.

@@ -73,10 +73,23 @@ class OpenActivity : Activity() {
         }
     }
 
+    companion object {
+        private val exec = Executors.newSingleThreadExecutor()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra("open", false)) {
+            openOnPhone()
+            Handler(Looper.getMainLooper()).postDelayed({ finish() }, 2500)
+        }
+    }
+
     private fun openOnPhone() {
         try {
             val i = Intent(Intent.ACTION_VIEW, Uri.parse("kstarstatus://open")).addCategory(Intent.CATEGORY_BROWSABLE)
-            RemoteActivityHelper(this, Executors.newSingleThreadExecutor()).startRemoteActivity(i)
+            RemoteActivityHelper(this, exec).startRemoteActivity(i)
         } catch (e: Exception) {}
     }
 }

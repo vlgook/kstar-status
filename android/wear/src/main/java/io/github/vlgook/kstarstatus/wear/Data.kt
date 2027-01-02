@@ -29,10 +29,13 @@ object Data {
             try {
                 val items = Tasks.await(Wearable.getDataClient(ctx).dataItems)
                 var got = false
-                for (item in items) if (item.uri.path == PATH) {
-                    DataMapItem.fromDataItem(item).dataMap.getString("j")?.let { j -> save(ctx, j); got = true }
+                try {
+                    for (item in items) if (item.uri.path == PATH) {
+                        DataMapItem.fromDataItem(item).dataMap.getString("j")?.let { j -> save(ctx, j); got = true }
+                    }
+                } finally {
+                    items.release()
                 }
-                items.release()
                 if (got) requestTile(ctx)
             } catch (e: Exception) {}
         }.start()

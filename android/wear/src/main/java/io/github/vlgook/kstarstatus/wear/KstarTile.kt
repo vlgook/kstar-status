@@ -288,8 +288,8 @@ class KstarTile : TileService() {
                 .build())
             i = e
         }
-        val d0 = LocalDate.now(KYIV).atStartOfDay(KYIV).toInstant().toEpochMilli()
-        val frac = ((System.currentTimeMillis() - d0) / 86_400_000f).coerceIn(0f, 1f)
+        val nowZ = java.time.ZonedDateTime.now(KYIV)
+        val frac = ((nowZ.hour * 60 + nowZ.minute) / 1440f).coerceIn(0f, 1f)
         val mark = Box.Builder().setWidth(dp(wDp)).setHeight(dp(h + 6 * k))
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_START)
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)

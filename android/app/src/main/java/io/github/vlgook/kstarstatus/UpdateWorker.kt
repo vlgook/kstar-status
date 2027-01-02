@@ -84,8 +84,8 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             for (i in 0 until 7) api.daySummary(cid, endDay.minusDays(i.toLong()).toString())?.let { off += it.first; kwh += it.second; n++ }
             return Triple(off, kwh, n)
         }
-        p.edit().putString("weekSent", key).apply() // одна спроба на тиждень, навіть якщо даних замало
-        val cur = week(now.toLocalDate()); if (cur.third < 4) return
+        val cur = week(now.toLocalDate())
+        if (cur.third < 4) { p.edit().putString("weekSent", key).apply(); return }
         val prev = week(now.toLocalDate().minusDays(7))
         val uk = Updater.isUk(ctx)
         fun t(u: String, e: String) = if (uk) u else e

@@ -40,14 +40,20 @@ object GpvAlarms {
         return FILE.matches(url.removePrefix(p))
     }
 
+    private val lock = Any()
+
     /** Налаштування графіка з сторінки статусів: адреса JSON, черга (GPV4.1), назва для тексту. */
     fun setSource(ctx: Context, url: String, group: String, name: String, fmt: String = "dtek", cpu: String = "") {
         // сторінка працює в домені порталу: чужа адреса чи черга не повинна потрапити у фонові запити застосунку
         if (!allowedUrl(url) || (group.isNotEmpty() && !GROUP.matches(group))) return
         val p = prefs(ctx)
-        if (p.getString("url", "") == url && p.getString("g", "") == group && p.getString("cpu", "") == cpu) return
+        if (p.getString("url", "") == url && p.getString("g", "") == group && p.getString("cpu", "") == cpu) {
+            if (p.getString("name", "") != name) p.edit().putString("name", name).apply()
+            return
+        }
         p.edit().putString("url", url).putString("g", group).putString("name", name).putString("fmt", fmt).putString("cpu", cpu)
-            .putString("json", "").putLong("at", 0).putString("sig", "").putString("log", "[]").apply()
+            .putString("json", "").putLong("at", 0).putString("sig", "").putString("log", "[]")
+            .putString("planned", "[]").putString("planDays", "").putString("att", "").apply()
         if (url.isEmpty()) cancelAll(ctx)
     }
 
@@ -62,12 +68,18 @@ object GpvAlarms {
             if (r.optString("cpu") != cpu) continue
             val q = r.optJSONObject("schedule")?.optJSONObject(g.removePrefix("GPV")) ?: break
             for (d in q.keys()) {
-                val day = try { java.time.LocalDate.parse(d).atStartOfDay(KYIV) } catch (e: Exception) { continue }
+                val date = try { java.time.LocalDate.parse(d) } catch (e: Exception) { continue }
                 val slots = q.optJSONObject(d) ?: continue
                 for (k in slots.keys()) if (slots.optInt(k) == 2) {
-                    val (h, m) = k.split(":").map { it.toIntOrNull() ?: 0 }
-                    val a = day.plusHours(h.toLong()).plusMinutes(m.toLong())
-                    out.add(longArrayOf(a.toInstant().toEpochMilli(), a.plusMinutes(30).toInstant().toEpochMilli()))
+                    val parts = k.split(":")
+                    if (parts.size != 2) continue
+                    val h = parts[0].toIntOrNull() ?: continue
+                    val m = parts[1].toIntOrNull() ?: continue
+                    if (h !in 0..23 || m !in 0..59) continue
+                    val a = date.atTime(h, m).atZone(KYIV)
+                    val end = if (h == 23 && m == 30) date.plusDays(1).atStartOfDay(KYIV) else a.plusMinutes(30)
+                    val aMs = a.toInstant().toEpochMilli(); val bMs = end.toInstant().toEpochMilli()
+                    if (bMs > aMs) out.add(longArrayOf(aMs, bMs))
                 }
             }
         }
@@ -227,12 +239,15 @@ object GpvAlarms {
     /** Графік на сьогодні для високого віджета: 48 півгодин (true – без світла) і частка доби, що минула. */
     fun todaySlots(ctx: Context): Pair<BooleanArray, Double>? {
         val (outs, _) = plan(ctx) ?: return null
-        val d0 = java.time.LocalDate.now(KYIV).atStartOfDay(KYIV).toInstant().toEpochMilli()
+        val today = java.time.LocalDate.now(KYIV)
         val off = BooleanArray(48) { i ->
-            val a = d0 + i * 1_800_000L; val b = a + 1_800_000L
-            outs.any { minOf(it[1], b) - maxOf(it[0], a) >= 900_000L }
+            val a = today.atTime(i / 2, (i % 2) * 30).atZone(KYIV).toInstant().toEpochMilli()
+            val b = (if (i == 47) today.plusDays(1).atStartOfDay(KYIV)
+                     else today.atTime((i + 1) / 2, ((i + 1) % 2) * 30).atZone(KYIV)).toInstant().toEpochMilli()
+            b > a && outs.any { minOf(it[1], b) - maxOf(it[0], a) >= (b - a) / 2 }
         }
-        return off to (System.currentTimeMillis() - d0) / 86_400_000.0
+        val nowZ = java.time.ZonedDateTime.now(KYIV)
+        return off to (nowZ.hour * 60 + nowZ.minute) / 1440.0
     }
 
     /**
@@ -306,64 +321,120 @@ object GpvAlarms {
         for (k in data.keys()) {
             val day = k.toLongOrNull() ?: continue
             val h = data.optJSONObject(k)?.optJSONObject(g) ?: continue
+            val date = Instant.ofEpochSecond(day).atZone(KYIV).toLocalDate()
             for (i in 1..24) {
                 val (a, b) = when (h.optString(i.toString())) {
                     "no" -> 0 to 60; "first" -> 0 to 30; "second" -> 30 to 60; else -> continue
                 }
-                // початок дня – північ за Києвом (ключ у файлі – Unix-час цієї півночі)
-                val start = Instant.ofEpochSecond(day).atZone(KYIV).plusHours((i - 1).toLong())
-                out.add(longArrayOf(start.plusMinutes(a.toLong()).toInstant().toEpochMilli(), start.plusMinutes(b.toLong()).toInstant().toEpochMilli()))
+                val start = date.atTime(i - 1, a).atZone(KYIV)
+                val end = if (i == 24 && b == 60) date.plusDays(1).atStartOfDay(KYIV) else date.atTime(i - 1, 0).atZone(KYIV).plusMinutes(b.toLong())
+                val aMs = start.toInstant().toEpochMilli(); val bMs = end.toInstant().toEpochMilli()
+                if (bMs > aMs) out.add(longArrayOf(aMs, bMs))
             }
         }
-        val m = mutableListOf<LongArray>()
-        out.sortedBy { it[0] }.forEach { v -> val l = m.lastOrNull(); if (l != null && v[0] <= l[1]) l[1] = maxOf(l[1], v[1]) else m.add(v.copyOf()) }
-        return m
+        return merge(out)
+    }
+
+    private fun fetchText(targetUrl: String): String {
+        val c = URL(targetUrl).openConnection() as HttpURLConnection
+        c.connectTimeout = 15000; c.readTimeout = 20000
+        return try {
+            if (c.responseCode !in 200..299) throw Exception("HTTP ${c.responseCode}")
+            c.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            c.disconnect()
+        }
     }
 
     /** Викликається з фонового оновлення і після зміни налаштувань. Мережа – не з головного потоку. */
     fun refresh(ctx: Context, force: Boolean = false) {
-        val p = prefs(ctx)
-        val url = p.getString("url", "") ?: ""
-        val g = p.getString("g", "") ?: ""
-        if (url.isEmpty() || g.isEmpty() || !allowedUrl(url)) { cancelAll(ctx); return }
-        var json = p.getString("json", "") ?: ""
-        val fmt = p.getString("fmt", "dtek") ?: "dtek"
-        // перевіряємо зміни графіка раз на 30 хв (фонове оновлення йде кожні 15 хв, тож через раз)
-        val every = 29 * 60_000L
-        var fresh = false
-        if (force || json.isEmpty() || System.currentTimeMillis() - p.getLong("at", 0) > every) {
-            try {
-                val c = URL(url + "?t=" + System.currentTimeMillis() / 600_000).openConnection() as HttpURLConnection
-                c.connectTimeout = 15000; c.readTimeout = 20000
-                json = c.inputStream.bufferedReader().use { it.readText() }
-                c.disconnect()
-                p.edit().putString("json", json).putLong("at", System.currentTimeMillis()).apply()
-                fresh = true
-            } catch (e: Exception) { if (json.isEmpty()) return }
+        synchronized(lock) {
+            val p = prefs(ctx)
+            val url = p.getString("url", "") ?: ""
+            val g = p.getString("g", "") ?: ""
+            if (url.isEmpty() || g.isEmpty() || !allowedUrl(url)) { cancelAll(ctx); return@synchronized }
+            var json = p.getString("json", "") ?: ""
+            val fmt = p.getString("fmt", "dtek") ?: "dtek"
+            val cpu = p.getString("cpu", "") ?: ""
+            // перевіряємо зміни графіка раз на 30 хв (фонове оновлення йде кожні 15 хв, тож через раз)
+            val every = 29 * 60_000L
+            var fresh = false
+            if (force || json.isEmpty() || System.currentTimeMillis() - p.getLong("at", 0) > every) {
+                try {
+                    val reqUrl = if (url == SL_API) url else url + "?t=" + System.currentTimeMillis() / 600_000
+                    json = fetchText(reqUrl)
+                    p.edit().putString("json", json).putLong("at", System.currentTimeMillis()).apply()
+                    fresh = true
+                } catch (e: Exception) { /* продовжуємо: нижче може спрацювати запасний Svitlo.live або кеш */ }
+            }
+            val outagesMut = (if (json.isNotEmpty()) try { if (fmt == "sl") parseSl(json, cpu, g) else parse(json, g) } catch (e: Exception) { emptyList() } else emptyList()).toMutableList()
+            val presentMut = (if (json.isNotEmpty()) try { days(json, fmt, g, cpu) } catch (e: Exception) { emptySet() } else emptySet()).toMutableSet()
+            var att = if (json.isNotEmpty()) try { attention(json, fmt, cpu) } catch (e: Exception) { "" } else ""
+
+            // запасне джерело Svitlo.live, якщо основне недоступне або в ньому немає сьогодні чи завтра (не частіше разу на 30 хв)
+            val today = java.time.LocalDate.now(KYIV).toString()
+            val tom = java.time.LocalDate.now(KYIV).plusDays(1).toString()
+            if (fmt != "sl" && cpu.isNotEmpty() && (today !in presentMut || tom !in presentMut)) {
+                var slJson = p.getString("slJson", "") ?: ""
+                var slFresh = false
+                if (force || slJson.isEmpty() || System.currentTimeMillis() - p.getLong("slAt", 0) > every) {
+                    try {
+                        slJson = fetchText(SL_API)
+                        p.edit().putString("slJson", slJson).putLong("slAt", System.currentTimeMillis()).apply()
+                        slFresh = true
+                    } catch (e: Exception) {}
+                }
+                if (slJson.isNotEmpty()) {
+                    val slDays = try { days(slJson, "sl", g, cpu) } catch (e: Exception) { emptySet() }
+                    val slOut = try { parseSl(slJson, cpu, g) } catch (e: Exception) { emptyList() }
+                    var used = false
+                    for (d in listOf(today, tom)) {
+                        if (d !in presentMut && d in slDays) {
+                            val d0 = java.time.LocalDate.parse(d).atStartOfDay(KYIV).toInstant().toEpochMilli()
+                            val d1 = java.time.LocalDate.parse(d).plusDays(1).atStartOfDay(KYIV).toInstant().toEpochMilli()
+                            slOut.filter { it[1] > d0 && it[0] < d1 }.forEach { outagesMut.add(longArrayOf(maxOf(it[0], d0), minOf(it[1], d1))) }
+                            presentMut.add(d)
+                            used = true
+                        }
+                    }
+                    if (used) {
+                        if (slFresh) {
+                            fresh = true
+                            p.edit().putLong("at", System.currentTimeMillis()).apply()
+                        }
+                        if (att.isEmpty()) att = try { attention(slJson, "sl", cpu) } catch (e: Exception) { "" }
+                    }
+                }
+            }
+            if (json.isEmpty() && presentMut.isEmpty()) return@synchronized
+            val outages = merge(outagesMut)
+            if (fresh) try { trackChanges(ctx, presentMut, outages) } catch (e: Exception) {}
+            // для перевірки «мережі немає поза графіком»: відключення, чи є графік на сьогодні, повідомлення оператора
+            val arr = org.json.JSONArray(); outages.forEach { arr.put(org.json.JSONArray().put(it[0]).put(it[1])) }
+            p.edit().putString("planned", arr.toString())
+                .putString("planDays", presentMut.joinToString(","))
+                .putString("att", att).apply()
+            schedule(ctx, outages)
         }
-        val cpu = p.getString("cpu", "") ?: ""
-        val outages = try { if (fmt == "sl") parseSl(json, cpu, g) else parse(json, g) } catch (e: Exception) { emptyList() }
-        val present = try { days(json, fmt, g, cpu) } catch (e: Exception) { emptySet() }
-        if (fresh) try { trackChanges(ctx, present, outages) } catch (e: Exception) {}
-        // для перевірки «мережі немає поза графіком»: відключення, чи є графік на сьогодні, повідомлення оператора
-        val arr = org.json.JSONArray(); outages.forEach { arr.put(org.json.JSONArray().put(it[0]).put(it[1])) }
-        p.edit().putString("planned", arr.toString())
-            .putString("planDays", present.joinToString(","))
-            .putString("att", try { attention(json, fmt, cpu) } catch (e: Exception) { "" }).apply()
-        schedule(ctx, outages)
     }
 
     /** Після перезавантаження телефона: ставимо будильники заново зі збереженого графіка, без мережі. */
     fun rearm(ctx: Context) {
-        val p = prefs(ctx)
-        val url = p.getString("url", "") ?: ""
-        val g = p.getString("g", "") ?: ""
-        val json = p.getString("json", "") ?: ""
-        if (url.isEmpty() || g.isEmpty() || json.isEmpty() || !allowedUrl(url)) return
-        val fmt = p.getString("fmt", "dtek") ?: "dtek"
-        val cpu = p.getString("cpu", "") ?: ""
-        val outages = try { if (fmt == "sl") parseSl(json, cpu, g) else parse(json, g) } catch (e: Exception) { return }
-        schedule(ctx, outages)
+        synchronized(lock) {
+            val p = prefs(ctx)
+            val url = p.getString("url", "") ?: ""
+            val g = p.getString("g", "") ?: ""
+            if (url.isEmpty() || g.isEmpty() || !allowedUrl(url)) return@synchronized
+            val arr = try { org.json.JSONArray(p.getString("planned", "[]")) } catch (e: Exception) { return@synchronized }
+            val outages = (0 until arr.length()).mapNotNull { arr.optJSONArray(it) }.map { longArrayOf(it.optLong(0), it.optLong(1)) }
+            if (outages.isNotEmpty()) { schedule(ctx, outages); return@synchronized }
+            val json = p.getString("json", "") ?: ""
+            if (json.isEmpty()) return@synchronized
+            val fmt = p.getString("fmt", "dtek") ?: "dtek"
+            val cpu = p.getString("cpu", "") ?: ""
+            val parsed = try { if (fmt == "sl") parseSl(json, cpu, g) else parse(json, g) } catch (e: Exception) { return@synchronized }
+            schedule(ctx, parsed)
+        }
     }
 
     private fun schedule(ctx: Context, outages: List<LongArray>) {

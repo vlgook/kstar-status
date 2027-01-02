@@ -43,8 +43,11 @@ object Notifier {
         val p = ctx.getSharedPreferences("kstar_notify", Context.MODE_PRIVATE)
         val sid = s.optString("sid")
         if (sid.isEmpty()) return
-        // інша станція – починаємо спочатку, без сповіщень про поточний стан
-        if (p.getString("sid", "") != sid) p.edit().clear().putString("sid", sid).apply()
+        // інша станція – починаємо спочатку, без сповіщень про поточний стан (але зберігаємо weekSent)
+        if (p.getString("sid", "") != sid) {
+            val weekSent = p.getString("weekSent", "") ?: ""
+            p.edit().clear().putString("sid", sid).putString("weekSent", weekSent).apply()
+        }
 
         val cfg = Settings.load(ctx)
         val quiet = cfg.isQuietNow()
@@ -132,21 +135,22 @@ object Notifier {
         val v = s.optDouble("soc", Double.NaN)
         if (!v.isNaN()) {
             val first = !p.contains("init")
-            fun band(key: String, on: Boolean, hit: Boolean, reset: Boolean, id: Int, title: String, text: String, silent: Boolean) {
-                if (hit && !p.getBoolean(key, false)) { if (!first && on) post(ctx, id, title, text, silent); e.putBoolean(key, true) }
-                else if (reset) e.putBoolean(key, false)
+            fun band(key: String, on: Boolean, hit: Boolean, reset: Boolean, wasReset: Boolean, id: Int, title: String, text: String, silent: Boolean) {
+                val already = !wasReset && p.getBoolean(key, false)
+                if (hit && !already) { if (!first && on) post(ctx, id, title, text, silent); e.putBoolean(key, true) }
+                else if (reset || wasReset) e.putBoolean(key, false)
             }
             val pct = "${v.roundToInt()}%"
             val l1 = cfg.low1Pct; val l2 = cfg.low2Pct; val f = cfg.fullPct
-            // пороги змінились у налаштуваннях – скидаємо «вже повідомлено» для них
-            if (p.getInt("l1", l1) != l1) e.putBoolean("low1", false)
-            if (p.getInt("l2", l2) != l2) e.putBoolean("low2", false)
-            if (p.getInt("f", f) != f) e.putBoolean("full", false)
+            // пороги змінились у налаштуваннях – скидаємо «вже повідомлено» для них одразу в цьому циклі
+            val rL1 = p.getInt("l1", l1) != l1
+            val rL2 = p.getInt("l2", l2) != l2
+            val rF = p.getInt("f", f) != f
             e.putInt("l1", l1).putInt("l2", l2).putInt("f", f)
             // низький заряд лунає і в тихі години
-            band("low1", cfg.low1, v <= l1, v >= l1 + 5, 2, t("Батарея $pct", "Battery $pct"), t("Заряд опустився до $l1%", "Charge dropped to $l1%") + runtime(s, uk), false)
-            band("low2", cfg.low2, v <= l2, v >= l2 + 5, 3, t("Батарея $pct", "Battery $pct"), t("Заряд опустився до $l2%", "Charge dropped to $l2%") + runtime(s, uk), false)
-            band("full", cfg.full, v >= f, v <= f - 5, 4, t("Батарея $pct", "Battery $pct"), t("Батарея заряджена до $f%", "Battery charged to $f%"), quiet)
+            band("low1", cfg.low1, v <= l1, v >= l1 + 5, rL1, 2, t("Батарея $pct", "Battery $pct"), t("Заряд опустився до $l1%", "Charge dropped to $l1%") + runtime(s, uk), false)
+            band("low2", cfg.low2, v <= l2, v >= l2 + 5, rL2, 3, t("Батарея $pct", "Battery $pct"), t("Заряд опустився до $l2%", "Charge dropped to $l2%") + runtime(s, uk), false)
+            band("full", cfg.full, v >= f, v <= f - 5, rF, 4, t("Батарея $pct", "Battery $pct"), t("Батарея заряджена до $f%", "Battery charged to $f%"), quiet)
         }
         e.putBoolean("init", true).apply()
     }
@@ -202,8 +206,8 @@ object Notifier {
 
     fun postGpvChange(ctx: Context, title: String, text: String, silent: Boolean) = post(ctx, 40, title, text, silent)
 
-    fun permitted(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
-        ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    fun permitted(ctx: Context) = NotificationManagerCompat.from(ctx).areNotificationsEnabled() &&
+        (Build.VERSION.SDK_INT < 33 || ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 
     private fun post(ctx: Context, id: Int, title: String, text: String, silent: Boolean = false) {
         if (Build.VERSION.SDK_INT >= 33 &&

@@ -3,10 +3,10 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'dash.html', 'disclaimer.js', '.github/workflows/android.yml']
+    paths: ['android/**', 'dash.html', 'disclaimer.js', 'chart.umd.js', '.github/workflows/android.yml']
   # перевірочна збірка в pull request: без ключа релізу, нічого не публікує
   pull_request:
-    paths: ['android/**', 'dash.html', 'disclaimer.js', '.github/workflows/android.yml']
+    paths: ['android/**', 'dash.html', 'disclaimer.js', 'chart.umd.js', '.github/workflows/android.yml']
   workflow_dispatch:
 
 # Порядок: збірка → реліз → журнал. Збірка, де працюють Gradle і сторонні дії, лише читає репозиторій.
@@ -34,15 +34,22 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      # Ключ підпису android/release.p12 зашифровано паролем із секрету KSTAR_KEY_PASS.
-      # Без ключа чи секрету (і в pull request) збирається лише перевірочний APK з тимчасовим ключем.
+      # Ключ підпису береться із секрету KSTAR_KEYSTORE_B64 (base64) або з android/release.p12,
+      # пароль – із секрету KSTAR_KEY_PASS. У pull request збирається перевірочний APK із тимчасовим ключем.
       - name: Build APK
         id: apk
         env:
           KSTAR_KEY_PASS: ${{ github.event_name != 'pull_request' && secrets.KSTAR_KEY_PASS || '' }}
+          KSTAR_KEYSTORE_B64: ${{ github.event_name != 'pull_request' && secrets.KSTAR_KEYSTORE_B64 || '' }}
         run: |
           set -o pipefail
-          [ -f android/release.p12 ] || echo "::warning::android/release.p12 not found – APK is signed with a temporary key"
+          if [ -n "$KSTAR_KEYSTORE_B64" ]; then
+            export KSTAR_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+            printf '%s' "$KSTAR_KEYSTORE_B64" | base64 -d > "$KSTAR_KEYSTORE_FILE"
+            trap 'rm -f "$KSTAR_KEYSTORE_FILE"' EXIT
+          elif [ ! -f android/release.p12 ]; then
+            echo "::warning::Signing keystore not found – APK is signed with a temporary key"
+          fi
           export KSTAR_VERSION_NAME="$(tr -d ' \n' < android/VERSION)"
           gradle -p android assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp android/app/build/outputs/apk/release/app-release.apk KSTAR-Status.apk
