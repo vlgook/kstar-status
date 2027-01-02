@@ -156,7 +156,7 @@ object Notifier {
     }
 
     /** Чи вистачить батареї: звичайна тривалість таких відключень проти запасу при середньому навантаженні. */
-    private fun outlook(s: JSONObject, begin: Long, now: Long, uk: Boolean): String {
+    internal fun outlook(s: JSONObject, begin: Long, now: Long, uk: Boolean): String {
         val med = s.optInt("typMed", 0)
         if (med <= 0) return ""
         fun t(u: String, e: String) = if (uk) u else e
@@ -175,19 +175,19 @@ object Notifier {
         return "$out."
     }
 
-    private fun soc(s: JSONObject, uk: Boolean): String {
+    internal fun soc(s: JSONObject, uk: Boolean): String {
         val v = s.optDouble("soc", Double.NaN)
         return if (v.isNaN()) "" else (if (uk) " · батарея " else " · battery ") + "${v.roundToInt()}%"
     }
 
-    private fun runtime(s: JSONObject, uk: Boolean): String {
+    internal fun runtime(s: JSONObject, uk: Boolean): String {
         val v = s.optDouble("soc", Double.NaN); val load = s.optDouble("load", 0.0); val cap = s.optDouble("cap", 0.0)
         if (v.isNaN() || load <= 20 || cap <= 0 || !s.optBoolean("island")) return ""
         val m = ((v - s.optDouble("floor", 10.0)).coerceAtLeast(0.0) / 100 * cap * 1000 / load * 60).toInt()
         return (if (uk) ", запас ≈ " else ", runtime ≈ ") + dur(m, uk)
     }
 
-    private fun dur(m: Int, uk: Boolean) =
+    internal fun dur(m: Int, uk: Boolean) =
         if (m >= 60) "${m / 60} " + (if (uk) "год" else "h") + (if (m % 60 > 0) " ${m % 60} " + (if (uk) "хв" else "min") else "")
         else "$m " + (if (uk) "хв" else "min")
 

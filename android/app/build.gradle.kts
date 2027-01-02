@@ -77,9 +77,14 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+    }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
     }
     buildFeatures { buildConfig = true }
     compileOptions {
@@ -97,4 +102,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
     // play-services-wearable тягне старий fragment; ActivityResult API потребує fragment ≥ 1.3
     implementation("androidx.fragment:fragment-ktx:1.8.5")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

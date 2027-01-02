@@ -58,7 +58,7 @@ object GpvAlarms {
     }
 
     /** Svitlo.live: {body: {regions: [{cpu, schedule: {"4.1": {"YYYY-MM-DD": {"HH:MM": 1|2}}}}]}} */
-    private fun parseSl(json: String, cpu: String, g: String): List<LongArray> {
+    internal fun parseSl(json: String, cpu: String, g: String): List<LongArray> {
         val root = JSONObject(json)
         val b = root.opt("body").let { if (it is String) JSONObject(it) else it as? JSONObject } ?: root
         val regs = b.optJSONArray("regions") ?: return emptyList()
@@ -87,7 +87,7 @@ object GpvAlarms {
     }
 
     /** Дні (YYYY-MM-DD), на які в джерелі є графік для черги [g] – зокрема й без жодного відключення. */
-    private fun days(json: String, fmt: String, g: String, cpu: String): Set<String> {
+    internal fun days(json: String, fmt: String, g: String, cpu: String): Set<String> {
         val out = mutableSetOf<String>()
         if (fmt == "sl") {
             val root = JSONObject(json)
@@ -109,7 +109,7 @@ object GpvAlarms {
     }
 
     /** Відключення дня текстом: «07:00–13:30, 16:30–21:00» – так само, як на сторінці статусів. */
-    private fun dayText(day: String, outages: List<LongArray>): String {
+    internal fun dayText(day: String, outages: List<LongArray>): String {
         val d0 = java.time.LocalDate.parse(day).atStartOfDay(KYIV).toInstant().toEpochMilli()
         val d1 = java.time.LocalDate.parse(day).plusDays(1).atStartOfDay(KYIV).toInstant().toEpochMilli()
         val hm = DateTimeFormatter.ofPattern("HH:mm").withZone(KYIV)
@@ -308,14 +308,14 @@ object GpvAlarms {
     /** Журнал змін для сторінки статусів. */
     fun log(ctx: Context): org.json.JSONArray = try { org.json.JSONArray(prefs(ctx).getString("log", "[]")) } catch (e: Exception) { org.json.JSONArray() }
 
-    private fun merge(out: List<LongArray>): List<LongArray> {
+    internal fun merge(out: List<LongArray>): List<LongArray> {
         val m = mutableListOf<LongArray>()
         out.sortedBy { it[0] }.forEach { v -> val l = m.lastOrNull(); if (l != null && v[0] <= l[1]) l[1] = maxOf(l[1], v[1]) else m.add(v.copyOf()) }
         return m
     }
 
     /** Відключення (початок, кінець, мс) з файлу джерела для черги [g]; сусідні й через північ злиті. */
-    private fun parse(json: String, g: String): List<LongArray> {
+    internal fun parse(json: String, g: String): List<LongArray> {
         val data = JSONObject(json).optJSONObject("fact")?.optJSONObject("data") ?: return emptyList()
         val out = mutableListOf<LongArray>()
         for (k in data.keys()) {
