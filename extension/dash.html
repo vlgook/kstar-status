@@ -433,7 +433,7 @@ footer a{color:inherit}
       hStat: 'Статуси', hElec: 'Мережа і вихід інвертора', hFaults: 'Аварії та попередження', hPacks: 'Батарейні модулі',
       hEnergy: 'Енергія, кВт·год', hRes: 'Ресурс батареї', hOut: 'Відключення: статистика', hDay: 'Графік за добу',
       thToday: 'Сьогодні', thMonth: 'Місяць', thYear: 'Рік', thTotal: 'Всього', days: n => n + ' днів',
-      hourShare: 'Як часто немає світла в цю годину, % днів', zmAll: 'уся доба', prevDay: 'Попередній день', nextDay: 'Наступний день', today: 'Сьогодні',
+      hourShare: 'Як часто немає світла в цю годину, % днів', zmAll: 'уся доба', prevDay: 'Попередній день', nextDay: 'Наступний день', todayCap: 'Сьогодні',
       lgLoad: 'Навантаження, Вт', lgGrid: 'З мережі, Вт', lgChg: 'Заряд батареї, Вт', dsChg: 'Заряд батареї', chgDay: 'Заряд батареї', peakW: 'пік', lgOff: 'Без мережі',
       vq: 'Якість мережі: напруга, В <span style="font-weight:500">(пунктир – межі ±10% від 230 В)</span>', portal: 'Портал KSTAR →', author: 'Автор: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Володимир Гук</a>',
       legacyExt: 'Цю сторінку відкрито закладкою або розширенням до версії 1.4.0, тож її код щоразу береться з GitHub Pages. Розширення 1.4.0 і новіше несе код у собі – <a href="https://github.com/vlgook/kstar-status/blob/main/README.uk.md#розширення-chrome-і-ярлик-на-робочому-столі-необовязково" target="_blank" rel="noopener" style="color:inherit">як його встановити чи оновити</a>.',
@@ -462,8 +462,8 @@ footer a{color:inherit}
       cycles: 'циклів', cells: 'комірки', balancing: 'балансування',
       cfgTip: 'Налаштування віджета і сповіщень', sWidget: 'Віджет', sTheme: 'Тема', thSys: 'Як у системі', thLight: 'Світла', thDark: 'Темна',
       sOpacity: 'Непрозорість фону', sAccent: 'Колір акценту', sNotify: 'Сповіщення',
-      nOff: 'Мережі немає', nOffSub: 'якщо відключення триває довше, хв', nBack: 'Мережа повернулась', nBackSub: 'лише після сповіщення «Мережі немає»',
-      nLow1: 'Низький заряд 1', nLow2: 'Низький заряд 2', nFull: 'Батарея заряджена', nPctSub: 'поріг, %',
+      sNOff: 'Мережі немає', nOffSub: 'якщо відключення триває довше, хв', nBack: 'Мережа повернулась', nBackSub: 'лише після сповіщення «Мережі немає»',
+      nLow1: 'Низький заряд 1', nLow2: 'Низький заряд 2', sNFull: 'Батарея заряджена', nPctSub: 'поріг, %',
       nSOff: 'За графіком: перед відключенням', nSOffSub: 'за скільки хвилин попередити (потрібна черга в блоці «Відключення»)',
       nSOn: 'За графіком: перед ввімкненням', nSOnSub: 'за той самий час до кінця відключення',
       nQuiet: 'Тихі години', nQuietSub: 'без звуку, крім низького заряду', nFrom: 'з', nTo: 'до',
@@ -507,7 +507,7 @@ footer a{color:inherit}
       gTill: (w, l) => 'За графіком світло буде о ' + w + ', через ' + l + '.', gUnplanned: 'Відключення не за графіком.',
       gShouldOff: w => 'За графіком зараз відключення до ' + w + ', але мережа є.', gNext: (w, l) => 'За графіком наступне відключення: ' + w + ' (через ' + l + ').',
       gNoMore: 'За графіком сьогодні відключень більше немає.', gNoMore2: 'За графіком до кінця завтрашнього дня відключень немає.', gHistT: 'За минулими днями:',
-      help: 'Довідка', helpT: 'Довідка', appVerT: v => ' · застосунок ' + v, pageNote: 'Сторінка статусів оновлюється автоматично з GitHub.',
+      help: 'Довідка', helpT: 'Довідка', appVerT: v => ' · застосунок ' + v, pageNote: 'Сторінка статусів оновлюється автоматично з GitHub.', pageNotePkg: 'Сторінка статусів вбудована у застосунок / розширення.',
       autoLbl: 'Запас батареї', chgLbl: 'До кінця заряду',
       tlHead: q => 'Сьогодні за графіком · ' + q, tlOff: d => 'без світла ' + d, tlOut: 'відключення', tlPast: 'минуло',
       tlNow: h => 'Зараз, ' + h, tlGrid: s => 'світло є, батарея ' + s, tlNoGrid: s => 'мережі немає, батарея ' + s,
@@ -554,7 +554,7 @@ footer a{color:inherit}
       hStat: 'Status', hElec: 'Grid and inverter output', hFaults: 'Alarms and warnings', hPacks: 'Battery modules',
       hEnergy: 'Energy, kWh', hRes: 'Battery wear', hOut: 'Outage statistics', hDay: 'Daily chart',
       thToday: 'Today', thMonth: 'Month', thYear: 'Year', thTotal: 'Total', days: n => n + ' days',
-      hourShare: 'How often the grid is down at this hour, % of days', zmAll: 'whole day', prevDay: 'Previous day', nextDay: 'Next day', today: 'Today',
+      hourShare: 'How often the grid is down at this hour, % of days', zmAll: 'whole day', prevDay: 'Previous day', nextDay: 'Next day', todayCap: 'Today',
       lgLoad: 'Load, W', lgGrid: 'From grid, W', lgChg: 'Battery charging, W', dsChg: 'Battery charging', chgDay: 'Battery charged', peakW: 'peak', lgOff: 'Grid down',
       vq: 'Grid quality: voltage, V <span style="font-weight:500">(dashed lines: ±10% of 230 V)</span>', portal: 'KSTAR portal →', author: 'Author: <a href="https://www.linkedin.com/in/vladimirguk/" target="_blank" rel="noopener">Volodymyr Huk</a>',
       legacyExt: 'This page was opened with the bookmarklet or an extension older than 1.4.0, so its code is loaded from GitHub Pages every time. Extension 1.4.0 and later carries the code itself – <a href="https://github.com/vlgook/kstar-status#chrome-extension-and-desktop-shortcut-optional" target="_blank" rel="noopener" style="color:inherit">how to install or update it</a>.',
@@ -583,8 +583,8 @@ footer a{color:inherit}
       cycles: 'cycles', cells: 'cells', balancing: 'balancing',
       cfgTip: 'Widget and notification settings', sWidget: 'Widget', sTheme: 'Theme', thSys: 'System', thLight: 'Light', thDark: 'Dark',
       sOpacity: 'Background opacity', sAccent: 'Accent colour', sNotify: 'Notifications',
-      nOff: 'Grid down', nOffSub: 'if the outage lasts longer than, min', nBack: 'Grid is back', nBackSub: 'only after a «Grid down» notification',
-      nLow1: 'Low charge 1', nLow2: 'Low charge 2', nFull: 'Battery charged', nPctSub: 'threshold, %',
+      sNOff: 'Grid down', nOffSub: 'if the outage lasts longer than, min', nBack: 'Grid is back', nBackSub: 'only after a «Grid down» notification',
+      nLow1: 'Low charge 1', nLow2: 'Low charge 2', sNFull: 'Battery charged', nPctSub: 'threshold, %',
       nSOff: 'Schedule: before an outage', nSOffSub: 'minutes in advance (choose your queue in the Outages block)',
       nSOn: 'Schedule: before power returns', nSOnSub: 'the same time before the outage ends',
       nQuiet: 'Quiet hours', nQuietSub: 'silent, except low charge', nFrom: 'from', nTo: 'to',
@@ -628,7 +628,7 @@ footer a{color:inherit}
       gTill: (w, l) => 'By the schedule, power returns at ' + w + ', in ' + l + '.', gUnplanned: 'This outage is not on the schedule.',
       gShouldOff: w => 'The schedule has an outage until ' + w + ', but the grid is on.', gNext: (w, l) => 'Next scheduled outage: ' + w + ' (in ' + l + ').',
       gNoMore: 'No more scheduled outages today.', gNoMore2: 'No scheduled outages until the end of tomorrow.', gHistT: 'Based on past days:',
-      help: 'Help', helpT: 'Help', appVerT: v => ' · app ' + v, pageNote: 'The status page updates automatically from GitHub.',
+      help: 'Help', helpT: 'Help', appVerT: v => ' · app ' + v, pageNote: 'The status page updates automatically from GitHub.', pageNotePkg: 'The status page is bundled inside the app / extension.',
       autoLbl: 'Battery runtime', chgLbl: 'Until charged',
       tlHead: q => 'Today by the schedule · ' + q, tlOff: d => d + ' without power', tlOut: 'outage', tlPast: 'done',
       tlNow: h => 'Now, ' + h, tlGrid: s => 'grid on, battery ' + s, tlNoGrid: s => 'grid down, battery ' + s,
@@ -681,7 +681,7 @@ footer a{color:inherit}
     if (typeof paintAppVer === 'function') try { paintAppVer(); } catch (e) {}
   }
   applyStatic();
-  let ST = null, busy = false;
+  let ST = null, busy = false, stGen = 0;
   if (!ONPORTAL) {
     document.getElementById('note').style.display = 'block';
     document.getElementById('note').innerHTML = t('onlyBm');
@@ -689,6 +689,7 @@ footer a{color:inherit}
     return;
   }
   const $ = id => document.getElementById(id);
+  const esc = x => String(x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   // код сторінки з GitHub Pages ще беруть закладка і розширення до 1.4.0. Розширення 1.4.0+ несе код у собі
   // й ставить позначку data-kstar-pkg (core.js), застосунок Android – теж (android.js) і пропонує оновлення сам.
   (function legacyNote() {
@@ -703,7 +704,7 @@ footer a{color:inherit}
   const nf = (v, d) => v == null || isNaN(v) ? '–' : Number(v).toLocaleString(LANG === 'uk' ? 'uk-UA' : 'en-GB', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
   const W = w => { w = Math.abs(Number(w) || 0); return w >= 1000 ? nf(w / 1000, 2) + '<small>' + t('kW') + '</small>' : nf(w) + '<small>' + t('W') + '</small>'; };
   const K = v => v == null ? '–' : nf(v, 1) + '<small>' + t('kWh') + '</small>';
-  const tr = s => !s ? '–' : (LANG === 'uk' && TR[s] ? TR[s] + '<small>' + s + '</small>' : s);
+  const tr = s => !s ? '–' : (LANG === 'uk' && TR[s] ? TR[s] + '<small>' + esc(s) + '</small>' : esc(s));
   const num = v => v === undefined || v === null || v === '' ? null : Number(v);
   // ---- час станції: портал віддає і приймає місцевий час станції, а не браузера ----
   const FMT = {};
@@ -762,6 +763,7 @@ footer a{color:inherit}
     try { window.KstarAndroid.postMessage(JSON.stringify({t: 'summary', d: o})); } catch (e) {}
   }
   async function updateSince(off, hist, tData, alarmStart) {
+    const gen = stGen;
     try {
       // мережі немає: точний момент з активної тривоги W00/W02/W03 (до секунди)
       // мережа є: час зняття останньої такої тривоги з історії (removeTime)
@@ -770,12 +772,13 @@ footer a{color:inherit}
       if (!off) {
         try {
           const h = await api('/web/residential/station/detail/history/fault', {stationId: ST.id, pageNumber: 1, pageSize: 30});
-          const ends = ((h && h.list) || []).filter(f => /grid/i.test(f.faultMessage || '') && f.removeTime).map(f => ts(f.removeTime));
+          const ends = ((h && h.list) || []).filter(f => /grid/i.test(f.faultMessage || '') && f.removeTime).map(f => ts(f.removeTime)).filter(Number.isFinite);
           if (ends.length) r = {t: Math.max(...ends), exact: true};
         } catch (e) {}
       }
+      if (gen !== stGen) return;
       if (!r) r = await gridSince(off, hist, tData);
-      if (r.t == null) return;
+      if (gen !== stGen || r.t == null || !Number.isFinite(r.t)) return;
       SINCE = {t: r.t, exact: !!r.exact, island: !!off}; pushSummary();
       const today = dmy(r.t) === dmy(Date.now());
       const when = (today ? '' : dmy(r.t) + ', ') + hm(r.t);
@@ -957,18 +960,20 @@ footer a{color:inherit}
     });
   }
   async function loadChart(histToday) {
+    const gen = stGen;
     const day = chartDay || kyivDate();
     const d = new Date(day + 'T12:00:00Z');
-    $('dLbl').textContent = chartDay ? L_().DAYS[d.getUTCDay()] + ', ' + p2(d.getUTCDate()) + '.' + p2(d.getUTCMonth() + 1) : t('today');
+    $('dLbl').textContent = chartDay ? L_().DAYS[d.getUTCDay()] + ', ' + p2(d.getUTCDate()) + '.' + p2(d.getUTCMonth() + 1) : t('todayCap');
     $('dNext').disabled = !chartDay;
     try {
       const h = (!chartDay && histToday) ? histToday : await api('/residential/history/data/kse/list?deviceId=' + ST.cid + '&stime=' + day);
       await needChart();
       let alm = null;
       try { alm = await alarmIntervals(day); } catch (e) {}
+      if (gen !== stGen || (chartDay ? chartDay !== day : kyivDate() !== day)) return;
       drawChart(h, day, alm);
-      loadTemps(day).catch(() => { $('tsum').textContent = t('tNo'); });
-    } catch (e) { $('dsum').textContent = t('chartErr') + e.message; $('vsum').textContent = ''; }
+      loadTemps(day).catch(() => { if (gen === stGen) $('tsum').textContent = t('tNo'); });
+    } catch (e) { if (gen === stGen) { $('dsum').textContent = t('chartErr') + e.message; $('vsum').textContent = ''; } }
   }
   function drawChart(hist, day, alm) {
     const T = (hist && hist.title) || [], R = ((hist && hist.dataList) || []).slice().reverse();
@@ -981,7 +986,7 @@ footer a{color:inherit}
     R.forEach(r => {
       const t = ts(r[0]);
       if (prevT && t - prevT > 16 * 60000) { [soc, load, grid, chg].forEach(a => a.push({x: t - 1, y: null})); }
-      const gp = sumK(r, 'Grid Meter Power'), ip = sumK(r, 'Inverter Power'), gv = Number(r[iGV]) || 0, sc = Number(r[iS]);
+      const gp = sumK(r, 'Grid Meter Power'), ip = sumK(r, 'Inverter Power'), gv = Number(r[iGV]) || 0, sc = iS >= 0 ? num(r[iS]) : null;
       const ld = Math.max(0, ip - gp);
       soc.push({x: t, y: sc}); load.push({x: t, y: ld}); grid.push({x: t, y: Math.max(0, -gp)});
       // потужність заряду батареї: V×I з DC-шини (струм від'ємний – заряд), дрібний шум до 30 Вт не показуємо
@@ -990,7 +995,8 @@ footer a{color:inherit}
         chg.push({x: t, y: cp}); maxChg = Math.max(maxChg, cp);
         if (prevT && t - prevT <= 16 * 60000) chgWh += cp * (t - prevT) / 3600e3;
       }
-      minSoc = Math.min(minSoc, sc); maxLoad = Math.max(maxLoad, ld);
+      if (sc != null && !isNaN(sc)) minSoc = Math.min(minSoc, sc);
+      maxLoad = Math.max(maxLoad, ld);
       const off = gv < 50;
       if (off && bs === null) bs = t;
       if (!off && bs !== null) { bands.push([bs, t]); bs = null; }
@@ -1019,7 +1025,7 @@ footer a{color:inherit}
         }
       }
       sum.push('<small>' + t(exact ? 'byAlarms' : 'by5') + '</small>');
-      sum.push(t('minSoc') + ' <b>' + nf(minSoc) + '%</b>');
+      if (minSoc <= 100) sum.push(t('minSoc') + ' <b>' + nf(minSoc) + '%</b>');
       sum.push(t('peak') + ' <b>' + nf(maxLoad) + ' ' + t('W') + '</b>');
       if (maxChg > 0) sum.push(t('chgDay') + ' <b>' + nf(chgWh / 1000, 1) + ' ' + t('kWh') + '</b>, ' + t('peakW') + ' <b>' + nf(maxChg) + ' ' + t('W') + '</b>');
     } else sum.push(t('noDay'));
@@ -1235,7 +1241,7 @@ footer a{color:inherit}
   const minSocEff = () => (DOD && DOD.dde !== 0 && DOD.dod > 0) ? 100 - DOD.dod : MIN_SOC;
 
   // ---- живий режим (Quick Update порталу) ----
-  let LIVE = null, LAST = null;
+  let LIVE = null, LAST = null, liveBusy = false;
   async function liveTick() {
     if (!LIVE || !LAST) return;
     if (Date.now() > LIVE.until) { liveStop(); return; }
@@ -1251,7 +1257,12 @@ footer a{color:inherit}
     } catch (e) {}
   }
   async function liveStart() {
-    try { await api('/residential/device/detail/start/refresh?collectId=' + ST.cid); } catch (e) { alert(t('liveErr') + e.message); return; }
+    if (LIVE || liveBusy || !ST) return;
+    liveBusy = true;
+    const gen = stGen;
+    try { await api('/residential/device/detail/start/refresh?collectId=' + ST.cid); } catch (e) { liveBusy = false; alert(t('liveErr') + e.message); return; }
+    liveBusy = false;
+    if (gen !== stGen || LIVE) return;
     LIVE = {until: Date.now() + 10 * 60000, timer: setInterval(liveTick, 10000)};
     $('lv').classList.add('on');
     setTimeout(liveTick, 1500);
@@ -1417,6 +1428,7 @@ footer a{color:inherit}
   let GLOG_OPEN = false;
   document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('glmore')) GLOG_OPEN = e.target.open; }, true);
   async function loadGpv(force) {
+    const gen = stGen;
     const cfg = gpvCfg();
     gpvToApp(cfg);
     if (cfg) setTimeout(gpvLogFromApp, 1500); // журнал застосунку – при кожному оновленні графіка
@@ -1426,18 +1438,21 @@ footer a{color:inherit}
     try {
       const r = gpvReg(cfg.r);
       let err = null;
-      GPV = {r: cfg.r, g: cfg.g, update: '', attention: '', days: {}, at: Date.now()};
-      if (r && r[1] !== 'sl') { try { GPV = gpvParse(await gpvFetch(cfg.r), cfg); } catch (e) { err = e; } }
+      let nextGpv = {r: cfg.r, g: cfg.g, update: '', attention: '', days: {}, at: Date.now()};
+      if (r && r[1] !== 'sl') { try { nextGpv = gpvParse(await gpvFetch(cfg.r), cfg); } catch (e) { err = e; } }
+      if (gen !== stGen) return;
       // запасне джерело: якщо основне недоступне або в ньому немає сьогодні чи завтра
       const today = kyivDate(), tom = dayShift(today, 1);
-      if (r && r[4] && (!GPV.days[today] || !GPV.days[tom])) {
+      if (r && r[4] && (!nextGpv.days[today] || !nextGpv.days[tom])) {
         try {
           const x = slDays(await slFetch(), r[4], cfg.g);
+          if (gen !== stGen) return;
           if (x) { let used = false; // Svitlo.live віддає дату, лише коли графік на неї опубліковано (з 08.12.2026); день без відключень – теж графік
-            [today, tom].forEach(d => { if (!GPV.days[d] && x.days[d]) { GPV.days[d] = x.days[d]; used = true; } }); if (used) GPV.via = 'sl'; if (x.emergency && !GPV.attention) GPV.attention = t('gEmerg'); }
+            [today, tom].forEach(d => { if (!nextGpv.days[d] && x.days[d]) { nextGpv.days[d] = x.days[d]; used = true; } }); if (used) nextGpv.via = 'sl'; if (x.emergency && !nextGpv.attention) nextGpv.attention = t('gEmerg'); }
         } catch (e) { if (!err) err = e; }
       }
-      if (!Object.keys(GPV.days).length && err) throw err;
+      if (!Object.keys(nextGpv.days).length && err) throw err;
+      GPV = nextGpv;
       LS.set(key, JSON.stringify(GPV));
       const hk = 'kstarGpvHist_' + ST.id, hist = lsJson(hk) || {};
       // зміни графіка: порівнюємо з тим, що бачили минулого разу для цієї ж області й черги
@@ -1451,16 +1466,23 @@ footer a{color:inherit}
       Object.keys(GPV.days).forEach(d => { hist[d] = {r: cfg.r, g: cfg.g, s: GPV.days[d].map(String).join('')}; });
       Object.keys(hist).sort().slice(0, -60).forEach(d => delete hist[d]);
       LS.set(hk, JSON.stringify(hist));
-    } catch (e) { GPV = c && c.r === cfg.r && c.g === cfg.g ? Object.assign(c, {err: e.message}) : {r: cfg.r, g: cfg.g, days: {}, err: e.message, at: Date.now()}; }
+    } catch (e) {
+      if (gen !== stGen) return;
+      GPV = c && c.r === cfg.r && c.g === cfg.g ? Object.assign(c, {err: e.message}) : {r: cfg.r, g: cfg.g, days: {}, err: e.message, at: Date.now()};
+    }
     paintGpv(); paintFc();
   }
+  // момент початку i-го півгодинного слота доби з урахуванням переведення годинників (DST)
+  const slotTime = (day, i) => i >= 48 ? dayStart(dayShift(day, 1)) : ts(day + ' ' + p2(Math.floor(i / 2)) + ':' + (i % 2 ? '30' : '00') + ':00');
   // інтервали з 48 слотів дня
   function gpvRuns(day, sl, val) {
-    const out = [], d0 = dayStart(day);
+    const out = [];
     for (let i = 0; i < 48; i++) {
       if (sl[i] !== val) continue;
       let e = i; while (e + 1 < 48 && sl[e + 1] === val) e++;
-      out.push([d0 + i * 1800e3, d0 + (e + 1) * 1800e3]); i = e;
+      const a = slotTime(day, i), b = slotTime(day, e + 1);
+      if (b > a) out.push([a, b]);
+      i = e;
     }
     return out;
   }
@@ -1478,7 +1500,8 @@ footer a{color:inherit}
     return {off: !!cur, till: cur ? cur[1] : null, next: nx || null, tomKnown: !!GPV.days[tom]};
   }
   function gpvBar(day, sl) {
-    const now = Date.now(), d0 = dayStart(day), nowI = now >= d0 && now < d0 + 864e5 ? (now - d0) / 1800e3 : -1;
+    const now = Date.now(), P = tzParts(now);
+    const nowI = ymd(now) === day ? (+P.hour % 24) * 2 + +P.minute / 30 : -1;
     return '<div class="gbar">' + sl.map((v, i) => '<i class="g' + v + (i % 12 === 0 ? ' gt' : '') + '"></i>').join('') +
       (nowI >= 0 ? '<b style="left:' + (nowI / 48 * 100).toFixed(2) + '%"></b>' : '') + '</div>' +
       '<div class="gax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>';
@@ -1503,7 +1526,7 @@ footer a{color:inherit}
           (off.length ? '<div class="gint">' + off.map(v => hm(v[0]) + '–' + hmEnd(v[1])).join(', ') + '</div>' : '') +
           (may.length ? '<div class="gsub">' + t('gMaybe') + ' ' + may.map(v => hm(v[0]) + '–' + hmEnd(v[1])).join(', ') + '</div>' : '') + '</div>';
       });
-      if (GPV.attention) h += '<div class="gatt">' + esc(GPV.attention).slice(0, 400) + '</div>';
+      if (GPV.attention) h += '<div class="gatt">' + esc(String(GPV.attention).slice(0, 400)) + '</div>';
     }
     h += gpvLogHtml();
     h += gpvFact();
@@ -1524,23 +1547,18 @@ footer a{color:inherit}
     // лише дні, збережені для поточної області й черги (старі записи без області вважаємо своїми)
     const all = Object.keys(hist).filter(d => d < today && (!hist[d].r || hist[d].r === cf.r) && (!hist[d].g || hist[d].g === cf.g)).sort().slice(-28), days = all.slice(-7).reverse();
     if (!days.length) return '<div class="gsub gfact">' + t('gFactSoon') + '</div>';
-    const T = {p: 0, a: 0, o: 0};
+    const T = {p: 0, a: 0, o: 0}, byDay = {};
     const calc = d => {
       const sl = hist[d].s.split('').map(Number), plan = gpvRuns(d, sl, 2);
-      const d0 = dayStart(d), d1 = d0 + 864e5;
+      const d0 = dayStart(d), d1 = dayStart(dayShift(d, 1));
       const act = FC_IV.filter(v => v[1] - v[0] >= 5 * 60000 && v[1] > d0 && v[0] < d1).map(v => [Math.max(v[0], d0), Math.min(v[1], d1)]);
       const sum = a => a.reduce((x, v) => x + (v[1] - v[0]), 0) / 60000;
       let ov = 0; plan.forEach(p => act.forEach(a => { const x = Math.min(p[1], a[1]) - Math.max(p[0], a[0]); if (x > 0) ov += x / 60000; }));
-      return {pm: sum(plan), am: sum(act), ov};
+      return {d0, pm: sum(plan), am: sum(act), ov};
     };
-    all.forEach(d => { const r = calc(d); T.p += r.pm; T.a += r.am; T.o += r.ov; });
+    all.forEach(d => { const r = calc(d); byDay[d] = r; T.p += r.pm; T.a += r.am; T.o += r.ov; });
     const rows = days.map(d => {
-      const sl = hist[d].s.split('').map(Number), plan = gpvRuns(d, sl, 2);
-      const d0 = dayStart(d), d1 = d0 + 864e5;
-      const act = FC_IV.filter(v => v[1] - v[0] >= 5 * 60000 && v[1] > d0 && v[0] < d1).map(v => [Math.max(v[0], d0), Math.min(v[1], d1)]);
-      const sum = a => a.reduce((x, v) => x + (v[1] - v[0]), 0) / 60000;
-      let ov = 0; plan.forEach(p => act.forEach(a => { const x = Math.min(p[1], a[1]) - Math.max(p[0], a[0]); if (x > 0) ov += x / 60000; }));
-      const pm = sum(plan), am = sum(act);
+      const {d0, pm, am, ov} = byDay[d];
       return '<tr><td>' + dmy(d0 + 36e5) + '</td><td>' + (pm ? dur(pm) : '–') + '</td><td>' + (am ? dur(Math.round(am)) : '–') + '</td><td>' +
         (pm ? Math.round(ov / pm * 100) + '%' : '–') + '</td><td>' + (am - ov > 5 ? dur(Math.round(am - ov)) : '–') + '</td></tr>';
     }).join('');
@@ -1574,7 +1592,6 @@ footer a{color:inherit}
 
   // ---- прогнози: наступне відключення, чи вистачить батареї, рахунок за місяць, робота без мережі ----
   let FC = null, RT_H = null, BILL = null, ISL = false, FC_IV = null;
-  const esc = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   // тариф на електроенергію (грн/кВт·год): вводиться на сторінці, зберігається в браузері / застосунку
   const tariff = () => { const v = Number(LS.get('kstarTariff')); return v > 0 && v < 100 ? v : 4.32; };
   function paintBill(force) {
@@ -1598,9 +1615,11 @@ footer a{color:inherit}
   }
   async function outForecast() {
     if (!ST) return;
+    const gen = stGen;
     const todayS = kyivDate(), now = Date.now(), N = 28;
     let iv;
     try { iv = await alarmRange(dayStart(dayShift(todayS, -N)), now); } catch (e) { iv = null; }
+    if (gen !== stGen) return;
     if (!iv) { FC = null; paintFc(); return; }
     FC_IV = iv;
     if (GPV) paintGpv();
@@ -1691,7 +1710,8 @@ footer a{color:inherit}
     try { paintTl(); } catch (e) {}
     const hero = $('fcast'), box = $('oFc'), G = gpvNow();
     if (!FC && !G) { hero.hidden = true; box.innerHTML = ''; return; }
-    const now = Date.now(), dayLbl = ms => dmy(ms) === dmy(now) ? t('today') : dmy(ms) === dmy(now + 864e5) ? t('tomorrow') : dmy(ms);
+    const now = Date.now(), todayS = kyivDate(), tomS = dayShift(todayS, 1);
+    const dayLbl = ms => { const y = ymd(ms); return y === todayS ? t('today') : y === tomS ? t('tomorrow') : dmy(ms); };
     const verdict = left => {
       if (RT_H == null || left <= 0) return '';
       const r = RT_H * 60 / left;
@@ -1811,6 +1831,7 @@ footer a{color:inherit}
     $('lifeNote').textContent = t('lifeNote');
   }
   async function loadSavedRun(histToday) {
+    const gen = stGen;
     // v3: до підсумків дня додано відрізки без мережі (для «з моменту встановлення»); старий кеш v2 більше не потрібен
     try { localStorage.removeItem('kstarOut2_' + ST.id); } catch (e) {}
     const key = 'kstarOut3_' + ST.id, c = lsJson(key) || {};
@@ -1820,13 +1841,16 @@ footer a{color:inherit}
     // бракуючі дні – пачками по 8 паралельних запитів; порахований день зберігається і більше не завантажується
     const miss = days.filter(d => !c[d]);
     for (let i = 0; i < miss.length; i += 8) {
+      if (gen !== stGen) return;
       const part = miss.slice(i, i + 8);
       const res = await Promise.all(part.map(d => api('/residential/history/data/kse/list?deviceId=' + ST.cid + '&stime=' + d).then(h => [d, h], () => [d, null])));
+      if (gen !== stGen) return;
       let ok = 0;
       res.forEach(([d, h]) => { if (h) { c[d] = dayOutStat(h); ok++; } });
       LS.set(key, JSON.stringify(c));
       if (!ok) break;
     }
+    if (gen !== stGen) return;
     const td = dayOutStat(histToday);
     let m = td.m, k = td.k, have = 0;
     days.forEach(d => { if (c[d]) { m += c[d].m; k += c[d].k; have++; } });
@@ -1842,10 +1866,12 @@ footer a{color:inherit}
   let oDays = 28;
   async function loadOutStats() {
     if (!ST) return;
+    const gen = stGen;
     const todayS = kyivDate(), today0 = dayStart(todayS);
     const start = dayStart(dayShift(todayS, -(oDays - 1))), now = Date.now();
     let iv;
     try { iv = await alarmRange(start, now); } catch (e) { iv = null; }
+    if (gen !== stGen) return;
     if (!iv) { $('oNote').textContent = t('noCover'); return; }
     const oldest = ALM.list.length ? ts(ALM.list[ALM.list.length - 1].saveTime) : now;
     const SHORT = 5 * 60000;
@@ -1941,18 +1967,22 @@ footer a{color:inherit}
     const li = STLIST.find(x => String(x.stationId) === String(sid));
     let tz = info.timeZone || 'Europe/Kiev';
     try { new Intl.DateTimeFormat('en', {timeZone: tz}); } catch (e) { tz = tz === 'Europe/Kyiv' ? 'Europe/Kiev' : Intl.DateTimeFormat().resolvedOptions().timeZone; }
-    ST = {id: String(sid), name: info.stationName, cid: (info.collectList || [])[0], tz: tz, since: info.gridTime ? ts(info.gridTime) : null, type: info.stationType, commun: li ? li.communStatus : null};
-    if (ST.type != null && Number(ST.type) !== 1) throw new Error(t('notResi'));
-    if (!ST.cid) throw new Error(t('noCollector'));
+    const idStr = String(sid);
     const sel = $('stSel');
     const opts = STLIST.map(x => [String(x.stationId), x.stationName]);
-    if (!inList(ST.id)) opts.unshift([ST.id, ST.name]);
+    if (!inList(idStr)) opts.unshift([idStr, info.stationName]);
     if (opts.length > 1) {
-      sel.innerHTML = opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === ST.id ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
+      sel.innerHTML = opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === idStr ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
       sel.hidden = false; sel.title = t('station');
     }
+    const cand = {id: idStr, name: info.stationName, cid: (info.collectList || [])[0], tz: tz, since: null, type: info.stationType, commun: li ? li.communStatus : null};
+    if (cand.type != null && Number(cand.type) !== 1) throw new Error(t('notResi'));
+    if (!cand.cid) throw new Error(t('noCollector'));
+    ST = cand;
+    if (info.gridTime) ST.since = ts(info.gridTime);
   }
   $('stSel').addEventListener('change', e => {
+    stGen++;
     LS.set('kstarStation', e.target.value); pathSid = null;
     if (LIVE) liveStop(true);
     ST = null; LAST = null; UPG = null; DOD = null; prev = null; chartDay = null; SAVED = null; FC = null; GPV = null; FC_IV = null;
@@ -1965,9 +1995,11 @@ footer a{color:inherit}
   async function refresh() {
     if (busy) return;
     busy = true; $('rf').classList.add('spin');
+    const gen = stGen;
     try {
       if (!token()) throw new Error('AUTH');
       if (!ST) await pickStation();
+      if (gen !== stGen) return;
       const id = ST.cid, t = stime();
       const r = await Promise.allSettled([
         api('/residential/device/detail/logic?collectId=' + id + '&refreshFlag=false'),
@@ -1978,18 +2010,21 @@ footer a{color:inherit}
         api('/residential/history/data/kse/list?deviceId=' + id + '&stime=' + kyivDate()),
         api('/residential/history/data/bms/list?deviceId=' + id + '&stime=' + kyivDate())
       ]);
+      if (gen !== stGen) return;
       const bad = r.slice(0, 3).find(x => x.status === 'rejected');
       if (bad) throw bad.reason;
       const v = r.map(x => x.status === 'fulfilled' ? x.value : null);
       if (LIVE) { try { v[0] = await api('/residential/device/detail/logic?collectId=' + id + '&refreshFlag=true'); } catch (e) {} }
+      if (gen !== stGen) return;
       LAST = v;
       if (!UPG) await loadUpgrade();
-      if (!DOD || Date.now() - DOD.at > 3600e3) loadDod().then(() => { if (LAST) render.apply(null, LAST); });
+      if (gen !== stGen) return;
+      if (!DOD || Date.now() - DOD.at > 3600e3) loadDod().then(() => { if (gen === stGen && LAST) render.apply(null, LAST); });
       const rs = render.apply(null, v);
       const statsDue = !refresh.statsAt || Date.now() - refresh.statsAt > 5 * 60000;
       if (statsDue || !GPV) loadGpv(false);
       if (statsDue) { refresh.statsAt = Date.now(); loadOutStats(); }
-      if (statsDue || !SAVED || SAVED.have < SAVED.total) loadSaved(v[5]).then(() => { if (LAST) render.apply(null, LAST); }).catch(() => {});
+      if (statsDue || !SAVED || SAVED.have < SAVED.total) loadSaved(v[5]).then(() => { if (gen === stGen && LAST) render.apply(null, LAST); }).catch(() => {});
       updateSince(rs.island, v[5], rs.tData, rs.alarmStart);
       if (!chartDay) loadChart(v[5]);
       $('note').style.display = 'none';
@@ -2032,9 +2067,10 @@ footer a{color:inherit}
       LS.set('kstarUpg_' + ST.id, ''); UPG = null; loadUpgrade().then(() => { if (LAST) render.apply(null, LAST); });
     }
     const up = fwUpdates(ver);
-    if (up.length) return '<span class="pill warn">' + t('fwUpd') + '</span><small>' + up.map(x => String(x.deviceType).toUpperCase() + ' ' + x.deviceVersion + ' → ' + x.targetVersion).join(', ') + '</small>';
-    if (UPG) return '<span class="pill ok">' + t('fwOk') + '</span><small>ARM ' + (ver['ARM Version'] || '–') + ', DSP ' + (ver['DSP Version'] || '–') + '</small>';
-    return 'ARM ' + (ver['ARM Version'] || '–') + '<small>DSP ' + (ver['DSP Version'] || '–') + '</small>';
+    const arm = esc(ver['ARM Version'] || '–'), dsp = esc(ver['DSP Version'] || '–');
+    if (up.length) return '<span class="pill warn">' + t('fwUpd') + '</span><small>' + up.map(x => esc(String(x.deviceType).toUpperCase() + ' ' + x.deviceVersion + ' → ' + x.targetVersion)).join(', ') + '</small>';
+    if (UPG) return '<span class="pill ok">' + t('fwOk') + '</span><small>ARM ' + arm + ', DSP ' + dsp + '</small>';
+    return 'ARM ' + arm + '<small>DSP ' + dsp + '</small>';
   }
 
   // ємність: проєктна ємність модулів з BMS × 51,2 В; інакше кількість модулів × 5,12 кВт·год; інакше BATT_KWH
@@ -2073,7 +2109,7 @@ footer a{color:inherit}
     const st = $('state');
     st.className = 'state ' + (island ? 'off' : 'on');
     $('stTxt').textContent = island ? t('gridOff') : t('gridOn');
-    const gridF = FL.filter(f => /grid/i.test(f.faultMessage || '')).map(f => ts(f.saveTime)).sort();
+    const gridF = FL.filter(f => /grid/i.test(f.faultMessage || '')).map(f => ts(f.saveTime)).filter(Number.isFinite).sort((a, b) => a - b);
     if (!$('stSub').textContent || $('stSub').dataset.st !== String(island)) {
       $('stSub').textContent = island && gridF.length ? t('since', hm(gridF[0]), dur((Date.now() - gridF[0]) / 60000)) : '';
       $('stSub').dataset.st = String(island);
@@ -2189,11 +2225,11 @@ footer a{color:inherit}
       $('packs').innerHTML = P.map((p, i) => {
         const a = num(p['Battery Pack Current']), s = num(p['Battery Pack State of Charge'] ?? p['Battery State of Charge']);
         const dir = a < -0.1 ? t('pDis') + ' ' + nf(-a, 1) + ' A' : a > 0.1 ? t('pChg') + ' ' + nf(a, 1) + ' A' : t('pZero');
-        return '<div class="pack"><div class="nm">' + t('module') + ' ' + (i + 1) + '<small>…' + String(p.SN).slice(-6) + '</small></div>' +
+        return '<div class="pack"><div class="nm">' + t('module') + ' ' + (i + 1) + '<small>…' + esc(String(p.SN).slice(-6)) + '</small></div>' +
           '<div class="pb"><i style="width:' + Math.max(0, Math.min(100, s)) + '%"></i></div><div class="pv">' + nf(s) + '%</div>' +
-          '<div class="meta">' + nf(p['Battery Pack Voltage'], 2) + ' ' + t('V') + ' · ' + dir + ' · BMS ' + (p['BMS Version Number'] || '–') + '</div>' + bmsLine(BMS[i]) + '</div>';
+          '<div class="meta">' + nf(p['Battery Pack Voltage'], 2) + ' ' + t('V') + ' · ' + dir + ' · BMS ' + esc(p['BMS Version Number'] || '–') + '</div>' + bmsLine(BMS[i]) + '</div>';
       }).join('');
-      const S = P.map(p => num(p['Battery State of Charge'])).filter(x => x != null);
+      const S = P.map(p => num(p['Battery Pack State of Charge'] ?? p['Battery State of Charge'])).filter(x => x != null);
       const V = P.map(p => num(p['Battery Pack Voltage'])).filter(x => x != null);
       const dS = S.length > 1 ? Math.max(...S) - Math.min(...S) : 0, dV = V.length > 1 ? Math.max(...V) - Math.min(...V) : 0;
       const cellD = BMS.filter(Boolean).map(r => (bv(r, 'Maximum Cell Voltage') - bv(r, 'Minimum Cell Voltage')) * 1000).filter(x => !isNaN(x));
@@ -2288,7 +2324,11 @@ footer a{color:inherit}
       });
       const key = 'kstarR_' + ST.id, hist = lsJson(key) || {};
       let R = null;
-      if (rs.length >= 5) { rs.sort((x, y) => x - y); R = rs[Math.floor(rs.length / 2)]; hist[kyivDate()] = Math.round(R * 10000) / 10000; LS.set(key, JSON.stringify(hist)); }
+      if (rs.length >= 5) {
+        rs.sort((x, y) => x - y); R = rs[Math.floor(rs.length / 2)]; hist[kyivDate()] = Math.round(R * 10000) / 10000;
+        const ks = Object.keys(hist).sort(); if (ks.length > 180) ks.slice(1, -179).forEach(d => delete hist[d]);
+        LS.set(key, JSON.stringify(hist));
+      }
       else { const ds = Object.keys(hist).sort(); if (ds.length) R = hist[ds[ds.length - 1]]; }
       if (R == null) return {R: null};
       let wh = 0, thr = 0, now = 0;
@@ -2369,16 +2409,18 @@ footer a{color:inherit}
   }
   // застосунок для Android: налаштування віджета і сповіщень (зберігає сам застосунок)
   const ACCENTS = ['#2459d6', '#16884f', '#d9771e', '#7b4fd6', '#0e8fa3', '#cf3a22'];
+  const appSubs = new Set();
   function appAsk(msg, type, ms) {
     return new Promise((res, rej) => {
       const A = window.KstarAndroid; if (!A) return rej(new Error('no app'));
       // відповідь приходить або через сам об'єкт KstarAndroid, або (застосунок 1.3.1+) викликом window.__kstarApp
-      const off = () => { try { A.removeEventListener && A.removeEventListener('message', h); } catch (x) {} if (window.__kstarApp === hs) window.__kstarApp = null; };
+      const off = () => { try { A.removeEventListener && A.removeEventListener('message', h); } catch (x) {} appSubs.delete(hs); };
       const h = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t !== type) return; clearTimeout(tm); off(); res(m.d); };
       const hs = str => h({data: str});
       const tm = setTimeout(() => { off(); rej(new Error('timeout')); }, ms || 3000);
       try { A.addEventListener && A.addEventListener('message', h); } catch (x) {}
-      window.__kstarApp = hs;
+      appSubs.add(hs);
+      window.__kstarApp = str => { Array.from(appSubs).forEach(fn => fn(str)); };
       A.postMessage(JSON.stringify(msg));
     });
   }
@@ -2393,25 +2435,25 @@ footer a{color:inherit}
       sh.hidden = false; $('sX').onclick = () => { sh.hidden = true; }; return;
     }
     const chk = (id, on) => '<input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '>';
-    const num = (id, v, min, max) => '<input type="number" inputmode="numeric" id="' + id + '" value="' + v + '" min="' + min + '" max="' + max + '">';
+    const num = (id, v, min, max) => '<input type="number" inputmode="numeric" id="' + id + '" value="' + esc(v) + '" min="' + min + '" max="' + max + '">';
     const row = (lab, sub, ctl) => '<div class="srow"><label>' + lab + (sub ? '<small>' + sub + '</small>' : '') + '</label><span class="ctl">' + ctl + '</span></div>';
-    box.innerHTML = '<p style="margin:0 0 4px;font-size:13px"><button class="flink" id="sHelp">' + t('help') + '</button>' + (APPV ? ' · Android ' + APPV : '') + '</p><h3>' + t('sWidget') + '</h3>' +
+    box.innerHTML = '<p style="margin:0 0 4px;font-size:13px"><button class="flink" id="sHelp">' + t('help') + '</button>' + (APPV ? ' · Android ' + esc(APPV) : '') + '</p><h3>' + t('sWidget') + '</h3>' +
       row(t('sTheme'), '', '<div class="seg2" id="sTh">' + [['system', 'thSys'], ['light', 'thLight'], ['dark', 'thDark']].map(([v, k]) => '<button data-v="' + v + '"' + (c.theme === v ? ' class="on"' : '') + '>' + t(k) + '</button>').join('') + '</div>') +
-      row(t('sOpacity'), '<span id="sOpV">' + c.opacity + '%</span>', '<input type="range" id="sOp" min="30" max="100" step="5" value="' + c.opacity + '">') +
+      row(t('sOpacity'), '<span id="sOpV">' + esc(c.opacity) + '%</span>', '<input type="range" id="sOp" min="30" max="100" step="5" value="' + esc(c.opacity) + '">') +
       row(t('sAccent'), '', '<div class="sw" id="sAc">' + ACCENTS.map(a => '<button data-v="' + a + '" style="background:' + a + '"' + (String(c.accent).toLowerCase() === a ? ' class="on"' : '') + '></button>').join('') + '</div>') +
       '<h3>' + t('sNotify') + '</h3>' +
-      row(t('nOff'), t('nOffSub'), num('nOffMin', c.offMin, 1, 240) + chk('nOffOn', c.off)) +
+      row(t('sNOff'), t('nOffSub'), num('nOffMin', c.offMin, 1, 240) + chk('nOffOn', c.off)) +
       row(t('nBack'), t('nBackSub'), chk('nBackOn', c.back)) +
       row(t('nLow1'), t('nPctSub'), num('nLow1P', c.low1Pct, 5, 90) + chk('nLow1On', c.low1)) +
       row(t('nLow2'), t('nPctSub'), num('nLow2P', c.low2Pct, 5, 90) + chk('nLow2On', c.low2)) +
-      row(t('nFull'), t('nPctSub'), num('nFullP', c.fullPct, 50, 100) + chk('nFullOn', c.full)) +
+      row(t('sNFull'), t('nPctSub'), num('nFullP', c.fullPct, 50, 100) + chk('nFullOn', c.full)) +
       row(t('nSOff'), t('nSOffSub'), num('nSLead', c.schedLead != null ? c.schedLead : 30, 5, 120) + chk('nSOffOn', c.schedOff !== false)) +
       row(t('nSOn'), t('nSOnSub'), chk('nSOnOn', c.schedOn !== false)) +
       row(t('nSChg'), t('nSChgSub'), chk('nSChgOn', c.schedChg !== false)) +
       row(t('nUnpl'), t('nUnplSub'), chk('nUnplOn', c.unpl !== false)) +
       row(t('nChgW'), t('nChgWSub'), chk('nChgWOn', c.chgWarn !== false)) +
       row(t('nWeek'), t('nWeekSub'), chk('nWeekOn', c.weekly !== false)) +
-      row(t('nQuiet'), t('nQuietSub'), t('nFrom') + ' <input type="time" id="nQF" value="' + c.quietFrom + '"> ' + t('nTo') + ' <input type="time" id="nQT" value="' + c.quietTo + '">' + chk('nQOn', c.quiet)) +
+      row(t('nQuiet'), t('nQuietSub'), t('nFrom') + ' <input type="time" id="nQF" value="' + esc(c.quietFrom) + '"> ' + t('nTo') + ' <input type="time" id="nQT" value="' + esc(c.quietTo) + '">' + chk('nQOn', c.quiet)) +
       '<p class="upd">' + t('sFreq') + '</p>' +
       '<div class="sbtns"><button class="left" id="sTest">' + t('sTest') + '</button><button id="sCan">' + t('sCancel') + '</button><button class="pri" id="sOk">' + t('sSave') + '</button></div>';
     let theme = c.theme, accent = c.accent;
@@ -2448,8 +2490,9 @@ footer a{color:inherit}
   const HELP = {uk: "<h3>\u0429\u043e \u0446\u0435</h3>\n<p>\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430 \u0441\u0442\u0430\u0442\u0443\u0441\u0456\u0432 \u0434\u043b\u044f \u0432\u043b\u0430\u0441\u043d\u0438\u043a\u0456\u0432 \u0433\u0456\u0431\u0440\u0438\u0434\u043d\u0438\u0445 \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440\u0456\u0432 KSTAR, \u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0445 \u0434\u043e \u043f\u043e\u0440\u0442\u0430\u043b\u0443 KSTAR Sync. \u0412\u043e\u043d\u0430 \u0431\u0435\u0440\u0435 \u0434\u0430\u043d\u0456 \u0437 \u043f\u043e\u0440\u0442\u0430\u043b\u0443 \u043f\u0456\u0434 \u0432\u0430\u0448\u0438\u043c \u0432\u0445\u043e\u0434\u043e\u043c \u0456 \u043f\u043e\u043a\u0430\u0437\u0443\u0454 \u0457\u0445 \u0437\u0440\u0443\u0447\u043d\u0456\u0448\u0435: \u0441\u0442\u0430\u043d \u043c\u0435\u0440\u0435\u0436\u0456, \u0431\u0430\u0442\u0430\u0440\u0435\u044e, \u043f\u0440\u043e\u0433\u043d\u043e\u0437\u0438, \u0433\u0440\u0430\u0444\u0456\u043a \u0432\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u044c. \u041d\u0456\u0447\u043e\u0433\u043e \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0454 \u0432 \u043d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u043d\u044f\u0445 \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440\u0430.</p>\n<h3>\u0417\u0430\u043a\u043b\u0430\u0434\u043a\u0438 (\u043d\u0430 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0456)</h3>\n<p><b>\u0417\u0430\u0440\u0430\u0437</b> \u2013 \u0454 \u0447\u0438 \u043d\u0435\u043c\u0430\u0454 \u043c\u0435\u0440\u0435\u0436\u0456 \u0439 \u0437 \u044f\u043a\u043e\u0433\u043e \u0447\u0430\u0441\u0443, \u0437\u0430\u0440\u044f\u0434 \u0431\u0430\u0442\u0430\u0440\u0435\u0457 (SoC), \u0437\u0430\u043f\u0430\u0441 \u0440\u043e\u0431\u043e\u0442\u0438 \u0431\u0435\u0437 \u043c\u0435\u0440\u0435\u0436\u0456, \u043f\u043e\u0442\u043e\u043a\u0438 \u0435\u043d\u0435\u0440\u0433\u0456\u0457, \u0441\u0442\u0430\u0442\u0443\u0441\u0438 \u0439 \u0430\u0432\u0430\u0440\u0456\u0457 \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440\u0430.<br>\n<b>\u0412\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f</b> \u2013 \u043e\u0444\u0456\u0446\u0456\u0439\u043d\u0438\u0439 \u0433\u0440\u0430\u0444\u0456\u043a \u0432\u0430\u0448\u043e\u0457 \u0447\u0435\u0440\u0433\u0438, \u043f\u0440\u043e\u0433\u043d\u043e\u0437 \u0437\u0430 \u043c\u0438\u043d\u0443\u043b\u0438\u043c\u0438 \u0434\u043d\u044f\u043c\u0438, \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043a\u0430 \u0432\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u044c, \u043f\u043b\u0430\u043d \u0456 \u0444\u0430\u043a\u0442.<br>\n<b>\u0415\u043d\u0435\u0440\u0433\u0456\u044f</b> \u2013 \u0441\u043f\u043e\u0436\u0438\u0442\u043e \u0439 \u043a\u0443\u043f\u043b\u0435\u043d\u043e \u0437 \u043c\u0435\u0440\u0435\u0436\u0456 \u0437\u0430 \u0434\u0435\u043d\u044c, \u043c\u0456\u0441\u044f\u0446\u044c, \u0440\u0456\u043a; \u043f\u0440\u043e\u0433\u043d\u043e\u0437 \u0440\u0430\u0445\u0443\u043d\u043a\u0443 \u0434\u043e \u043a\u0456\u043d\u0446\u044f \u043c\u0456\u0441\u044f\u0446\u044f; \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u0438 \u043c\u0435\u0440\u0435\u0436\u0456 \u0439 \u0432\u0438\u0445\u043e\u0434\u0443 \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440\u0430.<br>\n<b>\u0411\u0430\u0442\u0430\u0440\u0435\u044f</b> \u2013 \u043c\u043e\u0434\u0443\u043b\u0456 \u0431\u0430\u0442\u0430\u0440\u0435\u0457 \u0437\u0430 \u0434\u0430\u043d\u0438\u043c\u0438 BMS, \u0446\u0438\u043a\u043b\u0438, \u0440\u0435\u0441\u0443\u0440\u0441, \u041a\u041a\u0414, \u0441\u043a\u0456\u043b\u044c\u043a\u0438 \u0447\u0430\u0441\u0443 \u0441\u0442\u0430\u043d\u0446\u0456\u044f \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u043b\u0430 \u0431\u0435\u0437 \u043c\u0435\u0440\u0435\u0436\u0456.<br>\n<b>\u0413\u0440\u0430\u0444\u0456\u043a\u0438</b> \u2013 \u0434\u043e\u0431\u0430: \u0437\u0430\u0440\u044f\u0434, \u043d\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u043d\u044f, \u043c\u0435\u0440\u0435\u0436\u0430; \u043d\u0430\u043f\u0440\u0443\u0433\u0430 \u043c\u0435\u0440\u0435\u0436\u0456; \u0442\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0438. \u0421\u0442\u0440\u0456\u043b\u043a\u0430\u043c\u0438 \u2039 \u203a \u043c\u043e\u0436\u043d\u0430 \u0433\u043e\u0440\u0442\u0430\u0442\u0438 \u043f\u043e\u043f\u0435\u0440\u0435\u0434\u043d\u0456 \u0434\u043d\u0456.</p>\n<h3>\u042f\u043a \u0447\u0438\u0442\u0430\u0442\u0438 \u0446\u0438\u0444\u0440\u0438</h3>\n<p><b>\u0417\u0430\u043f\u0430\u0441</b> \u0440\u0430\u0445\u0443\u0454\u0442\u044c\u0441\u044f \u0434\u043e \u043c\u0435\u0436\u0456 \u0440\u043e\u0437\u0440\u044f\u0434\u0443, \u0437\u0430\u0434\u0430\u043d\u043e\u0457 \u0432 \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440\u0456 (\u043d\u0430\u043f\u0440\u0438\u043a\u043b\u0430\u0434, 10%), \u0437\u0430 \u0441\u0435\u0440\u0435\u0434\u043d\u0456\u043c \u043d\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u043d\u044f\u043c \u0437\u0430 \u043e\u0441\u0442\u0430\u043d\u043d\u0456 10 \u0445\u0432\u0438\u043b\u0438\u043d.<br>\n<b>\u0427\u0430\u0441 \u0434\u043e \u043a\u0456\u043d\u0446\u044f \u0437\u0430\u0440\u044f\u0434\u0443</b> \u2013 \u0434\u043e \u043f\u043e\u0440\u043e\u0433\u0443 \u00abMax Grid Charge SOC\u00bb \u0437 \u043d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u044c \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440\u0430, \u0437\u0430 \u0441\u0435\u0440\u0435\u0434\u043d\u044c\u043e\u044e \u043f\u043e\u0442\u0443\u0436\u043d\u0456\u0441\u0442\u044e \u0437\u0430\u0440\u044f\u0434\u0443.<br>\n<b>\u041f\u0440\u043e\u0433\u043d\u043e\u0437 \u043d\u0430\u0441\u0442\u0443\u043f\u043d\u043e\u0433\u043e \u0432\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f</b> \u0456 \u00ab\u0447\u0438 \u0432\u0438\u0441\u0442\u0430\u0447\u0438\u0442\u044c \u0431\u0430\u0442\u0430\u0440\u0435\u0457\u00bb \u0431\u0435\u0440\u0443\u0442\u044c\u0441\u044f \u0437 \u0432\u0430\u0448\u0438\u0445 \u0432\u043b\u0430\u0441\u043d\u0438\u0445 \u0432\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u044c \u0437\u0430 \u043e\u0441\u0442\u0430\u043d\u043d\u0456 28 \u0434\u043d\u0456\u0432 (\u0436\u0443\u0440\u043d\u0430\u043b \u0442\u0440\u0438\u0432\u043e\u0433 \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440\u0430).<br>\n<b>\u0412\u043b\u0430\u0441\u043d\u0456 \u043f\u043e\u0442\u0440\u0435\u0431\u0438 \u0441\u0438\u0441\u0442\u0435\u043c\u0438</b> \u2013 \u0441\u043a\u0456\u043b\u044c\u043a\u0438 \u0435\u043d\u0435\u0440\u0433\u0456\u0457 \u0441\u043f\u043e\u0436\u0438\u0432\u0430\u0454 \u0441\u0430\u043c \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440, \u0441\u0435\u0440\u0435\u0434\u043d\u0454 \u0437\u0430 28 \u0434\u043d\u0456\u0432.<br>\n<b>\u041a\u041a\u0414 \u043c\u0435\u0440\u0435\u0436\u0430 \u2192 \u0431\u0430\u0442\u0430\u0440\u0435\u044f \u2192 \u0431\u0443\u0434\u0438\u043d\u043e\u043a</b> \u2013 \u0441\u043a\u0456\u043b\u044c\u043a\u0438 \u0437 \u0435\u043d\u0435\u0440\u0433\u0456\u0457, \u0432\u0437\u044f\u0442\u043e\u0457 \u0437 \u043c\u0435\u0440\u0435\u0436\u0456 \u043d\u0430 \u0437\u0430\u0440\u044f\u0434, \u0434\u0456\u0439\u0448\u043b\u043e \u0434\u043e \u0431\u0443\u0434\u0438\u043d\u043a\u0443. \u0421\u0430\u043c\u0430 \u0431\u0430\u0442\u0430\u0440\u0435\u044f \u0432\u0442\u0440\u0430\u0447\u0430\u0454 ~1%, \u0440\u0435\u0448\u0442\u0430 \u2013 \u043f\u0435\u0440\u0435\u0442\u0432\u043e\u0440\u0435\u043d\u043d\u044f \u0432 \u0456\u043d\u0432\u0435\u0440\u0442\u043e\u0440\u0456.</p>\n<h3>\u041e\u0444\u0456\u0446\u0456\u0439\u043d\u0438\u0439 \u0433\u0440\u0430\u0444\u0456\u043a \u0432\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u044c</h3>\n<p>\u0423 \u0437\u0430\u043a\u043b\u0430\u0434\u0446\u0456 \u00ab\u0412\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f\u00bb \u043d\u0430\u0442\u0438\u0441\u043d\u0456\u0442\u044c \u00ab\u0412\u0438\u0431\u0440\u0430\u0442\u0438 \u043e\u0431\u043b\u0430\u0441\u0442\u044c \u0456 \u0447\u0435\u0440\u0433\u0443\u00bb. \u0413\u0440\u0430\u0444\u0456\u043a \u0431\u0435\u0440\u0435\u0442\u044c\u0441\u044f \u0437 \u043d\u0435\u043e\u0444\u0456\u0446\u0456\u0439\u043d\u0438\u0445 \u0434\u0437\u0435\u0440\u043a\u0430\u043b \u0433\u0440\u0430\u0444\u0456\u043a\u0456\u0432 \u043e\u043f\u0435\u0440\u0430\u0442\u043e\u0440\u0456\u0432 (\u0414\u0422\u0415\u041a \u0442\u0430 \u043e\u0431\u043b\u0435\u043d\u0435\u0440\u0433\u043e) \u0456 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u044f\u0454\u0442\u044c\u0441\u044f \u0440\u0430\u0437 \u043d\u0430 30 \u0445\u0432\u0438\u043b\u0438\u043d. \u041a\u043e\u043b\u0438 \u043e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0437\u043c\u0456\u043d\u044e\u0454 \u0433\u0440\u0430\u0444\u0456\u043a \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0447\u0438 \u0437\u0430\u0432\u0442\u0440\u0430 \u0430\u0431\u043e \u043f\u0443\u0431\u043b\u0456\u043a\u0443\u0454 \u0433\u0440\u0430\u0444\u0456\u043a \u043d\u0430 \u0437\u0430\u0432\u0442\u0440\u0430, \u0443 \u0431\u043b\u043e\u0446\u0456 \u00ab\u0429\u043e \u0437\u043c\u0456\u043d\u0438\u043b\u043e\u0441\u044c \u0443 \u0433\u0440\u0430\u0444\u0456\u043a\u0443\u00bb \u0432\u0438\u0434\u043d\u043e \u0447\u0430\u0441 \u0456 \u044f\u043a\u0456 \u0432\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f \u0434\u043e\u0434\u0430\u043d\u043e \u0447\u0438 \u0441\u043a\u0430\u0441\u043e\u0432\u0430\u043d\u043e, \u0430 \u0437\u0430\u0441\u0442\u043e\u0441\u0443\u043d\u043e\u043a \u043d\u0430\u0434\u0441\u0438\u043b\u0430\u0454 \u0441\u043f\u043e\u0432\u0456\u0449\u0435\u043d\u043d\u044f. \u0413\u0440\u0430\u0444\u0456\u043a \u043c\u043e\u0436\u0435 \u0432\u0456\u0434\u0441\u0442\u0430\u0432\u0430\u0442\u0438 \u0432\u0456\u0434 \u0441\u0430\u0439\u0442\u0443 \u043e\u0431\u043b\u0435\u043d\u0435\u0440\u0433\u043e \u2013 \u0443 \u0440\u0430\u0437\u0456 \u0441\u0443\u043c\u043d\u0456\u0432\u0443 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u044f\u0439\u0442\u0435 \u0442\u0430\u043c.</p>\n<h3>\u0417\u0430\u0441\u0442\u043e\u0441\u0443\u043d\u043e\u043a \u0434\u043b\u044f Android</h3>\n<p><b>\u2699</b> \u2013 \u0432\u0456\u0434\u0436\u0435\u0442 (\u0442\u0435\u043c\u0430, \u043f\u0440\u043e\u0437\u043e\u0440\u0456\u0441\u0442\u044c, \u043a\u043e\u043b\u0456\u0440) \u0456 \u0441\u043f\u043e\u0432\u0456\u0449\u0435\u043d\u043d\u044f: \u043c\u0435\u0440\u0435\u0436\u0430 \u0437\u043d\u0438\u043a\u043b\u0430 / \u043f\u043e\u0432\u0435\u0440\u043d\u0443\u043b\u0430\u0441\u044c, \u043d\u0438\u0437\u044c\u043a\u0438\u0439 \u0437\u0430\u0440\u044f\u0434, \u0431\u0430\u0442\u0430\u0440\u0435\u044f \u0437\u0430\u0440\u044f\u0434\u0436\u0435\u043d\u0430, \u0437\u0430 \u0433\u0440\u0430\u0444\u0456\u043a\u043e\u043c \u2013 \u043f\u0435\u0440\u0435\u0434 \u0432\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f\u043c \u0456 \u043f\u0435\u0440\u0435\u0434 \u0432\u0432\u0456\u043c\u043a\u043d\u0435\u043d\u043d\u044f\u043c, \u0437\u043c\u0456\u043d\u0430 \u0433\u0440\u0430\u0444\u0456\u043a\u0430, \u0441\u0432\u0456\u0442\u043b\u0430 \u043d\u0435\u043c\u0430\u0454 \u0432\u0441\u0443\u043f\u0435\u0440\u0435\u0447 \u0433\u0440\u0430\u0444\u0456\u043a\u0443, \u0442\u0438\u0445\u0456 \u0433\u043e\u0434\u0438\u043d\u0438, \u0442\u0435\u0441\u0442\u043e\u0432\u0435 \u0441\u043f\u043e\u0432\u0456\u0449\u0435\u043d\u043d\u044f.<br>\n<b>\u0412\u0456\u0434\u0436\u0435\u0442</b> \u0434\u043e\u0434\u0430\u0454\u0442\u044c\u0441\u044f \u0437 \u0433\u043e\u043b\u043e\u0432\u043d\u043e\u0433\u043e \u0435\u043a\u0440\u0430\u043d\u0430: \u0434\u043e\u0432\u0433\u0435 \u043d\u0430\u0442\u0438\u0441\u043a\u0430\u043d\u043d\u044f \u2192 \u0412\u0456\u0434\u0436\u0435\u0442\u0438 \u2192 KSTAR \u0421\u0442\u0430\u0442\u0443\u0441. Android \u043e\u043d\u043e\u0432\u043b\u044e\u0454 \u0439\u043e\u0433\u043e \u043f\u0440\u0438\u0431\u043b\u0438\u0437\u043d\u043e \u0440\u0430\u0437 \u043d\u0430 15 \u0445\u0432\u0438\u043b\u0438\u043d.<br>\n\u042f\u043a\u0449\u043e \u0432\u0456\u0434\u0436\u0435\u0442 \u0447\u0438 \u0441\u043f\u043e\u0432\u0456\u0449\u0435\u043d\u043d\u044f \u0437\u0430\u043f\u0456\u0437\u043d\u044e\u044e\u0442\u044c\u0441\u044f, \u0434\u043e\u0437\u0432\u043e\u043b\u044c\u0442\u0435 \u0437\u0430\u0441\u0442\u043e\u0441\u0443\u043d\u043a\u0443 \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u0442\u0438 \u0431\u0435\u0437 \u043e\u0431\u043c\u0435\u0436\u0435\u043d\u044c \u0431\u0430\u0442\u0430\u0440\u0435\u0457: \u041d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u2192 \u0417\u0430\u0441\u0442\u043e\u0441\u0443\u043d\u043a\u0438 \u2192 KSTAR \u0421\u0442\u0430\u0442\u0443\u0441 \u2192 \u0411\u0430\u0442\u0430\u0440\u0435\u044f.<br>\n\u041f\u0440\u043e \u043d\u043e\u0432\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0437\u0430\u0441\u0442\u043e\u0441\u0443\u043d\u043e\u043a \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u043b\u044f\u0454 \u0441\u0430\u043c.</p>\n<h3>\u0411\u0435\u0437\u043f\u0435\u043a\u0430</h3>\n<p>\u0412\u0445\u0456\u0434 \u0432\u0456\u0434\u0431\u0443\u0432\u0430\u0454\u0442\u044c\u0441\u044f \u043d\u0430 \u0441\u0442\u043e\u0440\u0456\u043d\u0446\u0456 \u0441\u0430\u043c\u043e\u0433\u043e \u043f\u043e\u0440\u0442\u0430\u043b\u0443 KSTAR. \u041f\u0430\u0440\u043e\u043b\u044c \u0441\u0442\u043e\u0440\u0456\u043d\u043a\u0430 \u0439 \u0437\u0430\u0441\u0442\u043e\u0441\u0443\u043d\u043e\u043a \u043d\u0435 \u0431\u0430\u0447\u0430\u0442\u044c \u0456 \u043d\u0435 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u044e\u0442\u044c; \u0437\u0430\u043f\u0438\u0442\u0438 \u0439\u0434\u0443\u0442\u044c \u043b\u0438\u0448\u0435 \u043d\u0430 \u043f\u043e\u0440\u0442\u0430\u043b KSTAR, \u0430 \u0433\u0440\u0430\u0444\u0456\u043a\u0438 \u0432\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u044c \u2013 \u0437 GitHub \u0456 Svitlo.live.</p>\n<h3>\u041a\u043d\u043e\u043f\u043a\u0438 \u0432\u0433\u043e\u0440\u0456</h3>\n<p>\u21a9 \u2013 \u043f\u043e\u0440\u0442\u0430\u043b KSTAR \u00b7 EN/UA \u2013 \u043c\u043e\u0432\u0430 \u00b7 \u26a1 \u2013 \u0436\u0438\u0432\u0438\u0439 \u0440\u0435\u0436\u0438\u043c (\u0447\u0430\u0441\u0442\u0435 \u043e\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f) \u00b7 \u21bb \u2013 \u043e\u043d\u043e\u0432\u0438\u0442\u0438 \u0437\u0430\u0440\u0430\u0437.</p>", en: "<h3>What this is</h3>\n<p>A status page for owners of KSTAR hybrid inverters connected to the KSTAR Sync portal. It reads the portal under your sign-in and shows the data more clearly: grid state, battery, forecasts, outage schedule. It never changes inverter settings.</p>\n<h3>Tabs (on phones)</h3>\n<p><b>Now</b> \u2013 grid on or off and since when, battery charge (SoC), runtime without grid, energy flows, inverter statuses and faults.<br>\n<b>Outages</b> \u2013 the official schedule for your queue, a forecast from past days, outage statistics, plan vs actual.<br>\n<b>Energy</b> \u2013 consumption and grid purchase for the day, month, year; month-end bill forecast; grid and inverter output.<br>\n<b>Battery</b> \u2013 battery packs from the BMS, cycles, lifetime, efficiency, time spent off-grid.<br>\n<b>Charts</b> \u2013 the day: charge, load, grid; grid voltage; temperatures. Use \u2039 \u203a to browse past days.</p>\n<h3>Reading the numbers</h3>\n<p><b>Runtime</b> runs down to the discharge limit set in the inverter (e.g. 10%) at the average load of the last 10 minutes.<br>\n<b>Time to full</b> \u2013 up to the inverter\u2019s Max Grid Charge SOC at the average charging power.<br>\n<b>Next outage forecast</b> and \u201cwill the battery last\u201d use your own outages over the last 28 days (inverter alarm log).<br>\n<b>System self-consumption</b> \u2013 what the inverter itself uses, 28-day average.<br>\n<b>Efficiency grid \u2192 battery \u2192 home</b> \u2013 how much of the energy taken from the grid for charging reached the home. The battery itself loses ~1%; the rest is inverter conversion.</p>\n<h3>Official outage schedule</h3>\n<p>In the Outages tab tap \u201cChoose region and queue\u201d. Schedules come from unofficial mirrors of operator schedules (DTEK and regional utilities) and are checked every 30 minutes. When the operator changes today\u2019s or tomorrow\u2019s schedule or publishes tomorrow\u2019s, the \u201cWhat changed in the schedule\u201d block shows when, and which outages were added or cancelled, and the app sends a notification. They may lag behind the utility website \u2013 check there if in doubt.</p>\n<h3>Android app</h3>\n<p><b>\u2699</b> \u2013 widget (theme, opacity, colour) and notifications: grid down / back, low charge, battery full, schedule-based before an outage and before power returns, schedule changes, no power against the schedule, quiet hours, test notification.<br>\n<b>Widget</b>: long-press the home screen \u2192 Widgets \u2192 KSTAR Status. Android refreshes it about every 15 minutes.<br>\nIf the widget or notifications are late, let the app run without battery restrictions: Settings \u2192 Apps \u2192 KSTAR Status \u2192 Battery.<br>\nThe app announces new versions itself.</p>\n<h3>Security</h3>\n<p>You sign in on the KSTAR portal\u2019s own page. The page and the app never see or store your password; requests go only to the KSTAR portal, and outage schedules come from GitHub and Svitlo.live.</p>\n<h3>Top buttons</h3>\n<p>\u21a9 \u2013 KSTAR portal \u00b7 EN/UA \u2013 language \u00b7 \u26a1 \u2013 live mode (frequent refresh) \u00b7 \u21bb \u2013 refresh now.</p>"};
   const APPV = (navigator.userAgent.match(/KstarStatusAndroid\/([\d.]+)/) || [])[1] || '';
   function showHelp() {
+    const bundled = !!window.KstarAndroid || !!document.documentElement.getAttribute('data-kstar-pkg');
     $('sheetIn').innerHTML = '<div class="help">' + HELP[LANG === 'uk' ? 'uk' : 'en'] +
-      '<p class="ver">' + (APPV ? 'Android ' + APPV + ' · ' : '') + t('pageNote') + ' <a href="https://github.com/vlgook/kstar-status" target="_blank" rel="noopener">GitHub</a></p></div>' +
+      '<p class="ver">' + (APPV ? 'Android ' + esc(APPV) + ' · ' : '') + t(bundled ? 'pageNotePkg' : 'pageNote') + ' <a href="https://github.com/vlgook/kstar-status" target="_blank" rel="noopener">GitHub</a></p></div>' +
       '<div class="sbtns"><button class="pri" id="hX">OK</button></div>';
     $('sheet').hidden = false; $('hX').onclick = () => { $('sheet').hidden = true; };
     $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };

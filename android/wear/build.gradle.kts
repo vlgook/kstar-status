@@ -5,7 +5,7 @@ plugins {
 
 // Застосунок для годинника (Wear OS): плитка KSTAR Статус. Той самий applicationId і той самий ключ підпису,
 // що й у телефонного застосунку, – інакше Data Layer не передасть дані між ними.
-val keyFile = rootProject.file("release.p12")
+val keyFile = System.getenv("KSTAR_KEYSTORE_FILE")?.takeIf { it.isNotEmpty() }?.let { file(it) } ?: rootProject.file("release.p12")
 val keyPass: String? = System.getenv("KSTAR_KEY_PASS")
 
 // versionCode з android/VERSION: 2.7.2 → 20702. Він росте разом з версією і не залежить від лічильника

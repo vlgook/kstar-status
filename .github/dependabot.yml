@@ -13,12 +13,17 @@ updates:
     directory: /android
     schedule:
       interval: weekly
-    # AGP 9 потребує Gradle 9 (у CI стоїть 8.x), а Kotlin іде в парі з AGP: такі стрибки – лише вручну
+    # AGP 9 потребує Gradle 9 (у CI стоїть 8.x), Kotlin іде в парі з AGP, а свіжі androidx.core/activity
+    # вимагають compileSdk 36+/AGP 9+: такі стрибки – лише вручну
     ignore:
       - dependency-name: "com.android.application*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "org.jetbrains.kotlin*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "androidx.core*"
+        versions: [">= 1.16.0"]
+      - dependency-name: "androidx.activity*"
+        versions: [">= 1.11.0"]
     groups:
       gradle:
         patterns: ["*"]

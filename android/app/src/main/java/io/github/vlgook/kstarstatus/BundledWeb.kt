@@ -25,7 +25,8 @@ object BundledWeb {
 
     /** Відповідь з APK для адреси GitHub Pages застосунку або null, якщо адреса не наша. */
     fun intercept(ctx: Context, url: Uri?): WebResourceResponse? {
-        if (url == null || url.host != HOST || (url.scheme != "https" && url.scheme != "http")) return null
+        if (url == null || !HOST.equals(url.host, ignoreCase = true) ||
+            (!url.scheme.equals("https", ignoreCase = true) && !url.scheme.equals("http", ignoreCase = true))) return null
         val path = url.path ?: return null
         if (!path.startsWith(DIR)) return null
         val rel = path.removePrefix(DIR)

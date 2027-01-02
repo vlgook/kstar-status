@@ -75,7 +75,8 @@ class Api(private val token: String) {
         val from = now - 28 * 86_400_000L
         val raw = mutableListOf<LongArray>()
         for (page in 1..5) {
-            val d = get("/web/residential/station/detail/history/fault", "{\"stationId\":\"$sid\",\"pageNumber\":$page,\"pageSize\":200}") as? JSONObject ?: break
+            val reqBody = JSONObject().put("stationId", sid).put("pageNumber", page).put("pageSize", 200).toString()
+            val d = get("/web/residential/station/detail/history/fault", reqBody) as? JSONObject ?: break
             val l = d.optJSONArray("list") ?: break
             var oldest = Long.MAX_VALUE
             for (i in 0 until l.length()) {

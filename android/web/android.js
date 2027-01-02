@@ -96,12 +96,12 @@
   }
 
   var timer = setInterval(function () {
-    if (opened || isDash()) { clearInterval(timer); syncAuth(); return; }
-    if (!document.body) return;
+    if (isDash()) { clearInterval(timer); syncAuth(); return; }
+    if (opened || !document.body) return;
     syncAuth();
     var tok = token(), onLogin = /\/login/i.test(location.pathname);
     if (!tok || onLogin) { disclaimer(); var old = document.getElementById('kstar-status-btn'); if (old) old.remove(); return; }
-    if (mode() === 'status') { clearInterval(timer); becomeStatus(); return; }
+    if (mode() === 'status') { becomeStatus(); return; }
     addButton();
   }, 500);
 })();
