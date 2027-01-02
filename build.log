@@ -1,0 +1,199 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:compileDebugNavigationResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug
+> Task :app:javaPreCompileDebugUnitTest
+> Task :wear:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :wear:preBuild UP-TO-DATE
+> Task :wear:preDebugBuild UP-TO-DATE
+> Task :app:processDebugManifestForPackage
+> Task :wear:checkDebugAarMetadata
+> Task :wear:processDebugNavigationResources
+> Task :wear:compileDebugNavigationResources
+> Task :wear:generateDebugResValues
+> Task :wear:mapDebugSourceSetPaths
+> Task :wear:generateDebugResources
+> Task :app:processDebugResources
+> Task :wear:mergeDebugResources
+> Task :wear:packageDebugResources
+> Task :wear:createDebugCompatibleScreenManifests
+> Task :wear:extractDeepLinksDebug
+> Task :wear:parseDebugLocalResources
+> Task :wear:processDebugMainManifest
+> Task :wear:processDebugManifest
+> Task :wear:javaPreCompileDebug
+> Task :wear:processDebugManifestForPackage
+> Task :wear:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :wear:javaPreCompileDebugUnitTest
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:buildKotlinToolingMetadata
+> Task :wear:processDebugResources
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseBuildConfig
+> Task :app:checkReleaseAarMetadata
+> Task :app:processReleaseNavigationResources
+> Task :app:compileReleaseNavigationResources
+> Task :app:generateReleaseResValues
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:parseReleaseLocalResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:javaPreCompileRelease
+> Task :app:mergeReleaseResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:bundleWeb
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:processReleaseResources
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :wear:preReleaseBuild UP-TO-DATE
+> Task :wear:mergeReleaseJniLibFolders
+> Task :wear:mergeReleaseNativeLibs NO-SOURCE
+> Task :wear:stripReleaseDebugSymbols NO-SOURCE
+> Task :wear:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :wear:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :wear:buildKotlinToolingMetadata
+> Task :wear:checkReleaseDuplicateClasses
+> Task :wear:checkReleaseAarMetadata
+> Task :wear:processReleaseNavigationResources
+> Task :wear:compileReleaseNavigationResources
+> Task :wear:generateReleaseResValues
+> Task :wear:mapReleaseSourceSetPaths
+> Task :wear:generateReleaseResources
+> Task :wear:mergeReleaseResources
+> Task :wear:packageReleaseResources
+> Task :wear:parseReleaseLocalResources
+> Task :wear:createReleaseCompatibleScreenManifests
+> Task :wear:extractDeepLinksRelease
+> Task :wear:processReleaseMainManifest
+> Task :wear:processReleaseManifest
+> Task :wear:processReleaseManifestForPackage
+> Task :wear:processReleaseResources
+
+> Task :wear:compileReleaseKotlin
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:66:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:143:35 'constructor(): LayoutElementBuilders.Image.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:143:45 'fun setResourceId(p0: @NonNull() String!): @NonNull() LayoutElementBuilders.Image.Builder!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:246:35 'constructor(): LayoutElementBuilders.Image.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:246:45 'fun setResourceId(p0: @NonNull() String!): @NonNull() LayoutElementBuilders.Image.Builder!' is deprecated. Deprecated in Java.
+
+> Task :wear:javaPreCompileRelease
+> Task :wear:compileReleaseJavaWithJavac NO-SOURCE
+
+> Task :wear:compileDebugKotlin
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:66:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:143:35 'constructor(): LayoutElementBuilders.Image.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:143:45 'fun setResourceId(p0: @NonNull() String!): @NonNull() LayoutElementBuilders.Image.Builder!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:246:35 'constructor(): LayoutElementBuilders.Image.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kstar-status/kstar-status/android/wear/src/main/java/io/github/vlgook/kstarstatus/wear/KstarTile.kt:246:45 'fun setResourceId(p0: @NonNull() String!): @NonNull() LayoutElementBuilders.Image.Builder!' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugKotlin
+> Task :app:compileReleaseKotlin
+> Task :wear:mergeReleaseArtProfile
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:processDebugJavaRes
+> Task :wear:compileDebugJavaWithJavac NO-SOURCE
+> Task :wear:bundleDebugClassesToRuntimeJar
+> Task :wear:bundleDebugClassesToCompileJar
+> Task :wear:processDebugJavaRes
+> Task :wear:compileDebugUnitTestKotlin NO-SOURCE
+> Task :wear:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :wear:processDebugUnitTestJavaRes NO-SOURCE
+> Task :wear:testDebugUnitTest NO-SOURCE
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:testDebugUnitTest
+> Task :wear:extractProguardFiles
+> Task :wear:mergeReleaseGeneratedProguardFiles
+> Task :wear:processReleaseJavaRes
+> Task :wear:expandReleaseArtProfileWildcards
+> Task :wear:mergeReleaseStartupProfile
+> Task :wear:mergeReleaseShaders
+> Task :wear:compileReleaseShaders NO-SOURCE
+> Task :wear:generateReleaseAssets UP-TO-DATE
+> Task :wear:mergeReleaseAssets
+> Task :wear:compressReleaseAssets
+> Task :wear:extractReleaseVersionControlInfo
+> Task :wear:mergeReleaseJavaResource
+> Task :wear:generateReleaseLintVitalReportModel
+> Task :wear:collectReleaseDependencies
+> Task :wear:sdkReleaseDependencyData
+> Task :wear:validateSigningRelease
+> Task :wear:writeReleaseAppMetadata
+> Task :wear:writeReleaseSigningConfigVersions
+> Task :wear:lintVitalAnalyzeRelease
+> Task :wear:lintVitalReportRelease
+> Task :wear:lintVitalRelease
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+> Task :wear:minifyReleaseWithR8
+> Task :wear:convertShrunkResourcesToBinaryRelease
+> Task :wear:compileReleaseArtProfile
+> Task :wear:optimizeReleaseResources
+> Task :wear:packageRelease
+> Task :wear:createReleaseApkListingFileRedirect
+> Task :wear:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/apk-1798903400203.json
+
+BUILD SUCCESSFUL in 1m 16s
+142 actionable tasks: 142 executed
+package: name='io.github.vlgook.kstarstatus' versionCode='20803' versionName='2.8.3' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+package: name='io.github.vlgook.kstarstatus' versionCode='20803' versionName='2.8.3' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+V2 Signer: certificate DN: CN=KSTAR Status, O=vlgook
+V2 Signer: certificate SHA-256 digest: 616c51f8a841db812d24f0129ded49f27be00ce6dc1b64f5c8bc77234aac5a7f
+V2 Signer: certificate SHA-1 digest: 37621cb3823de25c3075d894a37fe61dfe5b076b
+V2 Signer: certificate MD5 digest: 060c79c37987c83c82885700c9c2bf5b
